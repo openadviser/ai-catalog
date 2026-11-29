@@ -1,0 +1,62 @@
+{
+  "sha256": "dacc9870e67c0d68e4272f8394d4296ffe7cf70f18d3f4675ee6bd4c666966b7",
+  "size": 4520,
+  "requestedUrl": "https://developers.openai.com/api/docs/models/gpt-6-luna.md",
+  "finalUrl": "https://developers.openai.com/api/docs/models/gpt-6-luna.md",
+  "retrievedAt": "2026-11-29T09:59:06Z",
+  "status": 200,
+  "client": "readers-kit fetchPage (manual read)",
+  "note": "Body stored exactly as received. Set-Cookie values are not kept; their names are.",
+  "hops": [
+    {
+      "protocol": "HTTP/1.1",
+      "status": 200,
+      "headers": [
+        [
+          "age",
+          "0"
+        ],
+        [
+          "cache-control",
+          "public, max-age=0, must-revalidate"
+        ],
+        [
+          "content-type",
+          "text/markdown; charset=utf-8"
+        ],
+        [
+          "date",
+          "Sun, 29 Nov 2026 09:59:06 GMT"
+        ],
+        [
+          "server",
+          "Vercel"
+        ],
+        [
+          "strict-transport-security",
+          "max-age=63072000"
+        ],
+        [
+          "vary",
+          "Accept"
+        ],
+        [
+          "x-vercel-cache",
+          "MISS"
+        ],
+        [
+          "x-vercel-id",
+          "fra1::iad1::hnkqm-1795946346117-56a9cfd8a371"
+        ],
+        [
+          "connection",
+          "close"
+        ],
+        [
+          "transfer-encoding",
+          "chunked"
+        ]
+      ]
+    }
+  ]
+}

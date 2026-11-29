@@ -64,6 +64,11 @@ Gemini 3.8 TTS entries in `tariffs.yaml`. The catalog values and their evidence 
 
 ᵈ Derived on the page from stated multipliers (`provenance.derivation`).
 
+**Audio input, from schema 1.2.0.** The matrix compares the catalog `2026.11.04.1`, which has no audio
+component. From the 1.2.0 data, Gemini 3.8 Flash and the Gemini 4 models list `input_audio` at the same price
+as `input`, so a route that prices them reports the uncached audio tokens in `input_audio`, and
+`input_audio: 0` for a call without audio, whatever the route's text mapping above says (USAGE-2, AUD-1).
+
 **Not a route, but a tariff consumer:** voice design (`GeminiVoiceDesign`) prices with the two Gemini 3.8 TTS
 tariffs, chosen by model, and settles after the response from `total_input_tokens` and
 `total_output_tokens`. Casting auditions and the smoke command also read the book. A1's selectors must

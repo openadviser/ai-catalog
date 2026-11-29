@@ -266,3 +266,79 @@ export function scopeWithPricedModels(
   }
   return trackedScope(catalog, provider);
 }
+
+/**
+ * The pages of 2026-11-29 that carry the audio input rates (schema 1.2.0): the Gemini pricing
+ * page, the OpenAI pricing page with its grouped audio table, and the Markdown model page of
+ * gpt-audio-1.5. The frozen seed predates them, so the tests that read them pin the bodies by sha256.
+ */
+export const AUDIO_2026_11_29 = {
+  geminiPricing: "25c38f04bee177640f35fa4dc8b88bdd5c140574bd500fd91110d18b476160db",
+  openaiPricing: "5f81fbb96f3f2cddde509ea1da6ddeac3937ba8726ca6d58f5a01149ebb7b5b7",
+  gptAudioPage: "24c0509644b80f180eb1d4b55f9d27b698dc990cc916dc7629d8d2a0e47297ac",
+} as const;
+
+/** The Gemini models whose Standard offering carries an `input_audio` rate in the 1.2.0 catalog. */
+export const GEMINI_AUDIO_IDS = [
+  "gemini-3.8-flash",
+  "gemini-4-carbon",
+  "gemini-4-argon",
+  "gemini-4-neon",
+  "gemini-4-hydrogen",
+] as const;
+
+/**
+ * The seed's Gemini scope plus the four Gemini 4 models, with an `input_audio` component on the
+ * Standard offering of each model in `audioIds` (gemini-3.8-flash is the seed's own).
+ */
+export function scopeWithGeminiAudio(audioIds: readonly string[] = GEMINI_AUDIO_IDS): TrackedScope {
+  const catalog = structuredClone(seedCatalog()) as {
+    providers: {
+      id: string;
+      models: { id: string; offerings?: { tier: string; rates: { component: string }[] }[] }[];
+    }[];
+  };
+  const gemini = catalog.providers.find((p) => p.id === "google-gemini");
+  if (gemini === undefined) throw new Error("the seed has no google-gemini provider");
+  const components = ["input", "output", "input_cached", "grounding_search", "grounding_maps"];
+  for (const id of GEMINI4_IDS) {
+    gemini.models.push({
+      id,
+      status: "available",
+      effort: { levels: [], default: null },
+      offerings: [
+        { tier: "google-gemini:standard", rates: components.map((component) => ({ component })) },
+      ],
+    } as (typeof gemini.models)[number]);
+  }
+  for (const id of audioIds) {
+    const standard = gemini.models
+      .find((m) => m.id === id)
+      ?.offerings?.find((o) => o.tier === "google-gemini:standard");
+    if (standard === undefined) throw new Error(`${id} has no Standard offering to add audio to`);
+    standard.rates.push({ component: "input_audio" });
+  }
+  return trackedScope(catalog, "google-gemini");
+}
+
+/** The seed's OpenAI scope plus `gpt-audio-1.5` with the five components its pages price. */
+export function scopeWithGptAudio(): TrackedScope {
+  const catalog = structuredClone(seedCatalog()) as {
+    providers: { id: string; models: unknown[] }[];
+  };
+  const openai = catalog.providers.find((p) => p.id === "openai");
+  if (openai === undefined) throw new Error("the seed has no openai provider");
+  openai.models.push({
+    id: "gpt-audio-1.5",
+    status: "available",
+    offerings: [
+      {
+        tier: "openai:standard",
+        rates: ["input", "input_cached", "output", "input_audio", "output_audio"].map(
+          (component) => ({ component }),
+        ),
+      },
+    ],
+  });
+  return trackedScope(catalog, "openai");
+}
