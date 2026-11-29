@@ -40,7 +40,7 @@ import {
   undated,
 } from "@openadviser/ai-catalog-readers-kit";
 
-export const READER: ReaderId = { name: "google-gemini", version: "0.3.0" };
+export const READER: ReaderId = { name: "google-gemini", version: "0.4.0" };
 
 export const GEMINI_URLS = {
   pricing: "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
@@ -1255,6 +1255,32 @@ function readStandardRows(
       );
       continue;
     }
+    // A cell that qualifies some of its input prices by modality and not others does not say which
+    // modality the bare price is for: the whole row is a candidate for a person.
+    if (component === "input") {
+      const primary = phrases.filter((p) => !p.equivalent);
+      if (primary.some((p) => p.qualifier !== null) && primary.some((p) => p.qualifier === null)) {
+        ctx.readings.review(
+          { modelId, component: feature },
+          [
+            {
+              code: "bad-amount",
+              message: `the '${feature}' cell qualifies some prices by modality and not others; the reader cannot tell which modality an unqualified price is for`,
+            },
+          ],
+          undefined,
+          prov("gemini-pricing", ev, {
+            location: ev.cite(
+              `${where} › '${feature}'`,
+              paidItem.offset,
+              ev.bytes.subarray(paidItem.offset, paidItem.end).toString("utf8"),
+              anchors,
+            ),
+          }),
+        );
+        continue;
+      }
+    }
     for (const phrase of phrases) {
       if (phrase.equivalent) continue; // an "Equivalent to" restatement, understood
       if (phrase.denom === "10s-audio") {
@@ -1301,13 +1327,31 @@ function readStandardRows(
             : "input_cached"
           : component === "output_price"
             ? "output_audio"
-            : component;
+            : component === "input" && phrase.qualifier === "audio"
+              ? "input_audio"
+              : component;
       const unit = target === "cache_storage" ? "token-hour" : "token";
-      emitRate(
-        target,
-        { disposition: "priced", unit, per: 1_000_000, amount: phrase.amount, currency: "USD" },
-        phrase,
-      );
+      const fact: FactValue = {
+        disposition: "priced",
+        unit,
+        per: 1_000_000,
+        amount: phrase.amount,
+        currency: "USD",
+      };
+      emitRate(target, fact, phrase);
+      // One input price for every modality: the price a model charges for audio input is that price.
+      // Read only for a model whose catalog entry already tracks an `input_audio` rate (a rate the
+      // update job adds by itself would need the audio members the schema requires beside it), and
+      // only from a phrase that names no modality: a `(text)` price says nothing about audio.
+      if (
+        component === "input" &&
+        phrase.qualifier === null &&
+        ctx.scope.models.get(modelId)?.components.get(TIER_STANDARD)?.has("input_audio") === true
+      ) {
+        emitRate("input_audio", fact, phrase, {
+          note: `The ${section.name} Standard tab states one input price, with no price per modality, so audio input is charged at this price.`,
+        });
+      }
     }
   }
   // Coverage: every component the catalog tracks on this model's Standard

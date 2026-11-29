@@ -112,10 +112,13 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
     lists no audio price for these models. They state `audioTokensPerSecond` `32` (the audio guide: "32
     tokens per second of audio", which names no model) and `structuredOutputWithAudio` `unstated` (the
     model pages list structured outputs and audio inputs separately and say nothing about the two together).
-  - **The update job** does not read `input_audio` or `gpt-audio-1.5` yet. A local dry run on the saved
-    evidence gives 28 findings (none before), among them "tracked, not read" for each of these rates, a
-    `missing-component` review for the Gemini models, and tool rates the OpenAI reader would emit for
-    `gpt-audio-1.5`. The readers need to learn both before this data is released.
+  - **The update job** reads `input_audio` and `gpt-audio-1.5` (readers `google-gemini@0.4.0` and
+    `openai@0.4.0`). A local dry run on the saved evidence gives no findings, as before this data.
+    - Gemini: one input price for every modality is also the `input_audio` rate, window for window, for a
+      model whose catalog entry holds that rate. `(text)` and `(audio)` prices are read as `input` and
+      `input_audio`; a cell that qualifies only some prices, or only text, is a review.
+    - OpenAI: `gpt-audio-1.5` is read from its Markdown model page, checked against the pricing page's
+      grouped audio table. It gets no flagship tool rate, condition or long-context row.
   - **Anthropic:** the six models state `text` and `image` (the "Input → output" row, "Text and images →
     text"): `claude-sonnet-5`, `claude-fable-5-1`, `claude-opus-5-5`, `claude-sonnet-5-5`,
     `claude-haiku-5-5` and `claude-fable-5-2`.
