@@ -6,6 +6,8 @@ All notable changes to this package are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
 ### Added
 
 - Schema 1.2.0 (basis version 1, unchanged). `Catalog::load` and the loaders accept `schemaVersion` `1.0.x`,
@@ -86,6 +88,7 @@ All notable changes to this package are recorded here. The format follows
 - Runtime: `brick/math` (exact rationals and big integers); the interfaces `psr/http-client`,
   `psr/http-factory` and `psr/clock`.
 
-[Unreleased]: https://github.com/openadviser/ai-catalog/compare/php-v0.2.0...HEAD
+[Unreleased]: https://github.com/openadviser/ai-catalog/compare/php-v0.3.0...HEAD
+[0.3.0]: https://github.com/openadviser/ai-catalog/compare/php-v0.2.0...php-v0.3.0
 [0.2.0]: https://github.com/openadviser/ai-catalog/compare/php-v0.1.0...php-v0.2.0
 [0.1.0]: https://github.com/openadviser/ai-catalog/releases/tag/php-v0.1.0
