@@ -251,7 +251,8 @@
                       "offset": 0,
                       "excerpt": "fixture"
                     },
-                    "dateRule": "undated"
+                    "dateRule": "undated",
+                    "note": "The page lists one input price and no audio price, so audio input is read at it: the same amount and window as the input entry."
                   }
                 },
                 {

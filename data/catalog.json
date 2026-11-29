@@ -7191,7 +7191,7 @@
                   }
                 ]
               },
-              "note": "The page prices audio per 1M tokens and does not say how many tokens a second of audio counts as. The Realtime guide's 10 tokens per second is for another API and is not read as this model's."
+              "note": "The page prices audio per 1M tokens and does not say how many tokens a second of audio counts as."
             }
           },
           "structuredOutputWithAudio": {
@@ -7207,7 +7207,7 @@
                 "offset": 2165,
                 "excerpt": "## Supported features\n\n- streaming\n- function_calling"
               },
-              "note": "The page's feature list is streaming and function calling. It does not list structured outputs, as the GPT-6 pages do, and it does not say that structured outputs are unsupported with audio."
+              "note": "The page's feature list is streaming and function calling. It does not list structured outputs and does not say they are unsupported with audio."
             }
           },
           "offerings": [
@@ -7243,13 +7243,13 @@
                       ]
                     },
                     "dateRule": "undated",
-                    "note": "The page prices this model per 1M tokens, text and audio tokens apart, and lists no tier, window or prompt-size condition. The pricing page's serialized rows for the model show the same four amounts."
+                    "note": "The page prices this model per 1M tokens, text and audio tokens apart, and lists no tier, window or prompt-size condition."
                   }
                 },
                 {
                   "component": "input_cached",
                   "disposition": "inapplicable",
-                  "reason": "The pricing page lists no cached-input price for gpt-audio-1.5: its text row shows \"-\" in the cached-input column.",
+                  "reason": "The pricing page lists no cached-input price for gpt-audio-1.5: the cached-input field of its text row is \"-\".",
                   "provenance": {
                     "source": "openai-pricing",
                     "url": "https://developers.openai.com/api/docs/pricing",
@@ -7264,10 +7264,15 @@
                         {
                           "offset": 489474,
                           "excerpt": "&quot;gpt-audio-1.5&quot;"
+                        },
+                        {
+                          "offset": 487448,
+                          "excerpt": "&quot;headings&quot;:[1,[[0,&quot;Model&quot;],[0,&quot;Modality&quot;],[0,&quot;Input&quot;],[0,&quot;Output&quot;],[0,&quot;Cached input&quot;]]]"
                         }
                       ]
                     },
-                    "dateRule": "undated"
+                    "dateRule": "undated",
+                    "note": "The row's fields follow the table's headings (Model, Modality, Input, Output, Cached input), so the last field is the cached-input price. The serialized table lists gpt-audio-1.5 among its hidden models."
                   }
                 },
                 {
@@ -7299,7 +7304,7 @@
                       ]
                     },
                     "dateRule": "undated",
-                    "note": "The page prices this model per 1M tokens, text and audio tokens apart, and lists no tier, window or prompt-size condition. The pricing page's serialized rows for the model show the same four amounts."
+                    "note": "The page prices this model per 1M tokens, text and audio tokens apart, and lists no tier, window or prompt-size condition."
                   }
                 },
                 {
@@ -7331,7 +7336,7 @@
                       ]
                     },
                     "dateRule": "undated",
-                    "note": "The page prices this model per 1M tokens, text and audio tokens apart, and lists no tier, window or prompt-size condition. The pricing page's serialized rows for the model show the same four amounts."
+                    "note": "The page prices this model per 1M tokens, text and audio tokens apart, and lists no tier, window or prompt-size condition."
                   }
                 },
                 {
@@ -7363,7 +7368,7 @@
                       ]
                     },
                     "dateRule": "undated",
-                    "note": "The page prices this model per 1M tokens, text and audio tokens apart, and lists no tier, window or prompt-size condition. The pricing page's serialized rows for the model show the same four amounts."
+                    "note": "The page prices this model per 1M tokens, text and audio tokens apart, and lists no tier, window or prompt-size condition."
                   }
                 }
               ]
@@ -7475,7 +7480,7 @@
                   }
                 ]
               },
-              "note": "The audio guide states this for Gemini audio understanding in general and names no model; its examples call gemini-4-hydrogen. It is entered for each Gemini model that lists audio input."
+              "note": "The audio guide states this for Gemini audio understanding in general and names no model. It is entered for each Gemini model that lists audio input."
             }
           },
           "structuredOutputWithAudio": {
@@ -7497,7 +7502,7 @@
                   }
                 ]
               },
-              "note": "The page lists structured outputs as a capability of the model and audio among its inputs, and says nothing about the two together. The structured-output guide, read on the same day, does not mention audio."
+              "note": "The page lists structured outputs as a capability of the model and audio among its inputs, and says nothing about the two together."
             }
           },
           "offerings": [
@@ -7970,7 +7975,7 @@
                   }
                 ]
               },
-              "note": "The audio guide states this for Gemini audio understanding in general and names no model; its examples call gemini-4-hydrogen. It is entered for each Gemini model that lists audio input."
+              "note": "The audio guide states this for Gemini audio understanding in general and names no model. It is entered for each Gemini model that lists audio input."
             }
           },
           "structuredOutputWithAudio": {
@@ -7992,7 +7997,7 @@
                   }
                 ]
               },
-              "note": "The page lists structured outputs as a capability of the model and audio among its inputs, and says nothing about the two together. The structured-output guide, read on the same day, does not mention audio."
+              "note": "The page lists structured outputs as a capability of the model and audio among its inputs, and says nothing about the two together."
             }
           },
           "offerings": [
@@ -8466,7 +8471,7 @@
                   }
                 ]
               },
-              "note": "The audio guide states this for Gemini audio understanding in general and names no model; its examples call gemini-4-hydrogen. It is entered for each Gemini model that lists audio input."
+              "note": "The audio guide states this for Gemini audio understanding in general and names no model. It is entered for each Gemini model that lists audio input."
             }
           },
           "structuredOutputWithAudio": {
@@ -8488,7 +8493,7 @@
                   }
                 ]
               },
-              "note": "The page lists structured outputs as a capability of the model and audio among its inputs, and says nothing about the two together. The structured-output guide, read on the same day, does not mention audio."
+              "note": "The page lists structured outputs as a capability of the model and audio among its inputs, and says nothing about the two together."
             }
           },
           "offerings": [
@@ -8807,7 +8812,7 @@
                   }
                 ]
               },
-              "note": "The audio guide states this for Gemini audio understanding in general and names no model; its examples call gemini-4-hydrogen. It is entered for each Gemini model that lists audio input."
+              "note": "The audio guide states this for Gemini audio understanding in general and names no model. It is entered for each Gemini model that lists audio input."
             }
           },
           "structuredOutputWithAudio": {
@@ -8829,7 +8834,7 @@
                   }
                 ]
               },
-              "note": "The page lists structured outputs as a capability of the model and audio among its inputs, and says nothing about the two together. The structured-output guide, read on the same day, does not mention audio."
+              "note": "The page lists structured outputs as a capability of the model and audio among its inputs, and says nothing about the two together."
             }
           },
           "offerings": [
@@ -9147,7 +9152,7 @@
                   }
                 ]
               },
-              "note": "The audio guide states this for Gemini audio understanding in general and names no model; its examples call gemini-4-hydrogen. It is entered for each Gemini model that lists audio input."
+              "note": "The audio guide states this for Gemini audio understanding in general and names no model. It is entered for each Gemini model that lists audio input."
             }
           },
           "structuredOutputWithAudio": {
@@ -9169,7 +9174,7 @@
                   }
                 ]
               },
-              "note": "The page lists structured outputs as a capability of the model and audio among its inputs, and says nothing about the two together. The structured-output guide, read on the same day, does not mention audio."
+              "note": "The page lists structured outputs as a capability of the model and audio among its inputs, and says nothing about the two together."
             }
           },
           "offerings": [

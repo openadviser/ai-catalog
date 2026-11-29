@@ -366,6 +366,8 @@ describe("input modalities (MOD-1) pass through the reconciler", () => {
     };
     const c = withAudio("32");
     const m = modelOf(c);
+    const tokensBefore = structuredClone(m.audioTokensPerSecond);
+    const structuredBefore = structuredClone(m.structuredOutputWithAudio);
     const effort = {
       kind: "effort" as const,
       outcome: "ok" as const,
@@ -377,8 +379,8 @@ describe("input modalities (MOD-1) pass through the reconciler", () => {
       provenance: { ...m.provenance },
     };
     applyOp(c, { type: "effort", provider: "anthropic", modelId: m.id, reading: effort }, NOW);
-    expect(modelOf(c).audioTokensPerSecond?.value).toBe("32");
-    expect(modelOf(c).structuredOutputWithAudio?.value).toBe("unstated");
+    expect(modelOf(c).audioTokensPerSecond).toEqual(tokensBefore);
+    expect(modelOf(c).structuredOutputWithAudio).toEqual(structuredBefore);
     const members = Object.keys(modelOf(c));
     expect(members.indexOf("audioTokensPerSecond")).toBeGreaterThan(
       members.indexOf("inputModalities"),
@@ -386,7 +388,8 @@ describe("input modalities (MOD-1) pass through the reconciler", () => {
     expect(members.indexOf("structuredOutputWithAudio")).toBeLessThan(members.indexOf("offerings"));
     expect(validateCatalog(serialize(c), validate)).toBeUndefined();
     const back = JSON.parse(serialize(c).toString("utf8")) as Catalog;
-    expect(modelOf(back).audioTokensPerSecond).toEqual(modelOf(c).audioTokensPerSecond);
+    expect(modelOf(back).audioTokensPerSecond).toEqual(tokensBefore);
+    expect(modelOf(back).structuredOutputWithAudio).toEqual(structuredBefore);
     const notes = releaseNotes(
       withAudio("32"),
       { ...withAudio("25"), version: "2026.11.06.1" },

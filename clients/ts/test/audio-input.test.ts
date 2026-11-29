@@ -27,6 +27,7 @@ interface Rate {
 interface Model {
   id: string;
   inputModalities?: { values: string[] };
+  provenance?: unknown;
   audioTokensPerSecond?: { value: unknown; provenance?: unknown };
   structuredOutputWithAudio?: { value: unknown; provenance?: unknown };
   offerings: { rates: Rate[] }[];
@@ -209,15 +210,73 @@ describe("audio input: load-time rules", () => {
     ).toBe("invalid-structure");
   });
 
-  it("needs audio among the input modalities for the members and for a priced audio rate", async () => {
-    const textOnly = (c: Doc, id: string): void => {
-      const m = modelOf(c, id).inputModalities;
-      if (m !== undefined) m.values = ["text"];
-    };
-    expect(await codeOf(document((c) => textOnly(c, "vector-listener")))).toBe(
-      "invalid-audio-input",
+  /** The text-only model of the fixture with one audio statement or rate added, and nothing else. */
+  const addToTextOnly = (add: (m: Model, from: Model) => void): Uint8Array =>
+    document((c) => add(modelOf(c, "vector-text-only"), modelOf(c, "vector-by-minute")));
+  const refusal = async (
+    bytes: Uint8Array,
+  ): Promise<{ code: string; message: string } | undefined> => {
+    try {
+      await load(bytes);
+      return undefined;
+    } catch (error) {
+      if (error instanceof AiCatalogError) return { code: error.code, message: error.message };
+      throw error;
+    }
+  };
+
+  it("needs audio among the input modalities for each statement on its own", async () => {
+    for (const member of ["audioTokensPerSecond", "structuredOutputWithAudio"] as const) {
+      const bytes = addToTextOnly((m, from) => {
+        m[member] = { value: "unstated", provenance: from.structuredOutputWithAudio?.provenance };
+      });
+      const r = await refusal(bytes);
+      expect(r?.code, member).toBe("invalid-audio-input");
+      expect(r?.message, member).toContain(`${member} needs "audio"`);
+    }
+  });
+
+  it("needs audio among the input modalities for a priced input_audio_duration rate on its own", async () => {
+    const r = await refusal(
+      addToTextOnly((m, from) => {
+        const rate = from.offerings[0]?.rates.find((x) => x.component === "input_audio_duration");
+        if (rate !== undefined) m.offerings[0]?.rates.push(rate);
+      }),
     );
-    // A model that states no modalities at all is not established as hearing audio either.
+    expect(r?.code).toBe("invalid-audio-input");
+    expect(r?.message).toContain('a priced input_audio_duration rate needs "audio"');
+  });
+
+  it("needs audio among the input modalities for a priced input_audio rate", async () => {
+    const r = await refusal(
+      document((c) => {
+        const m = modelOf(c, "vector-listener");
+        if (m.inputModalities !== undefined) m.inputModalities.values = ["text"];
+        delete m.structuredOutputWithAudio;
+        // The tokens per second stays, so the rule that fires is the one about audio, not the missing figure.
+      }),
+    );
+    expect(r?.code).toBe("invalid-audio-input");
+    expect(r?.message).toContain('needs "audio"');
+  });
+
+  it("does not need audio for an audio entry that is not priced", async () => {
+    expect(
+      await codeOf(
+        addToTextOnly((m, from) => {
+          const base = from.offerings[0]?.rates.find((x) => x.component === "input_audio_duration");
+          m.offerings[0]?.rates.push({
+            component: "input_audio",
+            disposition: "unsupported",
+            reason: "The source states a charge this version cannot price.",
+            provenance: base?.provenance,
+          });
+        }),
+      ),
+    ).toBeUndefined();
+  });
+
+  it("does not know a model that states no modalities at all as hearing audio", async () => {
     expect(
       await codeOf(
         document((c) => {
@@ -312,7 +371,7 @@ describe("audio input: earlier schema versions", () => {
         await codeOf(
           asVersion(version, (c) =>
             reduced(c, (m) => {
-              m.audioTokensPerSecond = { value: "32", provenance: {} };
+              m.audioTokensPerSecond = { value: "32", provenance: m.provenance };
             }),
           ),
         ),
@@ -324,7 +383,7 @@ describe("audio input: earlier schema versions", () => {
         await codeOf(
           asVersion(version, (c) =>
             reduced(c, (m) => {
-              m.structuredOutputWithAudio = { value: "unstated", provenance: {} };
+              m.structuredOutputWithAudio = { value: "unstated", provenance: m.provenance };
             }),
           ),
         ),
@@ -402,6 +461,42 @@ describe("the published catalog's audio input", () => {
         expect(windowOf(a), id).toEqual(input[i] ? windowOf(input[i]) : null);
         expect(a.unit).toBe("token");
         expect(a.per).toBe(1000000);
+      }
+    }
+  });
+
+  it("steps gemini-3.8-flash on 2027-01-01 for audio as for text, and says why audio is read at the text rate", async () => {
+    const catalog = await published();
+    const exact = (instant: string, q: Record<string, number>) =>
+      price(catalog, {
+        provider: "google-gemini",
+        modelId: "gemini-3.8-flash",
+        tier: "google-gemini:standard",
+        at: instant,
+        settlement: "booked",
+        usage: {
+          completeness: "complete",
+          quantities: {
+            input: 0,
+            input_audio: 0,
+            input_cached: 0,
+            output: 0,
+            grounding_search: 0,
+            grounding_maps: 0,
+            ...q,
+          },
+        },
+      }).exact;
+    expect(exact("2026-12-31T23:59:59Z", { input_audio: 1_000_000 })).toBe("3/4");
+    expect(exact("2027-01-01T00:00:00Z", { input_audio: 1_000_000 })).toBe("3/2");
+    expect(exact("2026-12-31T23:59:59Z", { input: 1_000_000 })).toBe("3/4");
+    expect(exact("2027-01-01T00:00:00Z", { input: 1_000_000 })).toBe("3/2");
+    const flash = raw()
+      .providers.find((p) => p.id === "google-gemini")
+      ?.models.find((m) => m.id === "gemini-3.8-flash");
+    for (const r of flash?.offerings[0]?.rates ?? []) {
+      if (r.component === "input_audio") {
+        expect(JSON.stringify(r.provenance)).toContain("no separate audio price");
       }
     }
   });

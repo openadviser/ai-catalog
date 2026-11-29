@@ -206,7 +206,7 @@ component (Section 6) admits only the units of its dimension.
   table, and `unit-mismatch` when it is.
 
 Vectors: `load-unknown-unit`, `load-unknown-unit-inherited-name`, `load-unit-mismatch`,
-`load-storage-priced-unit-mismatch`, `load-storage-priced-unknown-unit`.
+`load-storage-priced-unit-mismatch`, `load-storage-priced-unknown-unit`, `load-input-audio-unit-mismatch`.
 
 **UNIT-2. Meters.** Usage is always reported in the meter of the component's dimension: tokens,
 characters and requests as counts, and every duration in integer **milliseconds**. A priced entry with
@@ -218,7 +218,7 @@ exactly 1/600000 USD. Nothing is converted into a per-millisecond decimal, which
 not terminate.
 Vectors: `price-typical` (tokens), `price-unit-character`, `price-unit-request`,
 `price-unit-millisecond`, `price-unit-second`, `price-unit-minute`, `price-unit-minute-recurring`,
-`price-unit-hour`.
+`price-unit-hour`, `price-input-audio-duration`.
 
 **UNIT-3. Compound units.** `token-hour` is a compound unit. Version 1.1.0 defines no arithmetic for
 compound units. A client MUST refuse, with `unsupported-unit`, a positive quantity for an entry whose unit
@@ -347,7 +347,7 @@ every component of its `conditionInputs` is also required, so the input is never
 quantity. A `complete` report MUST contain each of them, zero included. Otherwise it is refused with `usage-incomplete` and the missing list.
 **A component absent from a report is never treated as zero.** A component that is `inapplicable` at
 that instant in every schedule, and a component that is not per call, MAY be omitted.
-Vectors: `price-usage-complete-missing`.
+Vectors: `price-usage-complete-missing`, `price-input-audio-missing`.
 
 **USAGE-3. Zero.** A zero quantity costs nothing, whatever the component's disposition, and whether or not
 a rate is in force for it at the instant priced.
@@ -471,14 +471,14 @@ Vectors: `price-condition-unknown`, `basis-replay-reserve`, `basis-replay-settle
 **TIME-1. Instants and dates.** Every instant is an RFC 3339 UTC timestamp. These are all the instants
 and dates the three documents hold, and the rule covers each of them wherever it appears:
 
-| Where                     | Member                                                                                                                                                      | Form                   |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| Catalog                   | `publishedAt`                                                                                                                                               | Instant, whole seconds |
-| Catalog, rate entries     | `validFrom`, `validUntil`                                                                                                                                   | Instant, whole seconds |
-| Catalog, every provenance | `readAt`, in a model's `provenance` and `statusProvenance`, in `effort.provenance`, in `inputModalities.provenance`, and in every rate entry's `provenance` | Instant, whole seconds |
-| Catalog, models           | `retiresOn`                                                                                                                                                 | Date, `YYYY-MM-DD`     |
-| Basis, priced components  | `validFrom`, `validUntil` (when not `null`)                                                                                                                 | Instant, whole seconds |
-| Price request             | `at`                                                                                                                                                        | Instant, up to ms      |
+| Where                     | Member                                                                                                                                                                                                                                       | Form                   |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Catalog                   | `publishedAt`                                                                                                                                                                                                                                | Instant, whole seconds |
+| Catalog, rate entries     | `validFrom`, `validUntil`                                                                                                                                                                                                                    | Instant, whole seconds |
+| Catalog, every provenance | `readAt`, in a model's `provenance` and `statusProvenance`, in `effort.provenance`, in `inputModalities.provenance`, in `audioTokensPerSecond.provenance`, in `structuredOutputWithAudio.provenance`, and in every rate entry's `provenance` | Instant, whole seconds |
+| Catalog, models           | `retiresOn`                                                                                                                                                                                                                                  | Date, `YYYY-MM-DD`     |
+| Basis, priced components  | `validFrom`, `validUntil` (when not `null`)                                                                                                                                                                                                  | Instant, whole seconds |
+| Price request             | `at`                                                                                                                                                                                                                                         | Instant, up to ms      |
 
 An instant in whole seconds matches
 
@@ -880,7 +880,8 @@ an empty list or a list out of order rejects the catalog with `invalid-input-mod
 is present and a value is not in `values`, the model's source does not list that input, so a client MAY
 read it as "not accepted". The member is unknown to a document that declares `1.0.x` or `1.1.x`, so there it
 is `invalid-structure` (VAL-4), and a document of those versions means what it always meant. A client that
-ignores the member prices exactly as before: no rate, component or usage depends on it.
+ignores the member prices exactly as before: no pricing arithmetic depends on it. Only loading does, for the
+audio rules of AUD-1.
 Vectors: `load-accept-input-modalities`, `load-input-modalities-out-of-order`,
 `load-input-modalities-in-schema-1-1`.
 
@@ -888,26 +889,30 @@ Vectors: `load-accept-input-modalities`, `load-input-modalities-out-of-order`,
 with these members and components, all new in 1.2.0.
 
 - **`input_audio`** (COMP-1) is the audio input tokens of an offering that prices them apart from `input`.
-  Where an offering lists it, a consumer reports the audio tokens of a call in `input_audio` and the other
-  input tokens in `input`, because a token is counted in exactly one token component. Its unit is `token`.
+  Where the offering lists it, a consumer reports the uncached audio tokens of a call in `input_audio` and
+  the other uncached input tokens in `input`, because a token is counted in exactly one token component:
+  `input` and `input_audio` are both the uncached remainder, and a cached token is in `input_cached`
+  whatever its modality. A consumer that cannot establish the split from the provider's response, the cache
+  share included, reports `partial` (USAGE-1). Its unit is `token`.
   A model whose source states one input price for every modality has no audio rate of its own. The
   catalog still lists `input_audio` at that price, with the same windows as `input`, and the rate's
   `provenance.note` says that the page lists one input price and no audio price. A rate equal to the text
   rate is stated, never left out, so that a consumer reads an audio price from the same place for every
   model.
 - **`input_audio_duration`** (COMP-1) is the duration of audio input, for an offering whose source prices
-  it per unit of time. Its unit is a duration unit (UNIT-1) and its quantity is milliseconds (UNIT-2). Such
-  an offering lists `input_audio_duration` and not `input_audio`.
+  it per unit of time. Its unit is a duration unit (UNIT-1) and its quantity is milliseconds (UNIT-2). An
+  offering whose source prices audio only per unit of time lists `input_audio_duration` alone; nothing
+  forbids one that lists both when its source prices both.
 - **`audioTokensPerSecond`** is `{ "value", "provenance" }`: the number of tokens one second of audio input
   counts as, as a decimal string above zero (NUM-1), or the string `"unstated"` when the model's source
   states none. It is a statement, not an input to pricing: `price` prices the tokens a usage report gives
   it, and no client multiplies seconds by it. A consumer that must estimate the tokens of a recording
   before the call reads it, and refuses to estimate when it is `"unstated"`.
 - **`structuredOutputWithAudio`** is `{ "value", "provenance" }` with `value` one of `supported`,
-  `unsupported` and `unstated`. `supported` and `unsupported` are for a source that states how structured
-  output behaves together with audio input. `unstated` is for a source that lists structured output and
-  audio input separately and says nothing about the two together, or that lists neither. It is never read
-  as `supported`, and it is not `unsupported`.
+  `unsupported` and `unstated`. `supported` and `unsupported` are for a source that explicitly states how
+  structured output behaves together with audio input. `unstated` is for a source that makes no such
+  statement, whether it lists structured output and audio input separately, lists only one of them, or
+  lists neither. It is never read as `supported`, and it is not `unsupported`.
 
 The load-time rules, each reported with `invalid-audio-input`:
 
@@ -921,8 +926,10 @@ The load-time rules, each reported with `invalid-audio-input`:
 The members are unknown to a document that declares `1.0.x` or `1.1.x`, so there each is
 `invalid-structure` (VAL-4), as the components are `unknown-component` (COMP-1). A model with neither member
 says nothing about them: **absent is not `unstated`**. A client that ignores the members prices exactly as
-before, with one exception that comes from the components and not from the members: a `complete` usage
-report for an offering that lists `input_audio` MUST contain it, zero included (USAGE-2).
+before. Loading depends on them (the rules above), and pricing does not, with one exception that comes
+from the components and not from the members: where an offering prices `input_audio` or
+`input_audio_duration` at the instant priced, a `complete` usage report MUST contain it, zero included
+(USAGE-2).
 Vectors: `load-accept-audio-input`, `load-audio-input-in-schema-1-1`, `load-audio-tokens-per-second-zero`,
 `load-audio-input-without-audio-modality`, `load-input-audio-without-tokens-per-second`,
 `price-input-audio`.
@@ -934,7 +941,8 @@ Vectors: `load-accept-text`, `load-accept-dated`, `load-accept-conditional`, `lo
 
 ## 15. Per-provider rules
 
-This section binds consumers (TIER-3, USAGE-2). It records what the sources read on 2026-11-04 say. Where
+This section binds consumers (TIER-3, USAGE-2). It records what the sources read on 2026-11-04 say, and,
+for the audio input statements of AUD-1, on 2026-11-29. Where
 they are silent, it says so, and a consumer that cannot establish a component from the provider's
 response MUST report `partial` rather than guess. No client vector.
 
@@ -976,14 +984,21 @@ response MUST report `partial` rather than guess. No client vector.
 
   A project whose service tier is set to Fast sends Fast requests by default. A Fast request that OpenAI
   downgrades is reported as `"default"` and charged standard rates.
-- **Audio models (`gpt-audio-1.5`):** a Chat Completions request. The model page lists no Responses,
-  Batch or Realtime support, and the catalog prices the standard tier only. Its text tokens are `input` and
-  `output`, its audio input tokens are `input_audio` and its audio output tokens are `output_audio`. The
-  sources read do not name the usage field that splits the audio share from the text share of the prompt,
-  and do not state tokens per second of audio, so a consumer MUST establish the first before it reports
-  `complete`, and cannot estimate a recording's tokens from the second (`audioTokensPerSecond` is
-  `"unstated"`). The page lists no cached-input price, so `input_cached` is not offered.
-- **Components:**
+- **Audio models (`gpt-audio-1.5`).** The model page's endpoint table lists Chat Completions as supported
+  and Responses, Batch and Realtime as not supported, and the catalog prices the standard tier only. For
+  this model, and not for the models of the component list below:
+  - its text tokens are `input` and `output`, its audio input tokens are `input_audio` and its audio
+    output tokens are `output_audio`;
+  - the mappings of the component list below subtract the cache shares from the prompt, and
+    `output` ← `usage.output_tokens` is the whole completion. For this model each is only the text share:
+    the audio shares of the prompt and of the completion are `input_audio` and `output_audio`, and are not
+    counted again in `input` and `output`;
+  - the sources read do not name the usage fields that split the audio share from the text share, on either
+    side, so a consumer MUST establish both before it reports `complete`;
+  - the sources read do not state tokens per second of audio, so a consumer cannot estimate a recording's
+    tokens (`audioTokensPerSecond` is `"unstated"`);
+  - the page lists no cached-input price, so `input_cached` is not offered.
+- **Components** (for the text models):
   - `input` ← `usage.input_tokens − input_tokens_details.cached_tokens − input_tokens_details.
     cache_write_tokens`;
   - `input_cached` ← `input_tokens_details.cached_tokens`;
@@ -1025,10 +1040,13 @@ response MUST report `partial` rather than guess. No client vector.
     `total_cached_tokens`, or how `total_tool_use_tokens` is billed, so a consumer MUST establish this
     before reporting `complete`;
   - the pricing page lists one input price for each of Gemini 3.8 Flash and the four Gemini 4 models, and
-    no separate audio price. The catalog lists `input_audio` at that price, so audio input is
-    `input_audio`, not `input`. The sources read do not say how a usage report splits the audio share
-    from the rest of the prompt, so a consumer MUST establish that before it reports `complete`. The
-    pages state 32 tokens per second of audio (`audioTokensPerSecond`);
+    no separate audio price. A catalog that lists `input_audio` for such a model, as the 1.2.0 data does,
+    prices the uncached audio tokens at it, and a consumer then reports them in `input_audio` and the other
+    uncached input in `input` (AUD-1). A catalog that does not list it, such as a `1.0.x` or `1.1.x` one,
+    has audio in `input`, and a consumer MUST follow the offering it priced against, including when it
+    settles from a stored basis. The sources read do not say how a usage report splits the audio share
+    from the rest of the prompt, so a consumer MUST establish that before it reports `complete`. The audio
+    guide states 32 tokens per second of audio (`audioTokensPerSecond`);
   - for the speech models, `input` is the text tokens and `output_audio` the audio tokens, at 25 tokens
     per second of audio;
   - `grounding_search`, `grounding_maps`: grounding requests (unsupported, since they include a monthly

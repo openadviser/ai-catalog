@@ -77,6 +77,15 @@
                       "offerings": {
                         "items": {
                           "properties": {
+                            "conditionInputs": {
+                              "properties": {
+                                "inputTokens": {
+                                  "items": {
+                                    "not": { "enum": ["input_audio", "input_audio_duration"] }
+                                  }
+                                }
+                              }
+                            },
                             "rates": {
                               "items": {
                                 "properties": {

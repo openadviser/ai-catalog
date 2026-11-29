@@ -21,8 +21,9 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
   - **New components `input_audio` and `input_audio_duration`** (COMP-1, AUD-1). `input_audio` is audio
     input tokens, priced apart from `input` (dimension tokens, unit `token`). `input_audio_duration` is
     audio input priced per unit of time (dimension duration, quantity in milliseconds, like
-    `output_audio_duration`). Where an offering lists `input_audio`, a usage report states the audio tokens
-    in it and not in `input`, and a `complete` report must contain it, zero included (USAGE-2).
+    `output_audio_duration`). Where an offering prices `input_audio`, a usage report states the uncached
+    audio tokens in it and not in `input`, and a `complete` report must contain it, zero included
+    (USAGE-2).
   - **New optional model members `audioTokensPerSecond` and `structuredOutputWithAudio`** (AUD-1), each
     `{ "value", "provenance" }`. `audioTokensPerSecond` is the tokens one second of audio input counts as,
     a decimal string above zero, or `"unstated"` when the model's source states none. It is a statement, not
@@ -45,7 +46,7 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
     - A 1.1.0 client reads `1.0.x` and `1.1.x` only. It rejects a `1.2.x` catalog with
       `unsupported-schema-version` and keeps its last good copy, so a consumer upgrades its client before
       it adopts data that declares `1.2.0`. A reader that ignores `inputModalities` prices exactly as
-      before: no rate, component or usage report depends on it.
+      before: no pricing arithmetic depends on it.
     - An empty list, or an unknown, repeated or misordered string, is `invalid-input-modalities` (new error
       code, MOD-1); a value that is not a string is `invalid-structure`.
   - Conformance: `load-accept-input-modalities` (accepting), `load-input-modalities-out-of-order`,
@@ -98,7 +99,7 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
   statements. Each value is read from the model's own documentation page, read again on 2026-11-29, and
   cites the line it comes from, with the page's bytes under `evidence/`. No existing rate, status or effort
   changes. The only new model is `gpt-audio-1.5`.
-  - **`gpt-audio-1.5` (OpenAI)** is new (`available`; `text`, `audio` in; Chat Completions only). It has an
+  - **`gpt-audio-1.5` (OpenAI)** is new (`available`; `text`, `audio` in; its page lists Chat Completions as supported and Responses, Batch and Realtime as not). It has an
     `openai:standard` offering at the rates its page states, per 1M tokens: `input` $2.50, `output`
     $10.00, `input_audio` $32.00 and `output_audio` $64.00. `input_cached` is `inapplicable`: the pricing
     page shows "-" for it. `audioTokensPerSecond` and `structuredOutputWithAudio` are `unstated`: the page
@@ -107,11 +108,14 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
   - **Gemini audio input.** `gemini-4-carbon`, `gemini-4-argon`, `gemini-4-neon`, `gemini-4-hydrogen` and
     `gemini-3.8-flash` list `input_audio` at their `input` amount, window for window (the page lists one
     input price and no audio price), so the 2026-12-01 step of carbon and argon and the 2027-01-01 step of
-    3.8 Flash are already two entries for audio, as for text. They state `audioTokensPerSecond` `32` (the
-    audio guide: "32 tokens per second of audio") and `structuredOutputWithAudio` `unstated` (the model
-    pages list structured outputs and audio inputs separately).
-  - **The update job** does not read `input_audio` or `gpt-audio-1.5` yet, so a run lists them as "tracked,
-    not read" until a reader does.
+    3.8 Flash are already two entries for audio, as for text. The amounts come from the pricing page, which
+    lists no audio price for these models. They state `audioTokensPerSecond` `32` (the audio guide: "32
+    tokens per second of audio", which names no model) and `structuredOutputWithAudio` `unstated` (the
+    model pages list structured outputs and audio inputs separately and say nothing about the two together).
+  - **The update job** does not read `input_audio` or `gpt-audio-1.5` yet. A local dry run on the saved
+    evidence gives 28 findings (none before), among them "tracked, not read" for each of these rates, a
+    `missing-component` review for the Gemini models, and tool rates the OpenAI reader would emit for
+    `gpt-audio-1.5`. The readers need to learn both before this data is released.
   - **Anthropic:** the six models state `text` and `image` (the "Input → output" row, "Text and images →
     text"): `claude-sonnet-5`, `claude-fable-5-1`, `claude-opus-5-5`, `claude-sonnet-5-5`,
     `claude-haiku-5-5` and `claude-fable-5-2`.
@@ -121,7 +125,7 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
   - **Google Gemini:** `gemini-4-carbon`, `gemini-4-argon`, `gemini-4-neon`, `gemini-4-hydrogen` and
     `gemini-3.8-flash` state `text`, `image`, `audio`, `video` and `pdf` ("Inputs: Text, Image, Video,
     Audio, and PDF"). The three TTS models state `text`; the three Lyria models state `text` and `image`.
-  - **ElevenLabs:** no value. The model pages of ElevenLabs were not read for this, so its models stay
+  - **ElevenLabs:** no value. No ElevenLabs page was cited or read again on 2026-11-29, so its models stay
     not established.
   - Audio is stated only where the model's own page lists it: the five Gemini text models. It is never
     inferred from a sibling.

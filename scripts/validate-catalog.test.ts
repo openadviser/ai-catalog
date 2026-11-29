@@ -125,10 +125,53 @@ describe("validateCatalog", () => {
         m.structuredOutputWithAudio.value = 1;
       }),
     ).toBe("invalid-structure");
-    // The members and a priced audio rate need audio among the input modalities.
+    // Each statement, and a priced duration rate, needs audio among the input modalities on its own.
+    const textOnly = (add: (m: Loose, from: Loose) => void) =>
+      validateCatalog(
+        mutate("audio-input.json", (c) => {
+          const [, , byMinute, text] = c.providers[0].models;
+          add(text, byMinute);
+        }),
+        validate,
+      );
+    expect(
+      textOnly((m, from) => {
+        m.audioTokensPerSecond = {
+          value: "unstated",
+          provenance: from.structuredOutputWithAudio.provenance,
+        };
+      })?.message,
+    ).toContain('audioTokensPerSecond needs "audio"');
+    expect(
+      textOnly((m, from) => {
+        m.structuredOutputWithAudio = from.structuredOutputWithAudio;
+      })?.message,
+    ).toContain('structuredOutputWithAudio needs "audio"');
+    expect(
+      textOnly((m, from) => {
+        m.offerings[0].rates.push(
+          from.offerings[0].rates.find((r: Loose) => r.component === "input_audio_duration"),
+        );
+      })?.message,
+    ).toContain('a priced input_audio_duration rate needs "audio"');
+    // An audio entry that is not priced needs nothing.
+    expect(
+      textOnly((m, from) => {
+        const base = from.offerings[0].rates.find(
+          (r: Loose) => r.component === "input_audio_duration",
+        );
+        m.offerings[0].rates.push({
+          component: "input_audio",
+          disposition: "unsupported",
+          reason: "A charge this version cannot price.",
+          provenance: base.provenance,
+        });
+      }),
+    ).toBeUndefined();
     expect(
       code((m) => {
         m.inputModalities.values = ["text"];
+        delete m.structuredOutputWithAudio;
       }),
     ).toBe("invalid-audio-input");
     expect(

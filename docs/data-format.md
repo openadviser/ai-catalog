@@ -47,8 +47,9 @@ A model with `offerings: []` is listed for its identity, effort levels and input
 - **Entered by hand.** No reader reads the input modalities, and the update job does not track the member: a
   change on a provider's page does not open a pull request. A person re-reads the page, and the member's
   `provenance` records the page and the day it was read.
-- **Nothing is priced from it.** No rate depends on it. A model that bills audio input says so with the
-  components of the next section.
+- **Nothing is priced from it.** No pricing arithmetic depends on it, though loading checks the audio
+  rules of the next section against it. A model that bills audio input says so with the components of
+  that section.
 
 ## Audio input
 

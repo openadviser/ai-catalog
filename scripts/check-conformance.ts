@@ -59,7 +59,6 @@ export const SEMANTIC_CODES = new Set([
   "offering-without-price",
   "invalid-effort",
   "invalid-input-modalities",
-  "invalid-audio-input",
 ]);
 
 /** VAL-2: the first whitespace-delimited field of the first line of a sidecar file. */
