@@ -1281,6 +1281,13 @@ function readStandardRows(
         continue;
       }
     }
+    const sharedInput =
+      component === "input" &&
+      phrases.every((p) => p.equivalent || (p.qualifier === null && p.denom === null)) &&
+      paidRaw
+        .replace(new RegExp(PHRASE_RE.source, "g"), "")
+        .replace(/\{%\s*\/?sup[^%]*%\}/g, "")
+        .trim() === "";
     for (const phrase of phrases) {
       if (phrase.equivalent) continue; // an "Equivalent to" restatement, understood
       if (phrase.denom === "10s-audio") {
@@ -1338,17 +1345,33 @@ function readStandardRows(
         amount: phrase.amount,
         currency: "USD",
       };
+      // An `input_audio` rate is read only for a model whose catalog entry already holds one: a rate
+      // the update job added by itself would lack the audio statements the schema requires beside it.
+      const tracksAudio =
+        ctx.scope.models.get(modelId)?.components.get(TIER_STANDARD)?.has("input_audio") === true;
+      if (target === "input_audio" && !tracksAudio) {
+        ctx.readings.review(
+          { modelId, component: "input_audio" },
+          [
+            {
+              code: "structure",
+              message: `the Input price row prices audio input apart (${JSON.stringify(phrase.excerpt)}), and the catalog holds no input_audio rate for ${modelId}; adding one is a person's change`,
+            },
+          ],
+          undefined,
+          prov("gemini-pricing", ev, {
+            location: ev.cite(`${where} › '${feature}'`, phrase.offset, phrase.excerpt, anchors),
+          }),
+        );
+        continue;
+      }
       emitRate(target, fact, phrase);
       // One input price for every modality: the price a model charges for audio input is that price.
-      // Read only for a model whose catalog entry already tracks an `input_audio` rate (a rate the
-      // update job adds by itself would need the audio members the schema requires beside it), and
-      // only from a phrase that names no modality: a `(text)` price says nothing about audio.
-      if (
-        component === "input" &&
-        phrase.qualifier === null &&
-        ctx.scope.models.get(modelId)?.components.get(TIER_STANDARD)?.has("input_audio") === true
-      ) {
-        emitRate("input_audio", fact, phrase, {
+      // Read only when the whole cell says so: every price names no modality and no per-duration
+      // denomination (a `(text)` price says nothing about audio, and `per 10s audio` is another meter),
+      // and nothing else sits in the cell (a link may qualify the price).
+      if (component === "input" && sharedInput && tracksAudio) {
+        emitRate("input_audio", { ...fact }, phrase, {
           note: `The ${section.name} Standard tab states one input price, with no price per modality, so audio input is charged at this price.`,
         });
       }

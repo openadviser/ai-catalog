@@ -68,9 +68,11 @@ and, in the offering's rates, `input_audio` (tokens) next to `input`:
 { "component": "input_audio", "unit": "token", "per": 1000000, "amount": "32.00", "...": "..." }
 ```
 
-- **`input_audio`** is the audio input tokens of an offering that prices them apart from `input`. A
-  usage report puts the audio tokens in it and the other input tokens in `input`. A model priced per
-  minute of audio uses **`input_audio_duration`** instead, with a duration unit.
+- **`input_audio`** is the audio input tokens of an offering that prices them apart from `input`. Both
+  hold the uncached tokens only: a usage report puts the uncached audio tokens in `input_audio`, the
+  other uncached input tokens in `input`, and cached tokens in `input_cached`. A source that prices audio
+  by the minute is stated with **`input_audio_duration`**, with a duration unit; an offering whose source
+  prices both meters lists both.
 - **A rate equal to the text rate is stated, not left out.** Where a page lists one input price and no
   audio price, the catalog lists `input_audio` at the `input` amount, in the same windows, and the
   rate's `provenance.note` says that the page lists no separate audio price.
@@ -79,11 +81,14 @@ and, in the offering's rates, `input_audio` (tokens) next to `input`:
   pricing: a consumer that must estimate a recording's tokens before a call reads it, and refuses to
   estimate when it is `"unstated"`.
 - **`structuredOutputWithAudio`** is `supported`, `unsupported` or `unstated`. No provider states it for
-  audio input explicitly, so the catalog holds `unstated` and cites the page that lists the two features
-  separately. A call is what would settle it, and no catalog value comes from one.
+  audio input explicitly, so the catalog holds `unstated` and cites the page's feature list, which is
+  silent on the combination. A call is what would settle it, and no catalog value comes from one.
 - **Absent is not `unstated`.** A model with neither member says nothing about them, and a consumer must
   not read "unstated" into it.
-- **Entered by hand.** No reader reads these yet, and a model's page is the only source.
+- **Who reads what.** The update job reads the `input_audio` rates (see
+  [update policy](update-policy.md#whole-facts)). The members and `inputModalities` are entered by
+  hand and no reader tracks them: a model's own page is their source, and the shared audio guide is the
+  source of Gemini's tokens per second.
 
 ## Rates
 

@@ -52,8 +52,10 @@ The reconciler compares **whole price facts**, never field by field. A fact is
 - **Tracked scope.**
   - Rate facts: the models the catalog lists, and the tiers it holds an offering for on each.
   - Model, effort and lifecycle facts: the listed models.
-  - Input modalities, tokens per second of audio and structured output with audio are not tracked: no reader
-    reads them, so a change on a model page opens nothing.
+  - Input modalities, tokens per second of audio and structured output with audio are not tracked: no
+    value of them is compared, so a change on a model page opens nothing. The one exception is
+    `gpt-audio-1.5`, whose rates the reader refuses (a review) when its page stops listing audio as an
+    input or output, or says anything about dates or lifecycle.
   - The `input_audio` rates (Gemini) and the `gpt-audio-1.5` rates are tracked and read.
     - Gemini: where a model's Standard tab states one input price and no price per modality, and the
       catalog holds an `input_audio` rate for the model, the reader yields that price for `input_audio`,

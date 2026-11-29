@@ -96,8 +96,9 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
 ### Data
 
 - The next data release (schema `1.2.0`), the first to carry `inputModalities` and the audio input
-  statements. Each value is read from the model's own documentation page, read again on 2026-11-29, and
-  cites the line it comes from, with the page's bytes under `evidence/`. No existing rate, status or effort
+  statements. Each value is read from the provider's own documentation (the model's page, the pricing page,
+  and for Gemini's tokens per second the audio guide), read again on 2026-11-29, and cites the line it
+  comes from, with the page's bytes under `evidence/`. No existing rate, status or effort
   changes. The only new model is `gpt-audio-1.5`.
   - **`gpt-audio-1.5` (OpenAI)** is new (`available`; `text`, `audio` in; its page lists Chat Completions as supported and Responses, Batch and Realtime as not). It has an
     `openai:standard` offering at the rates its page states, per 1M tokens: `input` $2.50, `output`
@@ -130,8 +131,8 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
     Audio, and PDF"). The three TTS models state `text`; the three Lyria models state `text` and `image`.
   - **ElevenLabs:** no value. No ElevenLabs page was cited or read again on 2026-11-29, so its models stay
     not established.
-  - Audio is stated only where the model's own page lists it: the five Gemini text models. It is never
-    inferred from a sibling.
+  - Audio is stated only where the model's own page lists it: the five Gemini text models and
+    `gpt-audio-1.5`. It is never inferred from a sibling.
   - The version stamp (`2026.11.29.1`) and `publishedAt` are the provisional ones of this pull request. The
     release workflow restamps them.
 
