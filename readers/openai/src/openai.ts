@@ -26,8 +26,10 @@ import {
   type EffortLevel,
   type Evidence,
   eqDecimal,
+  expectColumns,
   type Instant,
   jsonArraySpans,
+  MarkdownPage,
   mulDecimal,
   NeedsReview,
   type Provenance,
@@ -40,16 +42,25 @@ import {
   Unreadable,
 } from "@openadviser/ai-catalog-readers-kit";
 
-export const READER: ReaderId = { name: "openai", version: "0.3.0" };
+export const READER: ReaderId = { name: "openai", version: "0.4.0" };
 
 export const OPENAI_URLS = {
   pricing: "https://developers.openai.com/api/docs/pricing",
   apiModels: "https://api.openai.com/v1/models",
 } as const;
 
-/** The model-page URL for a tracked model. */
+/**
+ * Tracked models the pricing page's Flagship table does not hold. They are priced by their own
+ * Markdown model page (text and audio tokens apart, per 1M tokens) and by the pricing page's
+ * grouped audio table, never by the Flagship rows, the Tools table or the long-context
+ * surcharge of the flagship models.
+ */
+const MODEL_PAGE_PRICED = new Set(["gpt-audio-1.5"]);
+
+/** The model-page URL for a tracked model; the Markdown form for a model priced from it. */
 export function modelPageUrl(id: string): string {
-  return `https://developers.openai.com/api/docs/models/${id}`;
+  const base = `https://developers.openai.com/api/docs/models/${id}`;
+  return MODEL_PAGE_PRICED.has(id) ? `${base}.md` : base;
 }
 
 /** The model-page URL for every tracked model — what a live read fetches and stores. */
@@ -1885,6 +1896,9 @@ function readTools(ev: Evidence, boundary: number, ctx: Ctx): void {
         continue;
       }
       for (const id of ctx.scope.models.keys()) {
+        // A model priced from its own page is not a flagship: the Tools table's rows and the
+        // long-context split apply to the flagship models only.
+        if (MODEL_PAGE_PRICED.has(id)) continue;
         for (const condition of [
           { inputTokens: { lte: boundary } },
           { inputTokens: { gt: boundary } },
@@ -1924,6 +1938,9 @@ function readTools(ev: Evidence, boundary: number, ctx: Ctx): void {
         continue;
       }
       for (const id of ctx.scope.models.keys()) {
+        // A model priced from its own page is not a flagship: the Tools table's rows and the
+        // long-context split apply to the flagship models only.
+        if (MODEL_PAGE_PRICED.has(id)) continue;
         for (const condition of [
           { inputTokens: { lte: boundary } },
           { inputTokens: { gt: boundary } },
@@ -2012,12 +2029,26 @@ function checkPageStructure(ev: Evidence, ctx: Ctx): void {
   const flagship = flagshipRange(ev);
   const start = "missing" in flagship ? -1 : flagship.start;
   const end = "missing" in flagship ? -1 : flagship.end;
+  // A model priced from its own page is read from the grouped audio table's island: that island's
+  // props are where its name is expected, and nowhere else on the page.
+  const audioSection = audioTokensSection(ev.text);
+  const islands: [number, number][] = [];
+  if (audioSection !== undefined) {
+    for (const m of ev.text.matchAll(
+      /<astro-island\b[^>]*component-export="GroupedPricingTable"[^>]*>/g,
+    )) {
+      const at = m.index ?? 0;
+      if (at >= audioSection.start && at < audioSection.end) islands.push([at, at + m[0].length]);
+    }
+  }
   for (const id of ctx.scope.models.keys()) {
     const re = new RegExp(`(?<![-\\w])${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![-\\w])`, "g");
     for (const m of ev.text.matchAll(re)) {
       const pos = m.index ?? 0;
       const inFlagship = start >= 0 && end >= 0 && pos >= start && pos < end;
-      if (!inFlagship) {
+      const inAudioIsland =
+        MODEL_PAGE_PRICED.has(id) && islands.some(([a, b]) => pos >= a && pos < b);
+      if (!inFlagship && !inAudioIsland) {
         // Nav links and model names like gpt-6-astra-law are not prices; a price-table
         // mention is. Only flag the mention when it sits in a pricing table cell.
         const around = ev.text.slice(Math.max(0, pos - 400), pos + 400);
@@ -2100,6 +2131,535 @@ export function readOpenaiApi(pages: ApiPage<unknown>[], ctx: Ctx): void {
   }
 }
 
+// ---------- the models priced from their Markdown model page ----------
+
+interface AudioRate {
+  component: string;
+  amount: string;
+  provenance: Provenance;
+}
+
+interface AudioPage {
+  ev: Evidence;
+  /** The model reading, emitted once the pricing page's group has been read (a deprecation there). */
+  model?: Parameters<Readings["model"]>[0];
+  rates: AudioRate[];
+  /** Why every rate of this model is not ok, when the page holds something unexpected. */
+  taint: { code: string; message: string }[];
+}
+
+const AUDIO_PAGE_SECTIONS = new Set([
+  "Model details",
+  "Pricing",
+  "Endpoints",
+  "Supported features",
+  "Snapshots",
+  "Rate limits",
+]);
+const AUDIO_PRICE_GROUPS: [string, string, string][] = [
+  ["Text tokens", "input", "output"],
+  ["Audio tokens", "input_audio", "output_audio"],
+];
+const AUDIO_PRICE_NOTE =
+  "The page prices this model per 1M tokens, text and audio tokens apart, and lists no tier, window or prompt-size condition.";
+
+/**
+ * A tracked audio model's Markdown model page: its identity and lifecycle, and the text and
+ * audio token rates of its two price tables. Anything the reader does not understand taints
+ * every rate it returns; a table it cannot find or parse is a review, never a rate.
+ */
+function readAudioModelPage(ev: Evidence, modelId: string, ctx: Ctx): AudioPage {
+  const out: AudioPage = { ev, rates: [], taint: [] };
+  const review = (code: string, message: string): void => {
+    out.taint.push({ code, message });
+    ctx.readings.review({ modelId }, [{ code, message }]);
+  };
+  const page = new MarkdownPage(ev);
+  const idLine = `Model ID: \`${modelId}\``;
+  const idAt = ev.offsetOf(idLine);
+  if (idAt < 0) {
+    ctx.readings.observe({
+      outcome: "unreadable",
+      reasons: [
+        {
+          code: "wrong-document",
+          message: `the page at ${ev.url} does not state model id ${modelId}`,
+        },
+      ],
+      modelId,
+      source: "openai-model-page",
+    });
+    out.taint.push({ code: "wrong-document", message: `the page does not state ${modelId}` });
+    return out;
+  }
+  const name = page.headings.find((h) => h.depth === 1)?.text;
+
+  for (const h of page.headings) {
+    if (h.depth === 2 && !AUDIO_PAGE_SECTIONS.has(h.text)) {
+      review("structure", `new model-page section "${h.text}" this reader does not cover`);
+    }
+  }
+
+  // The modalities lines: an audio rate on a page that says audio is not an input (or an output)
+  // is not a rate.
+  const details = page.heading(2, "Model details");
+  for (const [label, rates] of [
+    ["Input", "input"],
+    ["Output", "output"],
+  ] as const) {
+    const line =
+      details === undefined
+        ? undefined
+        : page.lines
+            .slice(details.line + 1, page.sectionEnd(details))
+            .find((l) => l.text.startsWith(`- ${label} modalities:`));
+    const listed = line?.text
+      .slice(`- ${label} modalities:`.length)
+      .split(",")
+      .map((m) => m.trim());
+    if (listed === undefined || !listed.includes("text") || !listed.includes("audio")) {
+      review(
+        "structure",
+        `the model page lists ${rates} modalities ${JSON.stringify(listed ?? null)}, not text and audio`,
+      );
+    }
+  }
+
+  // A date or lifecycle notice anywhere on the page: an effective date, a deprecation. The reader
+  // states rates as undated and available, so a page that says otherwise is a person's to read.
+  for (const m of ev.text.matchAll(
+    /\b(?:effective|starting|beginning|until|deprecat\w*|retir\w*|sunset\w*|discontinu\w*)\b/gi,
+  )) {
+    review(
+      "structure",
+      `the model page says ${JSON.stringify(m[0])}: a date or lifecycle notice this reader does not read`,
+    );
+    break;
+  }
+
+  const pricing = page.heading(2, "Pricing");
+  if (pricing === undefined) {
+    review("structure", "the model page has no Pricing section");
+  } else {
+    const end = page.sectionEnd(pricing);
+    // Every line of the section is the framing sentence, a group heading, or a table row: text that
+    // qualifies a price (an effective date, a prompt-size condition, a second table) is not read past.
+    const INTRO =
+      /^Pricing is based on the number of tokens used, or other metrics based on the model type\. For tool-specific models, like search and computer use, there.s a fee per tool call\. See details in the \[pricing page\]\(\/api\/docs\/pricing\)\.$/;
+    for (let i = pricing.line + 1; i < end; i += 1) {
+      const text = page.lines[i]?.text ?? "";
+      if (text.trim() === "" || text.startsWith("|") || INTRO.test(text)) continue;
+      if (/^### (?:Text|Audio) tokens$/.test(text)) continue;
+      review(
+        "structure",
+        `the Pricing section holds text this reader does not understand: ${JSON.stringify(text.slice(0, 120))}`,
+      );
+    }
+    for (const h of page.headings) {
+      if (h.depth === 3 && h.line > pricing.line && h.line < end) {
+        if (!AUDIO_PRICE_GROUPS.some(([title]) => title === h.text)) {
+          review("structure", `a Pricing group "${h.text}" this reader does not cover`);
+        }
+      }
+    }
+    for (const [groupTitle, inputComponent, outputComponent] of AUDIO_PRICE_GROUPS) {
+      const heading = page.heading(3, groupTitle, pricing.line);
+      const table =
+        heading === undefined || heading.line >= end
+          ? undefined
+          : page.tableAt(heading.line + 1, page.sectionEnd(heading));
+      if (heading === undefined || heading.line >= end || table === undefined) {
+        review("structure", `the model page has no "${groupTitle}" price table`);
+        continue;
+      }
+      try {
+        expectColumns(table, ["Metric", "Price", "Unit"]);
+      } catch (error) {
+        if (!(error instanceof NeedsReview)) throw error;
+        review(error.code, `${groupTitle}: ${error.message}`);
+        continue;
+      }
+      const groupEnd = page.sectionEnd(heading);
+      const tableLines = page.lines
+        .slice(heading.line + 1, groupEnd)
+        .filter((l) => l.text.startsWith("|")).length;
+      if (tableLines !== table.rows.length + 2) {
+        review("structure", `${groupTitle}: the group holds more than one price table`);
+        continue;
+      }
+      const anchors: Anchor[] = [
+        { offset: heading.offset, excerpt: page.lines[heading.line]?.text ?? "" },
+        { offset: table.offset, excerpt: page.lines[table.headerLine]?.text ?? "" },
+      ];
+      const seen = new Set<string>();
+      for (const row of table.rows) {
+        const [metric, price, unit] = row.cells;
+        const component =
+          metric?.text === "Input"
+            ? inputComponent
+            : metric?.text === "Output"
+              ? outputComponent
+              : undefined;
+        const m = /^\$([0-9]+(?:\.[0-9]+)?)$/.exec(price?.text ?? "");
+        if (component === undefined || row.cells.length !== 3) {
+          review(
+            "structure",
+            `${groupTitle}: a price row ${JSON.stringify(row.text)} is not an Input or Output row`,
+          );
+        } else if (unit?.text !== "1M tokens") {
+          review(
+            "structure",
+            `${groupTitle} › ${metric?.text}: the unit reads ${JSON.stringify(unit?.text)}, expected "1M tokens"`,
+          );
+        } else if (m === null) {
+          review(
+            "bad-amount",
+            `${groupTitle} › ${metric?.text}: the price ${JSON.stringify(price?.text)} is not a plain dollar amount`,
+          );
+        } else if (seen.has(component)) {
+          review("structure", `${groupTitle} › ${metric?.text}: the row appears twice`);
+        } else {
+          seen.add(component);
+          out.rates.push({
+            component,
+            amount: m[1] ?? "",
+            provenance: prov("openai-model-page", ev, {
+              location: ev.cite(
+                `Model page › Pricing › ${groupTitle} › ${metric?.text}`,
+                row.offset,
+                row.text,
+                anchors,
+              ),
+              dateRule: "undated",
+              note: AUDIO_PRICE_NOTE,
+            }),
+          });
+        }
+      }
+      for (const component of [inputComponent, outputComponent]) {
+        if (!seen.has(component)) {
+          review("missing-component", `${groupTitle}: the table states no '${component}' price`);
+        }
+      }
+    }
+  }
+
+  // Lifecycle: the model id must be in the Snapshots list.
+  const snapshots = page.heading(2, "Snapshots");
+  const snapLine =
+    snapshots === undefined
+      ? undefined
+      : page.lines
+          .slice(snapshots.line + 1, page.sectionEnd(snapshots))
+          .find((l) => l.text.trim() === `- \`${modelId}\``);
+  out.model = {
+    modelId,
+    ...(name !== undefined ? { name } : {}),
+    ...(snapLine !== undefined
+      ? { status: "available" as const }
+      : {
+          outcome: "needs-review" as const,
+          reasons: [
+            {
+              code: "structure",
+              message: `the Snapshots list of the model page does not name ${modelId}`,
+            },
+          ],
+        }),
+    provenance: prov("openai-model-page", ev, {
+      location: ev.cite(
+        "Model page › Model ID",
+        idAt,
+        idLine,
+        snapLine !== undefined ? [{ offset: snapLine.offset, excerpt: snapLine.text }] : [],
+      ),
+    }),
+  };
+  return out;
+}
+
+interface AudioGroup {
+  ev: Evidence;
+  /** The Text row's and Audio row's cells: input, output, cached input; `null` is "-". */
+  rows: Map<string, { input: string | null; output: string | null; cached: string | null }>;
+  /** Citations of the whole serialized row, by label. */
+  cites: Map<string, { offset: number; excerpt: string }>;
+  anchors: Anchor[];
+  deprecated: boolean;
+  /** The model is in the table's `hiddenModels` list (the rows are in the props, not rendered). */
+  hidden: boolean;
+}
+
+const AUDIO_GROUP_HEADINGS = ["Model", "Modality", "Input", "Output", "Cached input"];
+
+/** The pricing page's "audio-tokens" section: from its heading to the next heading. */
+function audioTokensSection(text: string): { start: number; end: number } | undefined {
+  const heading = /<h[2-4][^>]*id="audio-tokens"/.exec(text);
+  if (heading === null) return undefined;
+  const next = /<h[2-4]\b/.exec(text.slice(heading.index + 1));
+  return {
+    start: heading.index,
+    end: next === null ? text.length : heading.index + 1 + next.index,
+  };
+}
+
+/**
+ * The pricing page's grouped audio table rows for a tracked audio model: an astro island
+ * (`GroupedPricingTable`) whose props hold, per model, an Audio row and a Text row of input,
+ * output and cached input prices. The page's "-" is no price.
+ */
+function readAudioGroup(ev: Evidence, modelId: string): AudioGroup | undefined {
+  const text = ev.text;
+  let found: AudioGroup | undefined;
+  const section = audioTokensSection(text);
+  if (section === undefined) {
+    throw new NeedsReview("structure", "the pricing page has no 'audio-tokens' section");
+  }
+  for (const m of text.matchAll(
+    /<astro-island\b[^>]*component-export="GroupedPricingTable"[^>]*>/g,
+  )) {
+    const tag = m[0];
+    const tagStart = m.index ?? 0;
+    if (tagStart < section.start || tagStart >= section.end) continue;
+    const props = islandProps(tag, "the grouped pricing table");
+    const headings = asArray(props.headings, "the grouped pricing table headings");
+    const groups = asArray(props.groups, "the grouped pricing table groups");
+    for (const g of groups) {
+      const group = asObject(g, "a grouped pricing table group");
+      if (group.model !== modelId) continue;
+      if (found !== undefined) {
+        throw new NeedsReview("structure", `${modelId} has two groups on the pricing page`);
+      }
+      if (JSON.stringify(headings) !== JSON.stringify(AUDIO_GROUP_HEADINGS)) {
+        throw new NeedsReview(
+          "structure",
+          `the grouped pricing table headings read ${JSON.stringify(headings)}, expected ${JSON.stringify(AUDIO_GROUP_HEADINGS)}`,
+        );
+      }
+      const rawModel = `&quot;model&quot;:[0,&quot;${modelId}&quot;]`;
+      const modelAt = text.indexOf(rawModel, tagStart);
+      if (modelAt < 0) throw new NeedsReview("structure", `no serialized group for ${modelId}`);
+      const nextAt = text.indexOf("&quot;model&quot;:[0,", modelAt + rawModel.length);
+      const tagEnd = text.indexOf(">", tagStart) + 1;
+      const span = text.slice(modelAt, nextAt < 0 ? tagEnd : nextAt);
+      const rows: AudioGroup["rows"] = new Map();
+      const cites: AudioGroup["cites"] = new Map();
+      for (const r of asArray(group.rows, `${modelId} rows`)) {
+        const cells = asArray(r, `${modelId} row`);
+        const label = String(cells[0]);
+        const cell = (i: number): string | null => {
+          const v = cells[i];
+          if (v === "-") return null;
+          if (typeof v === "number" && /^[0-9]+(?:\.[0-9]+)?$/.test(String(v))) return String(v);
+          throw new NeedsReview(
+            "bad-amount",
+            `${modelId} ${label} row: the cell ${JSON.stringify(v)} is neither a plain price nor "-"`,
+          );
+        };
+        if (rows.has(label)) {
+          throw new NeedsReview("structure", `${modelId} has two '${label}' rows`);
+        }
+        if (cells.length !== 4) {
+          throw new NeedsReview(
+            "structure",
+            `${modelId} ${label} row has ${cells.length} cells, expected 4`,
+          );
+        }
+        rows.set(label, { input: cell(1), output: cell(2), cached: cell(3) });
+        const row = new RegExp(
+          `\\[0,&quot;${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}&quot;\\](?:,\\[0,(?:[0-9.]+|&quot;-&quot;)\\]){3}`,
+        ).exec(span);
+        if (row === null) {
+          throw new NeedsReview("structure", `no serialized '${label}' row for ${modelId}`);
+        }
+        cites.set(label, { offset: ev.byteOffset(modelAt + row.index), excerpt: row[0] });
+      }
+      const headingsRaw = /&quot;headings&quot;:\[1,\[(?:\[0,&quot;[A-Za-z ]+&quot;\],?)+\]\]/.exec(
+        text.slice(tagStart, modelAt),
+      );
+      if (headingsRaw === null) {
+        throw new NeedsReview("structure", "the serialized headings are not where they are read");
+      }
+      found = {
+        ev,
+        rows,
+        cites,
+        anchors: [
+          { offset: ev.byteOffset(tagStart + headingsRaw.index), excerpt: headingsRaw[0] },
+          { offset: ev.byteOffset(modelAt), excerpt: rawModel },
+        ],
+        deprecated: group.deprecated === true,
+        hidden:
+          Array.isArray(props.hiddenModels) &&
+          (deval(props.hiddenModels) as unknown[]).includes(modelId),
+      };
+    }
+  }
+  return found;
+}
+
+/** The readings of one tracked audio model: the page's four rates, and the cached-input fact. */
+function emitAudioModel(
+  page: AudioPage | undefined,
+  pricing: Evidence | undefined,
+  modelId: string,
+  ctx: Ctx,
+  extraTaint: { code: string; message: string }[] = [],
+): void {
+  if (page === undefined) return;
+  const taint = [...page.taint, ...extraTaint];
+  const flag = (code: string, message: string): void => {
+    taint.push({ code, message });
+    ctx.readings.review({ modelId }, [{ code, message }]);
+  };
+  let group: AudioGroup | undefined;
+  if (pricing === undefined) {
+    // The pricing page is the second source: a price only one page states is not taken as ok.
+    flag(
+      "structure",
+      `the pricing page was not read, so the model page's prices for ${modelId} are not cross-checked`,
+    );
+  } else {
+    try {
+      group = readAudioGroup(pricing, modelId);
+      if (group === undefined) {
+        flag("missing-model", `${modelId} is not in the pricing page's grouped audio table`);
+      }
+    } catch (error) {
+      if (!(error instanceof NeedsReview)) throw error;
+      flag(error.code, error.message);
+    }
+  }
+  let deprecated = false;
+  if (group !== undefined) {
+    if (group.deprecated) {
+      deprecated = true;
+      // A deprecation is a lifecycle fact the page states in a form this reader does not read.
+      flag(
+        "structure",
+        `the pricing page marks the group '${modelId}' deprecated; its rates and lifecycle are left for a person`,
+      );
+    }
+    // The pricing page restates the model page's four prices; they must agree.
+    const against: [string, string, "input" | "output"][] = [
+      ["input", "Text", "input"],
+      ["output", "Text", "output"],
+      ["input_audio", "Audio", "input"],
+      ["output_audio", "Audio", "output"],
+    ];
+    for (const [component, label, field] of against) {
+      const rate = page.rates.find((r) => r.component === component);
+      const there = group.rows.get(label)?.[field] ?? null;
+      if (rate !== undefined && (there === null || !eqDecimal(there, rate.amount))) {
+        flag(
+          "structure",
+          `the model page prices ${component} at ${rate.amount} but the pricing page's ${label} row shows ${there ?? "-"}`,
+        );
+      }
+    }
+    for (const label of group.rows.keys()) {
+      if (label !== "Text" && label !== "Audio") {
+        flag(
+          "structure",
+          `the pricing page's group for ${modelId} has a '${label}' row this reader does not cover`,
+        );
+      }
+    }
+    for (const label of ["Text", "Audio"]) {
+      if (!group.rows.has(label)) {
+        flag("missing-component", `the pricing page's group for ${modelId} has no '${label}' row`);
+      }
+    }
+  }
+  const tainted = taint.length > 0 ? { outcome: "needs-review" as const, reasons: taint } : {};
+
+  if (page.model !== undefined) {
+    // A deprecation on the pricing page is a lifecycle fact: the model reads as needing review,
+    // never as available.
+    if (deprecated) {
+      const { status: _status, ...rest } = page.model;
+      ctx.readings.model({
+        ...rest,
+        outcome: "needs-review",
+        reasons: [
+          {
+            code: "structure",
+            message: `the pricing page marks the group '${modelId}' deprecated; its lifecycle is left for a person`,
+          },
+        ],
+      });
+    } else {
+      ctx.readings.model(page.model);
+    }
+  }
+
+  for (const rate of page.rates) {
+    ctx.readings.rate({
+      modelId,
+      tier: TIER_STANDARD,
+      component: rate.component,
+      fact: {
+        disposition: "priced",
+        unit: "token",
+        per: PER_TOKEN,
+        amount: rate.amount,
+        currency: "USD",
+      },
+      ...tainted,
+      provenance: rate.provenance,
+    });
+  }
+
+  // Cached input: the pricing page's "Cached input" cell. Only a "-" in both rows says that no
+  // cached price exists; a price there is a person's to place (a cached audio price has no component).
+  const textRow = group?.rows.get("Text");
+  const audioRow = group?.rows.get("Audio");
+  const cite = group?.cites.get("Text");
+  if (
+    group === undefined ||
+    textRow === undefined ||
+    audioRow === undefined ||
+    cite === undefined
+  ) {
+    return;
+  }
+  const audioCite = group.cites.get("Audio");
+  const provenance = prov("openai-pricing", group.ev, {
+    location: group.ev.cite(
+      `Pricing › serialized rows › ${modelId} › Text › cached input`,
+      cite.offset,
+      cite.excerpt,
+      [...group.anchors, ...(audioCite !== undefined ? [audioCite] : [])],
+    ),
+    dateRule: "undated",
+    note: `The row's fields follow the table's headings (${AUDIO_GROUP_HEADINGS.join(", ")}), so the last field is the cached-input price; the Audio row's is "-" too.${group.hidden ? ` The serialized table lists ${modelId} among its hidden models.` : ""}`,
+  });
+  if (textRow.cached === null && audioRow.cached === null) {
+    ctx.readings.rate({
+      modelId,
+      tier: TIER_STANDARD,
+      component: "input_cached",
+      fact: {
+        disposition: "inapplicable",
+        reason: `The pricing page lists no cached-input price for ${modelId}: the cached-input field of its text row is "-".`,
+      },
+      ...tainted,
+      provenance,
+    });
+  } else {
+    const message = `the pricing page states a cached-input price for ${modelId} (text ${textRow.cached ?? "-"}, audio ${audioRow.cached ?? "-"}); a cached audio price is not a component of this catalog`;
+    ctx.readings.rate({
+      modelId,
+      tier: TIER_STANDARD,
+      component: "input_cached",
+      fact: { disposition: "inapplicable", reason: message },
+      outcome: "needs-review",
+      reasons: [{ code: "structure", message }],
+      provenance,
+    });
+  }
+}
+
 // ---------- the read ----------
 
 export function readOpenai(
@@ -2110,6 +2670,8 @@ export function readOpenai(
   const readings = new Readings(PROVIDER);
   const ctx: Ctx = { scope, readings, sources: [] };
   const facts = new Map<string, ModelPageFacts>();
+  const audio = new Map<string, AudioPage>();
+  const audioTaint = new Map<string, { code: string; message: string }[]>();
 
   if (sources.modelPage !== undefined) {
     for (const id of scope.models.keys()) {
@@ -2125,7 +2687,8 @@ export function readOpenai(
       }
       src(ctx, "openai-model-page", ev);
       try {
-        facts.set(id, readOpenaiModelPage(ev, id, ctx));
+        if (MODEL_PAGE_PRICED.has(id)) audio.set(id, readAudioModelPage(ev, id, ctx));
+        else facts.set(id, readOpenaiModelPage(ev, id, ctx));
       } catch (error) {
         if (error instanceof NeedsReview) {
           readings.review({ modelId: id }, [{ code: error.code, message: error.message }]);
@@ -2153,6 +2716,14 @@ export function readOpenai(
       for (const row of flagship.standard.rows) {
         const id = bareName(row.name);
         if (!scope.models.has(id)) continue;
+        if (MODEL_PAGE_PRICED.has(id)) {
+          // Priced from its own page. A Flagship row for it is a change of where it is priced: its
+          // rates are left for a person, and no flagship condition or tool rate is read for it.
+          const message = `${id} appears in the Flagship models Standard table, which this reader does not read it from`;
+          readings.review({ modelId: id }, [{ code: "structure", message }]);
+          audioTaint.set(id, [{ code: "structure", message }]);
+          continue;
+        }
         seen.add(id);
         if (row.deprecated === true) {
           // A deprecation is a lifecycle fact the page states in a form this reader does not read.
@@ -2178,7 +2749,7 @@ export function readOpenai(
         }
       }
       for (const id of scope.models.keys()) {
-        if (!seen.has(id)) {
+        if (!seen.has(id) && !MODEL_PAGE_PRICED.has(id)) {
           readings.review({ modelId: id }, [
             {
               code: "missing-model",
@@ -2205,6 +2776,10 @@ export function readOpenai(
         throw error;
       }
     }
+  }
+
+  for (const [id, page] of audio) {
+    emitAudioModel(page, sources.pricing, id, ctx, audioTaint.get(id) ?? []);
   }
 
   if (apiPages.length > 0) {

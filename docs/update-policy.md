@@ -52,6 +52,21 @@ The reconciler compares **whole price facts**, never field by field. A fact is
 - **Tracked scope.**
   - Rate facts: the models the catalog lists, and the tiers it holds an offering for on each.
   - Model, effort and lifecycle facts: the listed models.
+  - Input modalities, tokens per second of audio and structured output with audio are not tracked: no
+    value of them is compared, so a change on a model page opens nothing. The one exception is
+    `gpt-audio-1.5`, whose rates the reader refuses (a review) when its page stops listing audio as an
+    input or output, or says anything about dates or lifecycle.
+  - The `input_audio` rates (Gemini) and the `gpt-audio-1.5` rates are tracked and read.
+    - Gemini: where a model's Standard tab states one input price and no price per modality, and the
+      catalog holds an `input_audio` rate for the model, the reader yields that price for `input_audio`,
+      window for window. A tab that prices text and audio apart yields each. A tab that qualifies one price
+      by modality and not the other, or only text, yields no audio rate and a `missing-component` review.
+      The reader adds no `input_audio` rate by itself: that is a person's change, with the audio
+      statements the schema requires beside it.
+    - OpenAI: `gpt-audio-1.5` is read from its Markdown model page (text and audio tokens, input and
+      output) and checked against the pricing page's grouped audio table, whose cached-input cell ("-")
+      is the `inapplicable` `input_cached`. The flagship models' tool rates, conditions and long-context
+      rows are not read for it.
   - Readings outside that scope are listed as "read, not tracked" and never open a pull request.
     That includes untracked models, and the tiers of a model listed only for its effort levels.
   - Adding a model or an offering is a person's pull request. A paid model needs the owner's word.

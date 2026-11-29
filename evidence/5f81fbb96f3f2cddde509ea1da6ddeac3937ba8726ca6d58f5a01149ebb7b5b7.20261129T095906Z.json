@@ -1,0 +1,82 @@
+{
+  "sha256": "5f81fbb96f3f2cddde509ea1da6ddeac3937ba8726ca6d58f5a01149ebb7b5b7",
+  "size": 653845,
+  "requestedUrl": "https://developers.openai.com/api/docs/pricing",
+  "finalUrl": "https://developers.openai.com/api/docs/pricing",
+  "retrievedAt": "2026-11-29T09:59:06Z",
+  "status": 200,
+  "client": "readers-kit fetchPage (manual read)",
+  "note": "Body stored exactly as received. Set-Cookie values are not kept; their names are.",
+  "hops": [
+    {
+      "protocol": "HTTP/1.1",
+      "status": 200,
+      "headers": [
+        [
+          "accept-ranges",
+          "bytes"
+        ],
+        [
+          "access-control-allow-origin",
+          "*"
+        ],
+        [
+          "age",
+          "140491"
+        ],
+        [
+          "cache-control",
+          "public, max-age=0, must-revalidate"
+        ],
+        [
+          "content-disposition",
+          "inline; filename=\"pricing\""
+        ],
+        [
+          "content-length",
+          "653845"
+        ],
+        [
+          "content-type",
+          "text/html; charset=utf-8"
+        ],
+        [
+          "date",
+          "Sun, 29 Nov 2026 09:59:07 GMT"
+        ],
+        [
+          "etag",
+          "\"5756d4dd62f4cd8d37c3c4509a8a4d7a\""
+        ],
+        [
+          "last-modified",
+          "Fri, 27 Nov 2026 18:03:02 GMT"
+        ],
+        [
+          "server",
+          "Vercel"
+        ],
+        [
+          "strict-transport-security",
+          "max-age=63072000"
+        ],
+        [
+          "vary",
+          "Accept"
+        ],
+        [
+          "x-vercel-cache",
+          "HIT"
+        ],
+        [
+          "x-vercel-id",
+          "fra1::cmqsb-1795946347026-2f5186f0a395"
+        ],
+        [
+          "connection",
+          "close"
+        ]
+      ]
+    }
+  ]
+}

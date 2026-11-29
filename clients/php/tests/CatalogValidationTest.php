@@ -125,8 +125,8 @@ final class CatalogValidationTest extends TestCase
         yield 'evidence not a digest' => ['invalid-structure', static function (array &$c): void {
             $c['providers'][0]['models'][0]['provenance']['evidence'] = str_repeat('A', 64);
         }];
-        yield 'schema 1.2.0' => ['unsupported-schema-version', static function (array &$c): void {
-            $c['schemaVersion'] = '1.2.0';
+        yield 'schema 1.3.0' => ['unsupported-schema-version', static function (array &$c): void {
+            $c['schemaVersion'] = '1.3.0';
         }];
         yield 'generation in a catalog that declares 1.0.x' => ['unknown-component', self::generation('1.0.0')];
         yield 'generation priced per minute' => ['unit-mismatch', self::generation('1.1.0', 'minute')];
@@ -171,6 +171,43 @@ final class CatalogValidationTest extends TestCase
         yield 'effort default missing' => ['invalid-structure', static function (array &$c): void {
             $c['providers'][0]['models'][0]['effort'] = ['levels' => ['low'], 'provenance' => CatalogFactory::provenance()];
         }];
+        yield 'input modalities out of order' => ['invalid-input-modalities', self::modalities(['audio', 'text'])];
+        yield 'input modalities repeated' => ['invalid-input-modalities', self::modalities(['text', 'text'])];
+        yield 'input modality unknown' => ['invalid-input-modalities', self::modalities(['text', 'hologram'])];
+        yield 'input modality in another case' => ['invalid-input-modalities', self::modalities(['TEXT'])];
+        yield 'input modalities empty' => ['invalid-input-modalities', self::modalities([])];
+        yield 'input modality not a string' => ['invalid-structure', self::modalities([5, 'text'])];
+        yield 'input modalities without provenance' => ['invalid-structure', static function (array &$c): void {
+            $c['schemaVersion'] = '1.2.0';
+            $c['providers'][0]['models'][0]['inputModalities'] = ['values' => ['text']];
+        }];
+        yield 'input modalities as a bare list' => ['invalid-structure', static function (array &$c): void {
+            $c['schemaVersion'] = '1.2.0';
+            $c['providers'][0]['models'][0]['inputModalities'] = ['text'];
+        }];
+        yield 'input modalities in a 1.1.0 document' => ['invalid-structure', self::modalities(['text'], '1.1.0')];
+        yield 'input modalities in a 1.0.0 document' => ['invalid-structure', self::modalities(['text'], '1.0.0')];
+        yield 'tokens per second in a 1.1.0 document' => ['invalid-structure', self::audioMembers('1.1.0', ['audioTokensPerSecond' => self::member('32')])];
+        yield 'structured output with audio in a 1.1.0 document' => ['invalid-structure', self::audioMembers('1.1.0', ['structuredOutputWithAudio' => self::member('unstated')])];
+        yield 'tokens per second in a 1.0.0 document' => ['invalid-structure', self::audioMembers('1.0.0', ['audioTokensPerSecond' => self::member('32')])];
+        yield 'input_audio in a 1.1.0 document' => ['unknown-component', self::audioRate('input_audio', '1.1.0')];
+        yield 'input_audio in a 1.0.0 document' => ['unknown-component', self::audioRate('input_audio', '1.0.0')];
+        yield 'input_audio_duration in a 1.1.0 document' => ['unknown-component', self::audioRate('input_audio_duration', '1.1.0', 'minute')];
+        yield 'tokens per second of zero' => ['invalid-audio-input', self::audioMembers('1.2.0', ['audioTokensPerSecond' => self::member('0')], true)];
+        yield 'tokens per second of 0.00' => ['invalid-audio-input', self::audioMembers('1.2.0', ['audioTokensPerSecond' => self::member('0.00')], true)];
+        yield 'tokens per second not a decimal' => ['invalid-audio-input', self::audioMembers('1.2.0', ['audioTokensPerSecond' => self::member('thirty-two')], true)];
+        yield 'tokens per second with an exponent' => ['invalid-audio-input', self::audioMembers('1.2.0', ['audioTokensPerSecond' => self::member('3.2e1')], true)];
+        yield 'tokens per second unstated in another case' => ['invalid-audio-input', self::audioMembers('1.2.0', ['audioTokensPerSecond' => self::member('Unstated')], true)];
+        yield 'tokens per second a number' => ['invalid-structure', self::audioMembers('1.2.0', ['audioTokensPerSecond' => self::member(32)], true)];
+        yield 'tokens per second without provenance' => ['invalid-structure', self::audioMembers('1.2.0', ['audioTokensPerSecond' => ['value' => '32']], true)];
+        yield 'structured output with audio unknown' => ['invalid-audio-input', self::audioMembers('1.2.0', ['structuredOutputWithAudio' => self::member('maybe')], true)];
+        yield 'structured output with audio a boolean' => ['invalid-structure', self::audioMembers('1.2.0', ['structuredOutputWithAudio' => self::member(true)], true)];
+        yield 'tokens per second without audio input' => ['invalid-audio-input', self::audioMembers('1.2.0', ['audioTokensPerSecond' => self::member('32')])];
+        yield 'structured output with audio without audio input' => ['invalid-audio-input', self::audioMembers('1.2.0', ['structuredOutputWithAudio' => self::member('unstated')])];
+        yield 'priced input_audio without audio input' => ['invalid-audio-input', self::audioRate('input_audio', '1.2.0', 'token', ['audioTokensPerSecond' => self::member('32')])];
+        yield 'priced input_audio_duration without audio input' => ['invalid-audio-input', self::audioRate('input_audio_duration', '1.2.0', 'minute')];
+        yield 'priced input_audio without tokens per second' => ['invalid-audio-input', self::audioRate('input_audio', '1.2.0', 'token', [], true)];
+        yield 'input_audio in a unit of another dimension' => ['unit-mismatch', self::audioRate('input_audio', '1.2.0', 'minute', ['audioTokensPerSecond' => self::member('32')], true)];
         yield 'two currencies' => ['mixed-currencies', static function (array &$c): void {
             $c['providers'][0]['models'][0]['offerings'][0]['rates'][1]['currency'] = 'EUR';
         }];
@@ -206,6 +243,71 @@ final class CatalogValidationTest extends TestCase
     {
         return static function (array &$c) use ($levels, $default): void {
             $c['providers'][0]['models'][0]['effort'] = ['levels' => $levels, 'default' => $default, 'provenance' => CatalogFactory::provenance()];
+        };
+    }
+
+    /**
+     * Gives the first model `inputModalities` with `$values`, in a document that declares `$schemaVersion`.
+     *
+     * @param list<mixed> $values
+     */
+    private static function modalities(array $values, string $schemaVersion = '1.2.0'): Closure
+    {
+        return static function (array &$c) use ($values, $schemaVersion): void {
+            $c['schemaVersion'] = $schemaVersion;
+            $c['providers'][0]['models'][0]['inputModalities'] = ['values' => $values, 'provenance' => CatalogFactory::provenance()];
+        };
+    }
+
+    /**
+     * A `{value, provenance}` member of AUD-1.
+     *
+     * @return array<string, mixed>
+     */
+    private static function member(mixed $value): array
+    {
+        return ['value' => $value, 'provenance' => CatalogFactory::provenance()];
+    }
+
+    /**
+     * Gives the first model the AUD-1 members in `$members`, in a document that declares `$schemaVersion`,
+     * and `audio` among its input modalities when `$hearsAudio` is set.
+     *
+     * @param array<string, mixed> $members
+     */
+    private static function audioMembers(string $schemaVersion, array $members, bool $hearsAudio = false): Closure
+    {
+        return static function (array &$c) use ($schemaVersion, $members, $hearsAudio): void {
+            $c['schemaVersion'] = $schemaVersion;
+            $model = &$c['providers'][0]['models'][0];
+            if ($hearsAudio) {
+                $model['inputModalities'] = ['values' => ['text', 'audio'], 'provenance' => CatalogFactory::provenance()];
+            }
+            foreach ($members as $name => $member) {
+                $model[$name] = $member;
+            }
+        };
+    }
+
+    /**
+     * Adds a priced rate of the audio-input component `$component` per `$unit`, the model members in
+     * `$members`, and `audio` among the input modalities when `$hearsAudio` is set.
+     *
+     * @param array<string, mixed> $members
+     */
+    private static function audioRate(string $component, string $schemaVersion, string $unit = 'token', array $members = [], bool $hearsAudio = false): Closure
+    {
+        return static function (array &$c) use ($component, $schemaVersion, $unit, $members, $hearsAudio): void {
+            self::audioMembers($schemaVersion, $members, $hearsAudio)($c);
+            $c['providers'][0]['models'][0]['offerings'][0]['rates'][] = [
+                'component' => $component,
+                'disposition' => 'priced',
+                'unit' => $unit,
+                'per' => $unit === 'token' ? 1000000 : 1,
+                'amount' => '32',
+                'currency' => 'USD',
+                'provenance' => CatalogFactory::provenance(true),
+            ];
         };
     }
 
@@ -251,6 +353,20 @@ final class CatalogValidationTest extends TestCase
         yield 'schema 1.1.0' => [static function (array &$c): void {
             $c['schemaVersion'] = '1.1.0';
         }];
+        yield 'schema 1.2.0' => [static function (array &$c): void {
+            $c['schemaVersion'] = '1.2.0';
+        }];
+        yield 'input modalities in schema 1.2.x' => [self::modalities(['text', 'image', 'audio', 'video', 'pdf'], '1.2.4')];
+        yield 'one input modality' => [self::modalities(['text'])];
+        yield 'audio input with a stated and an unstated figure' => [self::audioMembers('1.2.0', [
+            'audioTokensPerSecond' => self::member('32'),
+            'structuredOutputWithAudio' => self::member('unstated'),
+        ], true)];
+        yield 'tokens per second unstated' => [self::audioMembers('1.2.0', ['audioTokensPerSecond' => self::member('unstated')], true)];
+        yield 'tokens per second with a fraction' => [self::audioMembers('1.2.4', ['audioTokensPerSecond' => self::member('12.50')], true)];
+        yield 'structured output with audio supported' => [self::audioMembers('1.2.0', ['structuredOutputWithAudio' => self::member('supported')], true)];
+        yield 'priced input_audio with tokens per second' => [self::audioRate('input_audio', '1.2.0', 'token', ['audioTokensPerSecond' => self::member('unstated')], true)];
+        yield 'priced input_audio_duration per minute' => [self::audioRate('input_audio_duration', '1.2.0', 'minute', [], true)];
         yield 'generation priced per request in schema 1.1.x' => [self::generation('1.1.3')];
         yield 'adjacent windows' => [self::windows(
             ['validUntil' => '2026-06-01T00:00:00Z'],

@@ -1,6 +1,6 @@
 # Specification
 
-> **Status: normative, schema 1.1.0, basis version 1.** This document is the contract every client
+> **Status: normative, schema 1.2.0, basis version 1.** This document is the contract every client
 > implements. Where it and any other page of this repository differ, this page wins.
 
 ## 1. Scope and language
@@ -36,10 +36,10 @@ vector.
 
 | Document     | Schema                       | `$id`                                                                        |
 | ------------ | ---------------------------- | ---------------------------------------------------------------------------- |
-| Catalog      | `schema/catalog.schema.json` | `https://github.com/openadviser/ai-catalog/schema/1.1.0/catalog.schema.json` |
-| Usage report | `schema/usage.schema.json`   | `https://github.com/openadviser/ai-catalog/schema/1.1.0/usage.schema.json`   |
-| Basis        | `schema/basis.schema.json`   | `https://github.com/openadviser/ai-catalog/schema/1.1.0/basis.schema.json`   |
-| Vector file  | `schema/vector.schema.json`  | `https://github.com/openadviser/ai-catalog/schema/1.1.0/vector.schema.json`  |
+| Catalog      | `schema/catalog.schema.json` | `https://github.com/openadviser/ai-catalog/schema/1.2.0/catalog.schema.json` |
+| Usage report | `schema/usage.schema.json`   | `https://github.com/openadviser/ai-catalog/schema/1.2.0/usage.schema.json`   |
+| Basis        | `schema/basis.schema.json`   | `https://github.com/openadviser/ai-catalog/schema/1.2.0/basis.schema.json`   |
+| Vector file  | `schema/vector.schema.json`  | `https://github.com/openadviser/ai-catalog/schema/1.2.0/vector.schema.json`  |
 
 The `$id`s are identifiers, not download locations. The schemas are JSON Schema draft 2020-12. They are
 the structural gate: every rule a schema can express is in it. The rules no schema can express (such as
@@ -206,7 +206,7 @@ component (Section 6) admits only the units of its dimension.
   table, and `unit-mismatch` when it is.
 
 Vectors: `load-unknown-unit`, `load-unknown-unit-inherited-name`, `load-unit-mismatch`,
-`load-storage-priced-unit-mismatch`, `load-storage-priced-unknown-unit`.
+`load-storage-priced-unit-mismatch`, `load-storage-priced-unknown-unit`, `load-input-audio-unit-mismatch`.
 
 **UNIT-2. Meters.** Usage is always reported in the meter of the component's dimension: tokens,
 characters and requests as counts, and every duration in integer **milliseconds**. A priced entry with
@@ -218,7 +218,7 @@ exactly 1/600000 USD. Nothing is converted into a per-millisecond decimal, which
 not terminate.
 Vectors: `price-typical` (tokens), `price-unit-character`, `price-unit-request`,
 `price-unit-millisecond`, `price-unit-second`, `price-unit-minute`, `price-unit-minute-recurring`,
-`price-unit-hour`.
+`price-unit-hour`, `price-input-audio-duration`.
 
 **UNIT-3. Compound units.** `token-hour` is a compound unit. Version 1.1.0 defines no arithmetic for
 compound units. A client MUST refuse, with `unsupported-unit`, a positive quantity for an entry whose unit
@@ -256,12 +256,15 @@ rejected with `unknown-component`. In a usage report it is rejected with `invali
 
 A component added in a minor version is unknown to a catalog that declares an earlier minor version:
 `generation`, added in 1.1.0, is rejected with `unknown-component` in a catalog whose `schemaVersion` is
-`1.0.x`. A catalog that declares `1.0.x` therefore means what it meant to a 1.0.0 client, and a client
-that reads both never prices a `1.0.x` document with a component the document did not know it had.
+`1.0.x`, and `input_audio` and `input_audio_duration`, added in 1.2.0, in one whose `schemaVersion` is
+`1.0.x` or `1.1.x`. A catalog that declares an earlier minor version therefore means what it meant to a
+client of that version, and a client that reads both never prices such a document with a component the
+document did not know it had.
 
 | Component               | Dimension  | Per call | Meaning                                                                                                                |
 | ----------------------- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `input`                 | tokens     | yes      | Input tokens neither read from nor written to a prompt cache, of every modality the offering does not price separately |
+| `input_audio`           | tokens     | yes      | Audio input tokens, for an offering that prices them apart from `input` (AUD-1)                                        |
 | `input_cached`          | tokens     | yes      | Input tokens read from a prompt cache (cache hits and refreshes)                                                       |
 | `cache_write_5m`        | tokens     | yes      | Input tokens written to a cache with a 5-minute lifetime                                                               |
 | `cache_write_1h`        | tokens     | yes      | Input tokens written to a cache with a 1-hour lifetime                                                                 |
@@ -270,6 +273,7 @@ that reads both never prices a `1.0.x` document with a component the document di
 | `output`                | tokens     | yes      | Text output tokens, including reasoning or thinking tokens                                                             |
 | `output_audio`          | tokens     | yes      | Audio output tokens                                                                                                    |
 | `characters`            | characters | yes      | Billed characters of input text                                                                                        |
+| `input_audio_duration`  | duration   | yes      | Duration of audio input, for an offering that prices it per unit of time (AUD-1)                                       |
 | `output_audio_duration` | duration   | yes      | Duration of generated audio                                                                                            |
 | `web_search`            | requests   | yes      | Web search tool calls                                                                                                  |
 | `file_search`           | requests   | yes      | File search tool calls                                                                                                 |
@@ -287,7 +291,7 @@ The `storage` dimension has no unit in 1.1.0, so `file_search_storage` can only 
 Component meanings are disjoint. A token is counted in exactly one token component. Section 15 says, for
 each provider, which reported field gives which component.
 Vectors: `load-unknown-component`, `load-unknown-component-inherited-name`,
-`load-generation-in-schema-1-0`.
+`load-generation-in-schema-1-0`, `load-input-audio-in-schema-1-1`.
 
 **COMP-2. Dispositions.** Every rate entry has one disposition:
 
@@ -343,7 +347,7 @@ every component of its `conditionInputs` is also required, so the input is never
 quantity. A `complete` report MUST contain each of them, zero included. Otherwise it is refused with `usage-incomplete` and the missing list.
 **A component absent from a report is never treated as zero.** A component that is `inapplicable` at
 that instant in every schedule, and a component that is not per call, MAY be omitted.
-Vectors: `price-usage-complete-missing`.
+Vectors: `price-usage-complete-missing`, `price-input-audio-missing`.
 
 **USAGE-3. Zero.** A zero quantity costs nothing, whatever the component's disposition, and whether or not
 a rate is in force for it at the instant priced.
@@ -467,14 +471,14 @@ Vectors: `price-condition-unknown`, `basis-replay-reserve`, `basis-replay-settle
 **TIME-1. Instants and dates.** Every instant is an RFC 3339 UTC timestamp. These are all the instants
 and dates the three documents hold, and the rule covers each of them wherever it appears:
 
-| Where                     | Member                                                                                                                     | Form                   |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| Catalog                   | `publishedAt`                                                                                                              | Instant, whole seconds |
-| Catalog, rate entries     | `validFrom`, `validUntil`                                                                                                  | Instant, whole seconds |
-| Catalog, every provenance | `readAt`, in a model's `provenance` and `statusProvenance`, in `effort.provenance`, and in every rate entry's `provenance` | Instant, whole seconds |
-| Catalog, models           | `retiresOn`                                                                                                                | Date, `YYYY-MM-DD`     |
-| Basis, priced components  | `validFrom`, `validUntil` (when not `null`)                                                                                | Instant, whole seconds |
-| Price request             | `at`                                                                                                                       | Instant, up to ms      |
+| Where                     | Member                                                                                                                                                                                                                                       | Form                   |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Catalog                   | `publishedAt`                                                                                                                                                                                                                                | Instant, whole seconds |
+| Catalog, rate entries     | `validFrom`, `validUntil`                                                                                                                                                                                                                    | Instant, whole seconds |
+| Catalog, every provenance | `readAt`, in a model's `provenance` and `statusProvenance`, in `effort.provenance`, in `inputModalities.provenance`, in `audioTokensPerSecond.provenance`, in `structuredOutputWithAudio.provenance`, and in every rate entry's `provenance` | Instant, whole seconds |
+| Catalog, models           | `retiresOn`                                                                                                                                                                                                                                  | Date, `YYYY-MM-DD`     |
+| Basis, priced components  | `validFrom`, `validUntil` (when not `null`)                                                                                                                                                                                                  | Instant, whole seconds |
+| Price request             | `at`                                                                                                                                                                                                                                         | Instant, up to ms      |
 
 An instant in whole seconds matches
 
@@ -662,9 +666,12 @@ Vectors: `price-request-not-object`, `price-request-array`, `price-provider-not-
 
 ### Other reads
 
-A client also lists a provider's models and a model's effort levels (`effort.levels`, `effort.default`),
-resolving the model by ID-1 and ID-2. They carry no money, and this specification does not fix their
-shape beyond the catalog's.
+A client also lists a provider's models, a model's effort levels (`effort.levels`, `effort.default`) and a
+model's input modalities (`inputModalities.values`, MOD-1), the tokens a second of its audio input counts as
+(`audioTokensPerSecond.value`, AUD-1) and whether its source states structured output together with audio
+input (`structuredOutputWithAudio.value`, AUD-1), resolving the model by ID-1 and ID-2. They carry no
+money, and this specification does not fix their shape beyond the catalog's. Each returns what the catalog
+states, or nothing when the member is absent: absent is not "unstated".
 
 ## 13. The basis
 
@@ -814,17 +821,18 @@ faults with different repairs. After either rejection the previous last good cop
 Vectors: `load-hash-mismatch`, `load-hash-uppercase`, `load-sidecar-two-fields`, `load-sidecar-uppercase`,
 `load-sidecar-no-digest`, `load-version-conflict`.
 
-**VAL-3. Schema version.** `schemaVersion` is a SemVer string. A 1.1.0 client accepts `1.0.x` and `1.1.x`
-and rejects everything else with `unsupported-schema-version`. Its vocabularies are closed, so a client
-cannot accept a newer minor version than its own: that version may add a component the client cannot
+**VAL-3. Schema version.** `schemaVersion` is a SemVer string. A 1.2.0 client accepts `1.0.x`, `1.1.x` and
+`1.2.x` and rejects everything else with `unsupported-schema-version`. Its vocabularies are closed, so a
+client cannot accept a newer minor version than its own: that version may add a component the client cannot
 know. A client that knows a minor version reads every earlier minor version of the same major version,
-because a minor version only adds (Section 16): a `1.0.x` catalog loads and prices as it did before. The
-reverse does not hold: a 1.0.0 client accepts `1.0.x` only, so it rejects a `1.1.x` catalog and keeps its
-last good copy (VAL-1). Each client states the range it supports.
+because a minor version only adds (Section 16): a `1.0.x` or `1.1.x` catalog loads and prices as it did
+before. The reverse does not hold: a 1.1.0 client accepts `1.0.x` and `1.1.x` only, so it rejects a `1.2.x`
+catalog and keeps its last good copy (VAL-1), and a 1.0.0 client accepts `1.0.x` only. Each client states
+the range it supports.
 Vectors: `load-unsupported-schema-version`, `load-accept-schema-1-0`.
 
 **VAL-4. Structure.** The catalog MUST satisfy `schema/catalog.schema.json`. A violation that a more
-specific rule names (NUM-1, NUM-2, ROUND-1, UNIT-1, COMP-1, TIER-1, TIME-1, VER-1, EFF-1) is reported with
+specific rule names (NUM-1, NUM-2, ROUND-1, UNIT-1, COMP-1, TIER-1, TIME-1, VER-1, EFF-1, MOD-1, AUD-1) is reported with
 that rule's code. Any other is `invalid-structure`: a missing or unknown member, a wrong type, a bad enum
 value outside those rules.
 
@@ -833,12 +841,13 @@ A rule's code applies to a value of the member's own type:
 - for `amount` and `per`, any wrong value, of any JSON type, is `invalid-amount` or `invalid-per`
   (NUM-1, NUM-2);
 - for every other member a rule names (`currency`, `unit`, `component`, `tier`, instants, dates,
-  `version` and effort levels), a value that is not a string is `invalid-structure`, and a string outside
+  `version`, effort levels, input modalities and the values of AUD-1), a value that is not a string is `invalid-structure`, and a string outside
   the vocabulary or the pattern gets the rule's code.
 
 Vectors: `load-invalid-structure`, `load-currency-not-string`, `load-unit-not-string`,
 `load-component-not-string`, `load-tier-not-string`, `load-instant-not-string`, `load-date-not-string`,
-`load-version-not-string`, `load-effort-level-not-string`.
+`load-version-not-string`, `load-effort-level-not-string`, `load-input-modalities-not-string`, `load-input-modalities-values-not-list`,
+`load-audio-tokens-per-second-not-string`.
 
 **VAL-5. One currency per offering.** Every priced entry of one offering has the same currency, so every
 priced total has one currency. Otherwise the catalog is rejected with `mixed-currencies`.
@@ -861,14 +870,79 @@ them in. `effort.default` is one of the levels, or `null` when the source states
 catalog is rejected with `invalid-effort`.
 Vectors: `load-effort-default-not-in-levels`.
 
+**MOD-1. Input modalities.** A model MAY carry `inputModalities`, new in 1.2.0, which says what kinds of
+content the model accepts as input, as the model's own documentation page states it (a value is never
+added because a sibling model accepts it, and the provenance cites the statement on that page):
+`{ "values": [...], "provenance": {...} }`. `values` is a nonempty list of distinct values from the closed
+set `text`, `image`, `audio`, `video` and `pdf`, in that order. A string outside the set, a repeated value,
+an empty list or a list out of order rejects the catalog with `invalid-input-modalities`. A model with no
+`inputModalities` says nothing about its input: **absent means not established**, never "text only". When it
+is present and a value is not in `values`, the model's source does not list that input, so a client MAY
+read it as "not accepted". The member is unknown to a document that declares `1.0.x` or `1.1.x`, so there it
+is `invalid-structure` (VAL-4), and a document of those versions means what it always meant. A client that
+ignores the member prices exactly as before: no pricing arithmetic depends on it. Only loading does, for the
+audio rules of AUD-1.
+Vectors: `load-accept-input-modalities`, `load-input-modalities-out-of-order`,
+`load-input-modalities-in-schema-1-1`.
+
+**AUD-1. Audio input.** A model that accepts audio (MOD-1) MAY say how its audio is priced and counted,
+with these members and components, all new in 1.2.0.
+
+- **`input_audio`** (COMP-1) is the audio input tokens of an offering that prices them apart from `input`.
+  Where the offering lists it, a consumer reports the uncached audio tokens of a call in `input_audio` and
+  the other uncached input tokens in `input`, because a token is counted in exactly one token component:
+  `input` and `input_audio` are both the uncached remainder, and a cached token is in `input_cached`
+  whatever its modality. A consumer that cannot establish the split from the provider's response, the cache
+  share included, reports `partial` (USAGE-1). Its unit is `token`.
+  A model whose source states one input price for every modality has no audio rate of its own. The
+  catalog still lists `input_audio` at that price, with the same windows as `input`, and the rate's
+  `provenance.note` says that the page lists one input price and no audio price. A rate equal to the text
+  rate is stated, never left out, so that a consumer reads an audio price from the same place for every
+  model.
+- **`input_audio_duration`** (COMP-1) is the duration of audio input, for an offering whose source prices
+  it per unit of time. Its unit is a duration unit (UNIT-1) and its quantity is milliseconds (UNIT-2). An
+  offering whose source prices audio only per unit of time lists `input_audio_duration` alone; nothing
+  forbids one that lists both when its source prices both.
+- **`audioTokensPerSecond`** is `{ "value", "provenance" }`: the number of tokens one second of audio input
+  counts as, as a decimal string above zero (NUM-1), or the string `"unstated"` when the model's source
+  states none. It is a statement, not an input to pricing: `price` prices the tokens a usage report gives
+  it, and no client multiplies seconds by it. A consumer that must estimate the tokens of a recording
+  before the call reads it, and refuses to estimate when it is `"unstated"`.
+- **`structuredOutputWithAudio`** is `{ "value", "provenance" }` with `value` one of `supported`,
+  `unsupported` and `unstated`. `supported` and `unsupported` are for a source that explicitly states how
+  structured output behaves together with audio input. `unstated` is for a source that makes no such
+  statement, whether it lists structured output and audio input separately, lists only one of them, or
+  lists neither. It is never read as `supported`, and it is not `unsupported`.
+
+The load-time rules, each reported with `invalid-audio-input`:
+
+- `audioTokensPerSecond.value` is a decimal string above zero, or `"unstated"`, and
+  `structuredOutputWithAudio.value` is one of the three words. A value that is not a string is
+  `invalid-structure` (VAL-4);
+- both members, and a priced `input_audio` or `input_audio_duration` rate, need `audio` among the model's
+  `inputModalities`;
+- a model with a priced `input_audio` rate has `audioTokensPerSecond`, with a number or `"unstated"`.
+
+The members are unknown to a document that declares `1.0.x` or `1.1.x`, so there each is
+`invalid-structure` (VAL-4), as the components are `unknown-component` (COMP-1). A model with neither member
+says nothing about them: **absent is not `unstated`**. A client that ignores the members prices exactly as
+before. Loading depends on them (the rules above), and pricing does not, with one exception that comes
+from the components and not from the members: where an offering prices `input_audio` or
+`input_audio_duration` at the instant priced, a `complete` usage report MUST contain it, zero included
+(USAGE-2).
+Vectors: `load-accept-audio-input`, `load-audio-input-in-schema-1-1`, `load-audio-tokens-per-second-zero`,
+`load-audio-input-without-audio-modality`, `load-input-audio-without-tokens-per-second`,
+`price-input-audio`.
+
 **VAL-7. Valid catalogs load.** Every fixture under `conformance/fixtures/` that is not under `invalid/`,
 and `data/catalog.json`, MUST load.
 Vectors: `load-accept-text`, `load-accept-dated`, `load-accept-conditional`, `load-accept-units`,
-`load-accept-next`.
+`load-accept-next`, `load-accept-input-modalities`, `load-accept-audio-input`.
 
 ## 15. Per-provider rules
 
-This section binds consumers (TIER-3, USAGE-2). It records what the sources read on 2026-11-04 say. Where
+This section binds consumers (TIER-3, USAGE-2). It records what the sources read on 2026-11-04 say, and,
+for the audio input statements of AUD-1, on 2026-11-29. Where
 they are silent, it says so, and a consumer that cannot establish a component from the provider's
 response MUST report `partial` rather than guess. No client vector.
 
@@ -910,7 +984,21 @@ response MUST report `partial` rather than guess. No client vector.
 
   A project whose service tier is set to Fast sends Fast requests by default. A Fast request that OpenAI
   downgrades is reported as `"default"` and charged standard rates.
-- **Components:**
+- **Audio models (`gpt-audio-1.5`).** The model page's endpoint table lists Chat Completions as supported
+  and Responses, Batch and Realtime as not supported, and the catalog prices the standard tier only. For
+  this model, and not for the models of the component list below:
+  - its text tokens are `input` and `output`, its audio input tokens are `input_audio` and its audio
+    output tokens are `output_audio`;
+  - the mappings of the component list below subtract the cache shares from the prompt, and
+    `output` ← `usage.output_tokens` is the whole completion. For this model each is only the text share:
+    the audio shares of the prompt and of the completion are `input_audio` and `output_audio`, and are not
+    counted again in `input` and `output`;
+  - the sources read do not name the usage fields that split the audio share from the text share, on either
+    side, so a consumer MUST establish both before it reports `complete`;
+  - the sources read do not state tokens per second of audio, so a consumer cannot estimate a recording's
+    tokens (`audioTokensPerSecond` is `"unstated"`);
+  - the page lists no cached-input price, so `input_cached` is not offered.
+- **Components** (for the text models):
   - `input` ← `usage.input_tokens − input_tokens_details.cached_tokens − input_tokens_details.
     cache_write_tokens`;
   - `input_cached` ← `input_tokens_details.cached_tokens`;
@@ -951,7 +1039,14 @@ response MUST report `partial` rather than guess. No client vector.
   - `input` ← the remaining input. The sources read do not state whether `total_input_tokens` includes
     `total_cached_tokens`, or how `total_tool_use_tokens` is billed, so a consumer MUST establish this
     before reporting `complete`;
-  - Gemini 3.8 Flash publishes one input price for every input modality, so audio input is `input`;
+  - the pricing page lists one input price for each of Gemini 3.8 Flash and the four Gemini 4 models, and
+    no separate audio price. A catalog that lists `input_audio` for such a model, as the 1.2.0 data does,
+    prices the uncached audio tokens at it, and a consumer then reports them in `input_audio` and the other
+    uncached input in `input` (AUD-1). A catalog that does not list it, such as a `1.0.x` or `1.1.x` one,
+    has audio in `input`, and a consumer MUST follow the offering it priced against, including when it
+    settles from a stored basis. The sources read do not say how a usage report splits the audio share
+    from the rest of the prompt, so a consumer MUST establish that before it reports `complete`. The audio
+    guide states 32 tokens per second of audio (`audioTokensPerSecond`);
   - for the speech models, `input` is the text tokens and `output_audio` the audio tokens, at 25 tokens
     per second of audio;
   - `grounding_search`, `grounding_maps`: grounding requests (unsupported, since they include a monthly
@@ -990,6 +1085,9 @@ response MUST report `partial` rather than guess. No client vector.
   earlier minor version unchanged. A **major** version may change meanings. Clients reject versions
   outside their range (VAL-3).
 - Version 1.1.0 adds the component `generation` (COMP-1) and nothing else.
+- Version 1.2.0 adds the optional model members `inputModalities` (MOD-1), `audioTokensPerSecond` and
+  `structuredOutputWithAudio` (AUD-1), and the components `input_audio` and `input_audio_duration` (COMP-1,
+  AUD-1), and nothing else.
 - The basis has its own `basisVersion` (currently 1). A client reads every basis version it ever wrote,
   forever, and never rewrites a stored basis.
 - Data versions are dated: see [versioning](versioning.md).
@@ -1028,6 +1126,8 @@ response MUST report `partial` rather than guess. No client vector.
 | `offering-without-price`      | load                | VAL-6            |
 | `invalid-version`             | load                | VER-1            |
 | `invalid-effort`              | load                | EFF-1            |
+| `invalid-input-modalities`    | load                | MOD-1            |
+| `invalid-audio-input`         | load                | AUD-1            |
 | `invalid-request`             | price, replay, conv | PRICE-1          |
 | `unknown-provider`            | price               | ID-1             |
 | `unknown-model`               | price               | ID-1             |
@@ -1067,16 +1167,16 @@ vector names a rule this page does not define, or when a rule above that names v
 | ROUND-2 | `price-rounded-once`, `price-sub-cent`, `price-typical`                                                                                                                                                                                                                                                                                                                                                                       |
 | ROUND-3 | `price-sub-cent`, `price-unit-minute-recurring`, `price-zero-usage`                                                                                                                                                                                                                                                                                                                                                           |
 | ROUND-4 | `price-settlement-estimate`                                                                                                                                                                                                                                                                                                                                                                                                   |
-| UNIT-1  | `load-unknown-unit`, `load-unit-mismatch`, `load-unknown-unit-inherited-name`, `load-storage-priced-unit-mismatch`, `load-storage-priced-unknown-unit`, `load-generation-unit-mismatch`                                                                                                                                                                                                                                       |
-| UNIT-2  | `price-unit-character`, `price-unit-request`, `price-unit-millisecond`, `price-unit-second`, `price-unit-minute`, `price-unit-minute-recurring`, `price-unit-hour`, `price-typical`, `price-unit-generation`                                                                                                                                                                                                                  |
+| UNIT-1  | `load-unknown-unit`, `load-unit-mismatch`, `load-unknown-unit-inherited-name`, `load-storage-priced-unit-mismatch`, `load-storage-priced-unknown-unit`, `load-generation-unit-mismatch`, `load-input-audio-unit-mismatch`                                                                                                                                                                                                     |
+| UNIT-2  | `price-unit-character`, `price-unit-request`, `price-unit-millisecond`, `price-unit-second`, `price-unit-minute`, `price-unit-minute-recurring`, `price-unit-hour`, `price-typical`, `price-unit-generation`, `price-input-audio-duration`                                                                                                                                                                                    |
 | UNIT-3  | `price-unit-token-hour`, `convert-compound`                                                                                                                                                                                                                                                                                                                                                                                   |
 | UNIT-4  | `convert-minute-to-million-ms`, `convert-minute-recurring`, `convert-characters`, `convert-scale-too-small`, `convert-scale-enough`, `convert-second-to-ms`, `convert-dimension-mismatch`, `convert-invalid-per`                                                                                                                                                                                                              |
-| COMP-1  | `load-unknown-component`, `load-unknown-component-inherited-name`, `load-generation-in-schema-1-0`                                                                                                                                                                                                                                                                                                                            |
+| COMP-1  | `load-unknown-component`, `load-unknown-component-inherited-name`, `load-generation-in-schema-1-0`, `load-input-audio-in-schema-1-1`                                                                                                                                                                                                                                                                                          |
 | COMP-2  | `price-unsupported-in-use`, `price-inapplicable-in-use`, `price-condition-above-unsupported-write`                                                                                                                                                                                                                                                                                                                            |
 | COMP-3  | `price-component-not-offered`                                                                                                                                                                                                                                                                                                                                                                                                 |
 | COMP-4  | `price-window-before`, `price-unit-token-hour`                                                                                                                                                                                                                                                                                                                                                                                |
 | USAGE-1 | `price-usage-partial`, `price-usage-totals-only`, `price-usage-unknown`                                                                                                                                                                                                                                                                                                                                                       |
-| USAGE-2 | `price-usage-complete-missing`                                                                                                                                                                                                                                                                                                                                                                                                |
+| USAGE-2 | `price-usage-complete-missing`, `price-input-audio-missing`                                                                                                                                                                                                                                                                                                                                                                   |
 | USAGE-3 | `price-zero-usage`                                                                                                                                                                                                                                                                                                                                                                                                            |
 | USAGE-4 | `price-usage-invalid-completeness`                                                                                                                                                                                                                                                                                                                                                                                            |
 | TIER-1  | `load-unknown-tier`, `load-tier-provider-mismatch`, `load-tier-unknown-prefix`                                                                                                                                                                                                                                                                                                                                                |
@@ -1102,14 +1202,16 @@ vector names a rule this page does not define, or when a rule above that names v
 | BASIS-4 | `basis-hash-mismatch`, `basis-not-canonical`, `basis-unsupported-version`, `basis-factor-mismatch`, `basis-exponent-mismatch`, `basis-duplicate-component`, `basis-schedules-not-exclusive`, `basis-schedules-inverted`, `basis-window-not-a-date`, `basis-windows-disjoint`, `basis-tier-provider-mismatch`, `basis-bom`, `basis-not-utf8`, `basis-unpaired-surrogate`, `basis-too-deep`, `basis-windows-disjoint-schedules` |
 | VAL-2   | `load-hash-mismatch`, `load-version-conflict`, `load-hash-uppercase`, `load-sidecar-two-fields`, `load-sidecar-uppercase`, `load-sidecar-no-digest`                                                                                                                                                                                                                                                                           |
 | VAL-3   | `load-unsupported-schema-version`, `load-accept-schema-1-0`                                                                                                                                                                                                                                                                                                                                                                   |
-| VAL-4   | `load-invalid-structure`, `load-currency-not-string`, `load-unit-not-string`, `load-component-not-string`, `load-tier-not-string`, `load-instant-not-string`, `load-date-not-string`, `load-version-not-string`, `load-effort-level-not-string`                                                                                                                                                                               |
+| VAL-4   | `load-invalid-structure`, `load-currency-not-string`, `load-unit-not-string`, `load-component-not-string`, `load-tier-not-string`, `load-instant-not-string`, `load-date-not-string`, `load-version-not-string`, `load-effort-level-not-string`, `load-input-modalities-not-string`, `load-input-modalities-values-not-list`, `load-audio-tokens-per-second-not-string`                                                       |
 | VAL-5   | `load-mixed-currencies`                                                                                                                                                                                                                                                                                                                                                                                                       |
 | VAL-6   | `load-offering-without-price`, `price-model-without-offerings`                                                                                                                                                                                                                                                                                                                                                                |
-| VAL-7   | `load-accept-text`, `load-accept-dated`, `load-accept-conditional`, `load-accept-units`, `load-accept-next`, `load-accept-generation`                                                                                                                                                                                                                                                                                         |
+| VAL-7   | `load-accept-text`, `load-accept-dated`, `load-accept-conditional`, `load-accept-units`, `load-accept-next`, `load-accept-generation`, `load-accept-input-modalities`, `load-accept-audio-input`                                                                                                                                                                                                                              |
 | JSON-1  | `load-duplicate-member`, `load-json-bom`, `load-json-not-utf8`, `load-json-unpaired-surrogate`, `load-json-too-deep`                                                                                                                                                                                                                                                                                                          |
 | JSON-2  | `load-per-fraction-rounds`, `load-per-negative-zero`, `load-integer-negative-zero`                                                                                                                                                                                                                                                                                                                                            |
 | VER-1   | `load-invalid-version`                                                                                                                                                                                                                                                                                                                                                                                                        |
 | EFF-1   | `load-effort-default-not-in-levels`                                                                                                                                                                                                                                                                                                                                                                                           |
+| AUD-1   | `load-accept-audio-input`, `load-audio-input-in-schema-1-1`, `load-audio-tokens-per-second-zero`, `load-audio-input-without-audio-modality`, `load-input-audio-without-tokens-per-second`, `price-input-audio`                                                                                                                                                                                                                |
+| MOD-1   | `load-accept-input-modalities`, `load-input-modalities-out-of-order`, `load-input-modalities-in-schema-1-1`                                                                                                                                                                                                                                                                                                                   |
 
 PRICE-2, PRICE-3, BASIS-1 and BASIS-2 are pinned by every accepting `price-*` vector. COND-1, TIER-3,
 TIME-5, TIME-6 and VAL-1 bind data authors or consumers, or are checked through the codes above.

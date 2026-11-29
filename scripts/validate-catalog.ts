@@ -45,6 +45,7 @@ export const UNIT_DIMENSION: Record<string, string> = {
 
 export const COMPONENT_DIMENSION: Record<string, string> = {
   input: "tokens",
+  input_audio: "tokens",
   input_cached: "tokens",
   cache_write_5m: "tokens",
   cache_write_1h: "tokens",
@@ -53,6 +54,7 @@ export const COMPONENT_DIMENSION: Record<string, string> = {
   output: "tokens",
   output_audio: "tokens",
   characters: "characters",
+  input_audio_duration: "duration",
   output_audio_duration: "duration",
   web_search: "requests",
   file_search: "requests",
@@ -66,9 +68,21 @@ export const COMPONENT_DIMENSION: Record<string, string> = {
 };
 
 /** The components added after 1.0.0 (COMP-1): a document that declares 1.0.x does not know them. */
-export const ADDED_AFTER_1_0 = new Set(["generation"]);
+export const ADDED_AFTER_1_0 = new Set(["generation", "input_audio", "input_audio_duration"]);
+/** The components added in 1.2.0 (COMP-1): a document that declares 1.0.x or 1.1.x does not know them. */
+export const ADDED_IN_1_2 = new Set(["input_audio", "input_audio_duration"]);
 /** VAL-3: the schema versions this validator accepts. */
-const SCHEMA_VERSION = /^1\.[01]\.(0|[1-9][0-9]*)$/;
+const SCHEMA_VERSION = /^1\.[012]\.(0|[1-9][0-9]*)$/;
+/** MOD-1: the input modalities, in the order a list states them. New in 1.2.0. */
+export const INPUT_MODALITIES = ["text", "image", "audio", "video", "pdf"];
+/** AUD-1: what a source says about structured output together with audio input. New in 1.2.0. */
+export const AUDIO_STRUCTURED_OUTPUT = ["supported", "unsupported", "unstated"];
+/** The members that are new in 1.2.0 (MOD-1, AUD-1). */
+const MEMBERS_ADDED_IN_1_2 = [
+  "inputModalities",
+  "audioTokensPerSecond",
+  "structuredOutputWithAudio",
+];
 
 const WINDOW_INSTANT = /^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})Z$/;
 const DATE = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/;
@@ -255,8 +269,14 @@ function checkFields(catalog: Obj): void {
   checkInstants(catalog, "");
   // COMP-1: a component added after 1.0.0 is unknown to a document that declares 1.0.x.
   const legacy = typeof catalog.schemaVersion === "string" && /^1\.0\./.test(catalog.schemaVersion);
+  // MOD-1, AUD-1: `inputModalities`, `audioTokensPerSecond`, `structuredOutputWithAudio`, and the components
+  // `input_audio` and `input_audio_duration`, are new in 1.2.0, so a document that declares 1.0.x or 1.1.x has none.
+  const beforeModalities =
+    typeof catalog.schemaVersion === "string" && /^1\.[01]\./.test(catalog.schemaVersion);
   const known = (component: string): boolean =>
-    Object.hasOwn(COMPONENT_DIMENSION, component) && !(legacy && ADDED_AFTER_1_0.has(component));
+    Object.hasOwn(COMPONENT_DIMENSION, component) &&
+    !(legacy && ADDED_AFTER_1_0.has(component)) &&
+    !(beforeModalities && ADDED_IN_1_2.has(component));
   list(catalog.providers).forEach((provider, p) => {
     if (!isObj(provider)) return;
     list(provider.models).forEach((model, m) => {
@@ -276,6 +296,62 @@ function checkFields(catalog: Obj): void {
           const defOk = def === null || levels.includes(def);
           if (levels.length === 0 || !known || !distinct || !defOk) {
             reject("invalid-effort", `${mpath}/effort`, "effort levels or default are not valid");
+          }
+        }
+      }
+      for (const name of MEMBERS_ADDED_IN_1_2) {
+        if (beforeModalities && Object.hasOwn(model, name)) {
+          reject(
+            "invalid-structure",
+            `${mpath}/${name}`,
+            `${name} is new in 1.2.0 and unknown to a 1.0.x or 1.1.x document (MOD-1, AUD-1)`,
+          );
+        }
+      }
+      // VAL-4: a `value` that is not a string is left to the schema (invalid-structure).
+      const tokensPerSecond = isObj(model.audioTokensPerSecond)
+        ? model.audioTokensPerSecond.value
+        : undefined;
+      if (
+        typeof tokensPerSecond === "string" &&
+        tokensPerSecond !== "unstated" &&
+        (!AMOUNT.test(tokensPerSecond) || Number(tokensPerSecond) === 0)
+      ) {
+        reject(
+          "invalid-audio-input",
+          `${mpath}/audioTokensPerSecond/value`,
+          'tokens per second must be a decimal string above zero, or "unstated"',
+        );
+      }
+      const structuredAudio = isObj(model.structuredOutputWithAudio)
+        ? model.structuredOutputWithAudio.value
+        : undefined;
+      if (
+        typeof structuredAudio === "string" &&
+        !AUDIO_STRUCTURED_OUTPUT.includes(structuredAudio)
+      ) {
+        reject(
+          "invalid-audio-input",
+          `${mpath}/structuredOutputWithAudio/value`,
+          "structured output with audio must be supported, unsupported or unstated",
+        );
+      }
+      if (isObj(model.inputModalities)) {
+        const values = list(model.inputModalities.values);
+        // VAL-4: a `values` that is not a list, and a value that is not a string, are left to the schema
+        // (invalid-structure).
+        if (
+          Array.isArray(model.inputModalities.values) &&
+          values.every((v) => typeof v === "string")
+        ) {
+          const ranks = values.map((v) => INPUT_MODALITIES.indexOf(v as string));
+          const ascending = ranks.every((rank, i) => i === 0 || rank > (ranks[i - 1] as number));
+          if (values.length === 0 || ranks.includes(-1) || !ascending) {
+            reject(
+              "invalid-input-modalities",
+              `${mpath}/inputModalities`,
+              "input modalities must be a nonempty list of distinct, known values in the order text, image, audio, video, pdf",
+            );
           }
         }
       }
@@ -380,6 +456,7 @@ function checkSemantics(catalog: Obj): void {
           reject("alias-collision", apath, `active alias "${aid}" is also a model id`);
         }
       }
+      checkAudioInput(model, `${ppath}/models/${m}`);
       const tiers = new Set<string>();
       for (const [o, offeringJson] of list(model.offerings).entries()) {
         const offering = offeringJson as Obj;
@@ -394,6 +471,46 @@ function checkSemantics(catalog: Obj): void {
       }
     }
   });
+}
+
+/**
+ * AUD-1: what a model says about audio input needs "audio" among its input modalities, and a priced
+ * `input_audio` rate needs the stated tokens per second (or "unstated").
+ */
+function checkAudioInput(model: Obj, path: string): void {
+  const values = isObj(model.inputModalities) ? list(model.inputModalities.values) : [];
+  const hearsAudio = values.includes("audio");
+  const priced = (component: string): boolean =>
+    list(model.offerings).some(
+      (offering) =>
+        isObj(offering) &&
+        list(offering.rates).some(
+          (rate) => isObj(rate) && rate.component === component && rate.disposition === "priced",
+        ),
+    );
+  if (!hearsAudio) {
+    for (const [name, present] of [
+      ["audioTokensPerSecond", Object.hasOwn(model, "audioTokensPerSecond")],
+      ["structuredOutputWithAudio", Object.hasOwn(model, "structuredOutputWithAudio")],
+      ["a priced input_audio rate", priced("input_audio")],
+      ["a priced input_audio_duration rate", priced("input_audio_duration")],
+    ] as const) {
+      if (present) {
+        reject(
+          "invalid-audio-input",
+          path,
+          `${name} needs "audio" among the model's inputModalities`,
+        );
+      }
+    }
+  }
+  if (priced("input_audio") && !Object.hasOwn(model, "audioTokensPerSecond")) {
+    reject(
+      "invalid-audio-input",
+      path,
+      'a priced input_audio rate needs audioTokensPerSecond (a number, or "unstated")',
+    );
+  }
 }
 
 function checkOffering(offering: Obj, path: string): void {
@@ -543,7 +660,7 @@ export function validateCatalog(
       reject(
         "unsupported-schema-version",
         "/schemaVersion",
-        `"${catalog.schemaVersion}" is not 1.0.x or 1.1.x`,
+        `"${catalog.schemaVersion}" is not 1.0.x, 1.1.x or 1.2.x`,
       );
     }
     checkFields(catalog);

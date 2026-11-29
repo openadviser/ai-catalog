@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/openadviser/ai-catalog/schema/1.1.0/catalog.schema.json",
+  "$id": "https://github.com/openadviser/ai-catalog/schema/1.2.0/catalog.schema.json",
   "title": "AI catalog",
-  "description": "The catalog of prices, models and effort levels, schema 1.1.0. The rules no schema can express are in docs/specification.md, Section 14.",
+  "description": "The catalog of prices, models, effort levels and input modalities, schema 1.2.0. The rules no schema can express are in docs/specification.md, Section 14.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "version", "publishedAt", "providers"],
@@ -37,13 +37,82 @@
           }
         }
       }
+    },
+    {
+      "description": "A document that declares 1.0.x or 1.1.x does not know `inputModalities`, `audioTokensPerSecond` or `structuredOutputWithAudio`, which are new in 1.2.0: a model that carries one is rejected (MOD-1, AUD-1).",
+      "if": { "properties": { "schemaVersion": { "pattern": "^1\\.[01]\\." } } },
+      "then": {
+        "properties": {
+          "providers": {
+            "items": {
+              "properties": {
+                "models": {
+                  "items": {
+                    "not": {
+                      "anyOf": [
+                        { "required": ["inputModalities"] },
+                        { "required": ["audioTokensPerSecond"] },
+                        { "required": ["structuredOutputWithAudio"] }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "A document that declares 1.0.x or 1.1.x does not know the components `input_audio` and `input_audio_duration`, which are new in 1.2.0 (COMP-1).",
+      "if": { "properties": { "schemaVersion": { "pattern": "^1\\.[01]\\." } } },
+      "then": {
+        "properties": {
+          "providers": {
+            "items": {
+              "properties": {
+                "models": {
+                  "items": {
+                    "properties": {
+                      "offerings": {
+                        "items": {
+                          "properties": {
+                            "conditionInputs": {
+                              "properties": {
+                                "inputTokens": {
+                                  "items": {
+                                    "not": { "enum": ["input_audio", "input_audio_duration"] }
+                                  }
+                                }
+                              }
+                            },
+                            "rates": {
+                              "items": {
+                                "properties": {
+                                  "component": {
+                                    "not": { "enum": ["input_audio", "input_audio_duration"] }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "properties": {
     "schemaVersion": {
-      "description": "SemVer of this schema. A 1.1.0 client accepts 1.0.x and 1.1.x (VAL-3). A document that declares 1.0.x uses the 1.0.0 vocabulary: it names no component added since (COMP-1).",
+      "description": "SemVer of this schema. A 1.2.0 client accepts 1.0.x, 1.1.x and 1.2.x (VAL-3). A document that declares 1.0.x uses the 1.0.0 vocabulary: it names no component added since (COMP-1). A document that declares 1.0.x or 1.1.x has no `inputModalities`, `audioTokensPerSecond` or `structuredOutputWithAudio`, and names neither `input_audio` nor `input_audio_duration` (MOD-1, AUD-1).",
       "type": "string",
-      "pattern": "^1\\.[01]\\.(0|[1-9][0-9]*)$"
+      "pattern": "^1\\.[012]\\.(0|[1-9][0-9]*)$"
     },
     "version": { "$ref": "#/$defs/version" },
     "publishedAt": { "$ref": "#/$defs/instant" },
@@ -116,9 +185,10 @@
       ]
     },
     "component": {
-      "description": "The closed component vocabulary (COMP-1). `generation` is new in 1.1.0.",
+      "description": "The closed component vocabulary (COMP-1). `generation` is new in 1.1.0; `input_audio` and `input_audio_duration` are new in 1.2.0.",
       "enum": [
         "input",
+        "input_audio",
         "input_cached",
         "cache_write_5m",
         "cache_write_1h",
@@ -127,6 +197,7 @@
         "output",
         "output_audio",
         "characters",
+        "input_audio_duration",
         "output_audio_duration",
         "web_search",
         "file_search",
@@ -142,6 +213,7 @@
     "tokenComponent": {
       "enum": [
         "input",
+        "input_audio",
         "input_cached",
         "cache_write_5m",
         "cache_write_1h",
@@ -153,6 +225,10 @@
     },
     "effortLevel": {
       "enum": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+    },
+    "inputModality": {
+      "description": "A kind of content a model accepts as input (MOD-1). New in 1.2.0.",
+      "enum": ["text", "image", "audio", "video", "pdf"]
     },
     "capability": {
       "enum": [
@@ -318,7 +394,14 @@
           "if": {
             "required": ["unit"],
             "properties": {
-              "component": { "enum": ["output_audio_duration", "code_execution", "containers"] }
+              "component": {
+                "enum": [
+                  "input_audio_duration",
+                  "output_audio_duration",
+                  "code_execution",
+                  "containers"
+                ]
+              }
             }
           },
           "then": {
@@ -401,6 +484,43 @@
         "provenance": { "$ref": "#/$defs/provenance" }
       }
     },
+    "inputModalities": {
+      "description": "What a model accepts as input, as its source states it (MOD-1). A model that lists none says nothing: absent means not established. New in 1.2.0.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["values", "provenance"],
+      "properties": {
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/inputModality" }
+        },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "audioTokensPerSecond": {
+      "description": "The tokens one second of audio input counts as, as the model's source states it, or \"unstated\" when it states none (AUD-1). A decimal string above zero. New in 1.2.0.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "provenance"],
+      "properties": {
+        "value": {
+          "anyOf": [{ "$ref": "#/$defs/amount" }, { "const": "unstated" }]
+        },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "structuredOutputWithAudio": {
+      "description": "Whether the model's source states that structured output works together with audio input (AUD-1): `supported`, `unsupported`, or `unstated` when it says nothing about the two together. New in 1.2.0.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "provenance"],
+      "properties": {
+        "value": { "enum": ["supported", "unsupported", "unstated"] },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
     "model": {
       "type": "object",
       "additionalProperties": false,
@@ -417,6 +537,9 @@
           "items": { "$ref": "#/$defs/capability" }
         },
         "effort": { "$ref": "#/$defs/effort" },
+        "inputModalities": { "$ref": "#/$defs/inputModalities" },
+        "audioTokensPerSecond": { "$ref": "#/$defs/audioTokensPerSecond" },
+        "structuredOutputWithAudio": { "$ref": "#/$defs/structuredOutputWithAudio" },
         "offerings": { "type": "array", "items": { "$ref": "#/$defs/offering" } },
         "provenance": { "$ref": "#/$defs/provenance" },
         "statusProvenance": { "$ref": "#/$defs/provenance" }

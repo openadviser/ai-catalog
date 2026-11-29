@@ -1,0 +1,62 @@
+{
+  "sha256": "24c0509644b80f180eb1d4b55f9d27b698dc990cc916dc7629d8d2a0e47297ac",
+  "size": 2967,
+  "requestedUrl": "https://developers.openai.com/api/docs/models/gpt-audio-1.5.md",
+  "finalUrl": "https://developers.openai.com/api/docs/models/gpt-audio-1.5.md",
+  "retrievedAt": "2026-11-29T09:59:06Z",
+  "status": 200,
+  "client": "readers-kit fetchPage (manual read)",
+  "note": "Body stored exactly as received. Set-Cookie values are not kept; their names are.",
+  "hops": [
+    {
+      "protocol": "HTTP/1.1",
+      "status": 200,
+      "headers": [
+        [
+          "age",
+          "0"
+        ],
+        [
+          "cache-control",
+          "public, max-age=0, must-revalidate"
+        ],
+        [
+          "content-type",
+          "text/markdown; charset=utf-8"
+        ],
+        [
+          "date",
+          "Sun, 29 Nov 2026 09:59:06 GMT"
+        ],
+        [
+          "server",
+          "Vercel"
+        ],
+        [
+          "strict-transport-security",
+          "max-age=63072000"
+        ],
+        [
+          "vary",
+          "Accept"
+        ],
+        [
+          "x-vercel-cache",
+          "MISS"
+        ],
+        [
+          "x-vercel-id",
+          "fra1::iad1::mb5dd-1795946346822-4ae788c7c534"
+        ],
+        [
+          "connection",
+          "close"
+        ],
+        [
+          "transfer-encoding",
+          "chunked"
+        ]
+      ]
+    }
+  ]
+}
