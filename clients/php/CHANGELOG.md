@@ -17,12 +17,23 @@ All notable changes to this package are recorded here. The format follows
   repeated or misordered string, is `invalid-input-modalities` (`ErrorCode::InvalidInputModalities`).
 - A catalog that declares `1.0.x` or `1.1.x` has no `inputModalities`: a model that carries one is
   `invalid-structure`, so such a document means what it meant before.
+- The components `input_audio` (audio input tokens, priced apart from `input`) and `input_audio_duration`
+  (audio input duration, in a unit of duration) (COMP-1). A catalog that declares `1.0.x` or `1.1.x` does not
+  know them: naming one is `unknown-component`.
+- The optional model members `audioTokensPerSecond` and `structuredOutputWithAudio` (AUD-1), read by
+  `Catalog::audioTokensPerSecond()` and `Catalog::structuredOutputWithAudio()` and by `Model::$audioTokensPerSecond`
+  and `Model::$structuredOutputWithAudio`. The first is the tokens one second of audio input counts as, as a
+  decimal string, or `"unstated"`; the second is `supported`, `unsupported` or `unstated`. Both are `null`
+  when the catalog says nothing. A bad value is `invalid-audio-input` (`ErrorCode::InvalidAudioInput`), and so
+  is a member, or a priced `input_audio` or `input_audio_duration` rate, on a model without `audio` among its
+  input modalities, or a priced `input_audio` rate on a model without `audioTokensPerSecond`. A `1.0.x` or
+  `1.1.x` document that carries either member is `invalid-structure`.
 - The conformance runner passes the vectors added for 1.2.0.
 
 ### Compatibility
 
 - Data that declares `1.0.x` or `1.1.x` loads and prices exactly as before, and `Model` takes the new
-  member as a last constructor argument that defaults to `null`. Data that declares `1.2.0` is rejected by
+  members as last constructor arguments that default to `null`. Data that declares `1.2.0` is rejected by
   0.2.x (it accepts `1.0.x` and `1.1.x`), and the previous last good copy stays in force there. Upgrade
   the client before adopting a data release that declares `1.2.0`.
 

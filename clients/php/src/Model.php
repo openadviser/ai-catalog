@@ -14,6 +14,11 @@ final readonly class Model
      * @param list<string>|null $inputModalities what the model accepts as input, in the order text, image, audio,
      *                                   video, pdf (MOD-1); null when the catalog states none, which is not
      *                                   "text only"
+     * @param string|null $audioTokensPerSecond the tokens one second of audio input counts as, as a decimal string,
+     *                                   or "unstated" when the source states none (AUD-1); null when the catalog
+     *                                   says nothing
+     * @param string|null $structuredOutputWithAudio `supported`, `unsupported` or `unstated` (AUD-1); null when the
+     *                                   catalog says nothing
      */
     public function __construct(
         public string $provider,
@@ -26,5 +31,7 @@ final readonly class Model
         public ?Effort $effort,
         public array $tiers,
         public ?array $inputModalities = null,
+        public ?string $audioTokensPerSecond = null,
+        public ?string $structuredOutputWithAudio = null,
     ) {}
 }

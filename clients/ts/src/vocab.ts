@@ -2,6 +2,7 @@
 
 export const COMPONENTS = [
   "input",
+  "input_audio",
   "input_cached",
   "cache_write_5m",
   "cache_write_1h",
@@ -10,6 +11,7 @@ export const COMPONENTS = [
   "output",
   "output_audio",
   "characters",
+  "input_audio_duration",
   "output_audio_duration",
   "web_search",
   "file_search",
@@ -34,6 +36,7 @@ export type Dimension =
 /** COMP-1: each component's dimension, and whether a single call reports it. */
 const COMPONENT_TABLE: Record<Component, { dimension: Dimension; perCall: boolean }> = {
   input: { dimension: "tokens", perCall: true },
+  input_audio: { dimension: "tokens", perCall: true },
   input_cached: { dimension: "tokens", perCall: true },
   cache_write_5m: { dimension: "tokens", perCall: true },
   cache_write_1h: { dimension: "tokens", perCall: true },
@@ -42,6 +45,7 @@ const COMPONENT_TABLE: Record<Component, { dimension: Dimension; perCall: boolea
   output: { dimension: "tokens", perCall: true },
   output_audio: { dimension: "tokens", perCall: true },
   characters: { dimension: "characters", perCall: true },
+  input_audio_duration: { dimension: "duration", perCall: true },
   output_audio_duration: { dimension: "duration", perCall: true },
   web_search: { dimension: "requests", perCall: true },
   file_search: { dimension: "requests", perCall: true },
@@ -55,7 +59,14 @@ const COMPONENT_TABLE: Record<Component, { dimension: Dimension; perCall: boolea
 };
 
 /** COMP-1: the components added after 1.0.0, which a document declaring 1.0.x does not know. */
-export const ADDED_AFTER_1_0: readonly Component[] = ["generation"];
+export const ADDED_AFTER_1_0: readonly Component[] = [
+  "generation",
+  "input_audio",
+  "input_audio_duration",
+];
+
+/** COMP-1: the components added in 1.2.0, which a document declaring 1.0.x or 1.1.x does not know. */
+export const ADDED_IN_1_2: readonly Component[] = ["input_audio", "input_audio_duration"];
 
 export function isComponent(value: unknown): value is Component {
   return typeof value === "string" && Object.hasOwn(COMPONENT_TABLE, value);
@@ -142,6 +153,13 @@ export type EffortLevel = (typeof EFFORT_LEVELS)[number];
 /** MOD-1, in the order a list states them. New in 1.2.0. */
 export const INPUT_MODALITIES = ["text", "image", "audio", "video", "pdf"] as const;
 export type InputModality = (typeof INPUT_MODALITIES)[number];
+
+/** AUD-1: what a model's source says about structured output together with audio input. New in 1.2.0. */
+export const AUDIO_STRUCTURED_OUTPUT = ["supported", "unsupported", "unstated"] as const;
+export type AudioStructuredOutput = (typeof AUDIO_STRUCTURED_OUTPUT)[number];
+
+/** AUD-1: a stated number of tokens per second of audio, or `unstated`. New in 1.2.0. */
+export type AudioTokensPerSecond = string;
 
 export const CAPABILITIES = [
   "text-generation",

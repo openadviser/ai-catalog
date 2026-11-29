@@ -31,6 +31,7 @@ export const ERROR_CODES = [
   "invalid-version",
   "invalid-effort",
   "invalid-input-modalities",
+  "invalid-audio-input",
   "invalid-request",
   "unknown-provider",
   "unknown-model",

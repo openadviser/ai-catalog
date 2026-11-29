@@ -12,7 +12,7 @@ the [specification](../docs/specification.md), Section 14.
 | `vector.schema.json`  | A file of conformance vectors                                   | `https://github.com/openadviser/ai-catalog/schema/1.2.0/vector.schema.json`  |
 
 The `$id`s are identifiers, not download locations. The closed vocabularies (components, units, tiers,
-currencies, effort levels, input modalities) are enums in `catalog.schema.json`, versioned with it: adding to one is a minor
+currencies, effort levels, input modalities, audio structured-output statements) are enums in `catalog.schema.json`, versioned with it: adding to one is a minor
 version.
 
 `npm run check` validates `data/catalog.json`, every conformance fixture, every usage report, every

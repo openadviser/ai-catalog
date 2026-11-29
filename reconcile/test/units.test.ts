@@ -350,6 +350,57 @@ describe("input modalities (MOD-1) pass through the reconciler", () => {
     expect(same).toContain("(no value changed)");
   });
 
+  it("keeps the audio-input members (AUD-1) in their place, and names a change of them in the release notes", () => {
+    const withAudio = (tokensPerSecond: string): Catalog => {
+      const c = withModalities(["text", "audio"]);
+      const m = modelOf(c);
+      const provenance = {
+        ...m.provenance,
+        source: "audio-guide",
+        url: "https://example.test/audio",
+      };
+      m.audioTokensPerSecond = { value: tokensPerSecond, provenance };
+      m.structuredOutputWithAudio = { value: "unstated", provenance };
+      // A priced input_audio rate needs the tokens per second, so the seed's offering stays as it is.
+      return c;
+    };
+    const c = withAudio("32");
+    const m = modelOf(c);
+    const effort = {
+      kind: "effort" as const,
+      outcome: "ok" as const,
+      reasons: [],
+      provider: "anthropic",
+      modelId: m.id,
+      levels: ["low" as const, "high" as const],
+      default: "high" as const,
+      provenance: { ...m.provenance },
+    };
+    applyOp(c, { type: "effort", provider: "anthropic", modelId: m.id, reading: effort }, NOW);
+    expect(modelOf(c).audioTokensPerSecond?.value).toBe("32");
+    expect(modelOf(c).structuredOutputWithAudio?.value).toBe("unstated");
+    const members = Object.keys(modelOf(c));
+    expect(members.indexOf("audioTokensPerSecond")).toBeGreaterThan(
+      members.indexOf("inputModalities"),
+    );
+    expect(members.indexOf("structuredOutputWithAudio")).toBeLessThan(members.indexOf("offerings"));
+    expect(validateCatalog(serialize(c), validate)).toBeUndefined();
+    const back = JSON.parse(serialize(c).toString("utf8")) as Catalog;
+    expect(modelOf(back).audioTokensPerSecond).toEqual(modelOf(c).audioTokensPerSecond);
+    const notes = releaseNotes(
+      withAudio("32"),
+      { ...withAudio("25"), version: "2026.11.06.1" },
+      "2026.11.06.1",
+    );
+    expect(notes).toContain('"audioTokensPerSecond":"25"');
+    const same = releaseNotes(
+      withAudio("32"),
+      { ...withAudio("32"), version: "2026.11.06.1" },
+      "2026.11.06.1",
+    );
+    expect(same).toContain("(no value changed)");
+  });
+
   it("counts the member's evidence as cited, so a body only it cites is not superseded", () => {
     const c = withModalities(["text"]);
     const m = modelOf(c);

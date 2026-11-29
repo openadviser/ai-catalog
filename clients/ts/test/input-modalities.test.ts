@@ -225,6 +225,7 @@ const PUBLISHED: Record<string, string[]> = {
   "openai/gpt-6.2-astra": ST,
   "openai/gpt-6.2-sol": ST,
   "openai/gpt-6-sol": ST,
+  "openai/gpt-audio-1.5": ["text", "audio"],
   "google-gemini/gemini-4-carbon": ALL,
   "google-gemini/gemini-4-argon": ALL,
   "google-gemini/gemini-4-neon": ALL,

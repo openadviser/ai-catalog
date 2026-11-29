@@ -41,7 +41,11 @@ final class CatalogValidator
     /** Whether the document being read declares 1.0.x, and so uses the 1.0.0 component vocabulary (COMP-1). */
     private bool $legacyVocabulary = false;
 
-    /** MOD-1: set when the document declares 1.0.x or 1.1.x, which have no `inputModalities`. */
+    /**
+     * MOD-1, AUD-1: set when the document declares 1.0.x or 1.1.x, which have none of what 1.2.0 added: the
+     * members `inputModalities`, `audioTokensPerSecond` and `structuredOutputWithAudio`, and the components
+     * `input_audio` and `input_audio_duration`.
+     */
     private bool $modalitiesUnknown = false;
 
     private function __construct()
@@ -140,11 +144,13 @@ final class CatalogValidator
             $value,
             $path,
             ['id', 'name', 'aliases', 'status', 'capabilities', 'offerings', 'provenance'],
-            ['retiresOn', 'effort', 'inputModalities', 'statusProvenance'],
+            ['retiresOn', 'effort', 'inputModalities', 'audioTokensPerSecond', 'structuredOutputWithAudio', 'statusProvenance'],
         );
-        // MOD-1: the member is new in 1.2.0, so a 1.0.x or 1.1.x document has no such member.
-        if ($this->modalitiesUnknown && array_key_exists('inputModalities', $m)) {
-            $this->shape->bad($path, 'unknown member "inputModalities"');
+        // MOD-1, AUD-1: these members are new in 1.2.0, so a 1.0.x or 1.1.x document has none of them.
+        foreach (['inputModalities', 'audioTokensPerSecond', 'structuredOutputWithAudio'] as $name) {
+            if ($this->modalitiesUnknown && array_key_exists($name, $m)) {
+                $this->shape->bad($path, 'unknown member "' . $name . '"');
+            }
         }
         $id = $this->modelId($m['id'], $path . '.id');
         $name = $this->shape->string($m['name'], $path . '.name', 1);
@@ -169,6 +175,8 @@ final class CatalogValidator
         }
         $effort = array_key_exists('effort', $m) ? $this->effort($m['effort'], $path . '.effort') : null;
         $inputModalities = array_key_exists('inputModalities', $m) ? $this->inputModalities($m['inputModalities'], $path . '.inputModalities') : null;
+        $audioTokensPerSecond = array_key_exists('audioTokensPerSecond', $m) ? $this->audioTokensPerSecond($m['audioTokensPerSecond'], $path . '.audioTokensPerSecond') : null;
+        $structuredOutputWithAudio = array_key_exists('structuredOutputWithAudio', $m) ? $this->structuredOutputWithAudio($m['structuredOutputWithAudio'], $path . '.structuredOutputWithAudio') : null;
         $this->provenance($m['provenance'], $path . '.provenance', false);
         $needsStatusProvenance = $retiresOn !== null || $status !== 'available';
         if (array_key_exists('statusProvenance', $m)) {
@@ -181,9 +189,48 @@ final class CatalogValidator
         foreach ($this->shape->list($m['offerings'], $path . '.offerings') as $i => $offering) {
             $offerings[] = $this->offering($offering, $path . '.offerings[' . $i . ']');
         }
+        $this->audioInput($path, $inputModalities, $audioTokensPerSecond, $structuredOutputWithAudio, $offerings);
         $tiers = array_map(static fn(Offering $o): string => $o->tier, $offerings);
 
-        return new ModelEntry(new Model($provider, $id, $name, $aliases, $status, $capabilities, $retiresOn, $effort, $tiers, $inputModalities), $offerings);
+        return new ModelEntry(new Model($provider, $id, $name, $aliases, $status, $capabilities, $retiresOn, $effort, $tiers, $inputModalities, $audioTokensPerSecond, $structuredOutputWithAudio), $offerings);
+    }
+
+    /**
+     * AUD-1. What a model says about audio input needs "audio" among its input modalities: the members, and
+     * any priced audio-input rate. A priced `input_audio` rate also needs the stated tokens per second, or
+     * "unstated".
+     *
+     * @param list<string>|null $inputModalities
+     * @param list<Offering>    $offerings
+     */
+    private function audioInput(string $path, ?array $inputModalities, ?string $tokensPerSecond, ?string $structuredAudio, array $offerings): void
+    {
+        $priced = static function (string $component) use ($offerings): bool {
+            foreach ($offerings as $offering) {
+                foreach ($offering->rates as $rate) {
+                    if ($rate->component === $component && $rate->disposition === 'priced') {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        };
+        if (!in_array('audio', $inputModalities ?? [], true)) {
+            foreach ([
+                'audioTokensPerSecond' => $tokensPerSecond !== null,
+                'structuredOutputWithAudio' => $structuredAudio !== null,
+                'a priced input_audio rate' => $priced('input_audio'),
+                'a priced input_audio_duration rate' => $priced('input_audio_duration'),
+            ] as $name => $present) {
+                if ($present) {
+                    $this->shape->fail(ErrorCode::InvalidAudioInput, $path, $name . ' needs "audio" among the model\'s inputModalities');
+                }
+            }
+        }
+        if ($tokensPerSecond === null && $priced('input_audio')) {
+            $this->shape->fail(ErrorCode::InvalidAudioInput, $path, 'a priced input_audio rate needs audioTokensPerSecond (a number, or "unstated")');
+        }
     }
 
     private function modelId(mixed $value, string $path): string
@@ -270,6 +317,32 @@ final class CatalogValidator
         }
 
         return $values;
+    }
+
+    /** AUD-1. The stated tokens per second of audio, or "unstated": a decimal string above zero. */
+    private function audioTokensPerSecond(mixed $value, string $path): string
+    {
+        $m = $this->shape->object($value, $path, ['value', 'provenance']);
+        $text = $this->shape->string($m['value'], $path . '.value');
+        if ($text !== 'unstated' && (!Amount::isValid($text) || Amount::canonical($text) === '0')) {
+            $this->shape->fail(ErrorCode::InvalidAudioInput, $path . '.value', 'must be a decimal string above zero, or "unstated"');
+        }
+        $this->provenance($m['provenance'], $path . '.provenance', false);
+
+        return $text === 'unstated' ? $text : Amount::canonical($text);
+    }
+
+    /** AUD-1. Whether structured output works together with audio input, as the source states it. */
+    private function structuredOutputWithAudio(mixed $value, string $path): string
+    {
+        $m = $this->shape->object($value, $path, ['value', 'provenance']);
+        $text = $this->shape->string($m['value'], $path . '.value');
+        if (!in_array($text, Vocab::AUDIO_STRUCTURED_OUTPUT, true)) {
+            $this->shape->fail(ErrorCode::InvalidAudioInput, $path . '.value', 'must be supported, unsupported or unstated');
+        }
+        $this->provenance($m['provenance'], $path . '.provenance', false);
+
+        return $text;
     }
 
     private function provenance(mixed $value, string $path, bool $requireDateRule): void
@@ -366,7 +439,11 @@ final class CatalogValidator
     private function component(mixed $value, string $path): string
     {
         $component = $this->shape->string($value, $path);
-        if (!Vocab::isComponent($component) || ($this->legacyVocabulary && in_array($component, Vocab::ADDED_AFTER_1_0, true))) {
+        if (
+            !Vocab::isComponent($component)
+            || ($this->legacyVocabulary && in_array($component, Vocab::ADDED_AFTER_1_0, true))
+            || ($this->modalitiesUnknown && in_array($component, Vocab::ADDED_IN_1_2, true))
+        ) {
             $this->shape->fail(ErrorCode::UnknownComponent, $path, '"' . $component . '" is not a component of the declared schema');
         }
 

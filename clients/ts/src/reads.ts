@@ -4,7 +4,7 @@
 import { type Catalog, dataOf } from "./catalog.ts";
 import { fail } from "./errors.ts";
 import type { Model, Provider } from "./model.ts";
-import type { EffortLevel, InputModality } from "./vocab.ts";
+import type { AudioStructuredOutput, EffortLevel, InputModality } from "./vocab.ts";
 
 export interface ModelAlias {
   readonly id: string;
@@ -36,6 +36,17 @@ export interface ModelInfo {
    * `ModelInfo` built before 1.2.0 stays assignable; every read of this client sets it.
    */
   readonly inputModalities?: readonly InputModality[] | null;
+  /**
+   * The tokens one second of audio input counts as, as a decimal string, or `"unstated"` when the model's
+   * source states none (AUD-1). `null` when the catalog says nothing. Optional in the type for the same
+   * reason as `inputModalities`.
+   */
+  readonly audioTokensPerSecond?: string | null;
+  /**
+   * Whether the model's source states that structured output works together with audio input (AUD-1).
+   * `null` when the catalog says nothing. Optional in the type for the same reason as `inputModalities`.
+   */
+  readonly structuredOutputWithAudio?: AudioStructuredOutput | null;
 }
 
 function providerOf(catalog: Catalog, id: string): Provider {
@@ -63,6 +74,8 @@ function view(provider: Provider, model: Model): ModelInfo {
           }),
     inputModalities:
       model.inputModalities === null ? null : Object.freeze([...model.inputModalities]),
+    audioTokensPerSecond: model.audioTokensPerSecond,
+    structuredOutputWithAudio: model.structuredOutputWithAudio,
   });
 }
 
@@ -95,6 +108,30 @@ export function inputModalities(
   modelId: string,
 ): readonly InputModality[] | null {
   return resolveModel(catalog, provider, modelId).inputModalities ?? null;
+}
+
+/**
+ * The tokens one second of audio input counts as: a decimal string, `"unstated"` when the model's source
+ * states none, or `null` when the catalog says nothing (AUD-1).
+ */
+export function audioTokensPerSecond(
+  catalog: Catalog,
+  provider: string,
+  modelId: string,
+): string | null {
+  return resolveModel(catalog, provider, modelId).audioTokensPerSecond ?? null;
+}
+
+/**
+ * Whether the model's source states that structured output works together with audio input: `supported`,
+ * `unsupported` or `unstated`, or `null` when the catalog says nothing (AUD-1).
+ */
+export function structuredOutputWithAudio(
+  catalog: Catalog,
+  provider: string,
+  modelId: string,
+): AudioStructuredOutput | null {
+  return resolveModel(catalog, provider, modelId).structuredOutputWithAudio ?? null;
 }
 
 /** A model's effort levels, or `null` when the catalog states none. */

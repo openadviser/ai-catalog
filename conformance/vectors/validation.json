@@ -624,6 +624,126 @@
       "expectedError": {
         "code": "unknown-component"
       }
+    },
+    {
+      "id": "load-accept-audio-input",
+      "rule": "AUD-1",
+      "kind": "load",
+      "title": "The audio-input fixture, schema 1.2.0, loads",
+      "derivation": [
+        "Four models. One states the tokens per second (\"32\"), structured output with audio as \"unstated\" and an input_audio rate of its own. One has an input_audio rate equal to its input rate, and \"unstated\" tokens per second. One is priced per minute of audio (input_audio_duration) and states structured output with audio as \"unsupported\". One is text only and carries none of it: absent means the catalog says nothing."
+      ],
+      "catalog": {
+        "fixture": "audio-input.json"
+      },
+      "expected": {
+        "loads": true
+      }
+    },
+    {
+      "id": "load-audio-input-in-schema-1-1",
+      "rule": "AUD-1",
+      "kind": "load",
+      "title": "audioTokensPerSecond in a catalog that declares 1.1.0",
+      "derivation": [
+        "The member is new in 1.2.0, so a 1.0.x or 1.1.x document has no such member: an unknown member is invalid-structure (VAL-4)."
+      ],
+      "catalog": {
+        "fixture": "invalid/audio-input-in-schema-1-1.json"
+      },
+      "expectedError": {
+        "code": "invalid-structure"
+      }
+    },
+    {
+      "id": "load-input-audio-in-schema-1-1",
+      "rule": "COMP-1",
+      "kind": "load",
+      "title": "input_audio in a catalog that declares 1.1.0",
+      "derivation": [
+        "input_audio is new in 1.2.0, so it is not a component of a document that declares 1.0.x or 1.1.x: unknown-component."
+      ],
+      "catalog": {
+        "fixture": "invalid/input-audio-in-schema-1-1.json"
+      },
+      "expectedError": {
+        "code": "unknown-component"
+      }
+    },
+    {
+      "id": "load-audio-tokens-per-second-zero",
+      "rule": "AUD-1",
+      "kind": "load",
+      "title": "Zero tokens per second of audio",
+      "derivation": [
+        "The value is \"0\". A stated rate is a decimal string above zero, or \"unstated\"."
+      ],
+      "catalog": {
+        "fixture": "invalid/audio-tokens-per-second-zero.json"
+      },
+      "expectedError": {
+        "code": "invalid-audio-input"
+      }
+    },
+    {
+      "id": "load-audio-input-without-audio-modality",
+      "rule": "AUD-1",
+      "kind": "load",
+      "title": "Audio input facts on a model that does not list audio",
+      "derivation": [
+        "The model states audioTokensPerSecond, but its inputModalities are [\"text\"]. What a model says about audio input needs audio among its input modalities."
+      ],
+      "catalog": {
+        "fixture": "invalid/audio-input-without-audio-modality.json"
+      },
+      "expectedError": {
+        "code": "invalid-audio-input"
+      }
+    },
+    {
+      "id": "load-input-audio-without-tokens-per-second",
+      "rule": "AUD-1",
+      "kind": "load",
+      "title": "A priced input_audio rate without the tokens per second",
+      "derivation": [
+        "The model prices input_audio in tokens and does not say how many tokens a second of audio counts as. It states a number or \"unstated\"; silence is not allowed."
+      ],
+      "catalog": {
+        "fixture": "invalid/input-audio-without-tokens-per-second.json"
+      },
+      "expectedError": {
+        "code": "invalid-audio-input"
+      }
+    },
+    {
+      "id": "load-input-audio-unit-mismatch",
+      "rule": "UNIT-1",
+      "kind": "load",
+      "title": "input_audio priced per minute",
+      "derivation": [
+        "input_audio is a token component. A duration is priced by input_audio_duration, so the unit minute is outside its dimension."
+      ],
+      "catalog": {
+        "fixture": "invalid/input-audio-unit-mismatch.json"
+      },
+      "expectedError": {
+        "code": "unit-mismatch"
+      }
+    },
+    {
+      "id": "load-audio-tokens-per-second-not-string",
+      "rule": "VAL-4",
+      "kind": "load",
+      "title": "The tokens per second of audio is a number",
+      "derivation": [
+        "The value is the number 32. A value that is not a string is invalid-structure, not the rule's own code (VAL-4)."
+      ],
+      "catalog": {
+        "fixture": "invalid/audio-tokens-per-second-not-string.json"
+      },
+      "expectedError": {
+        "code": "invalid-structure"
+      }
     }
   ]
 }

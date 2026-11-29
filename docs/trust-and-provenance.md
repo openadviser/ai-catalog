@@ -76,6 +76,7 @@ contain the value it supports, not merely exist somewhere in the page:
 | Derived rate     | The stated result. The formula's operands must multiply exactly to the amount, and each must appear in a cited input |
 | Effort           | Every level and the default, in the excerpt or its anchors                                                           |
 | Input modalities | Entered by hand: the excerpt is the page's own statement, and `npm run check` re-verifies its bytes                  |
+| Audio input      | Entered by hand: the statement or the rate's bytes, and the note says what is read from them and what is not         |
 | Model            | Its id or its name                                                                                                   |
 | Status, date     | The status word, or the retirement date, in the status excerpt                                                       |
 

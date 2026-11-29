@@ -103,6 +103,8 @@ export function releaseNotes(
                 ? null
                 : { levels: m.effort.levels, default: m.effort.default },
             inputModalities: m.inputModalities === undefined ? null : m.inputModalities.values,
+            audioTokensPerSecond: m.audioTokensPerSecond?.value ?? null,
+            structuredOutputWithAudio: m.structuredOutputWithAudio?.value ?? null,
           }),
         ]),
       ),

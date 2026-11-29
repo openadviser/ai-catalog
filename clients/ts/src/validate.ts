@@ -19,6 +19,9 @@ import type {
 import { isCalendarDate, parseDate, parseInstant } from "./time.ts";
 import {
   ADDED_AFTER_1_0,
+  ADDED_IN_1_2,
+  AUDIO_STRUCTURED_OUTPUT,
+  type AudioStructuredOutput,
   CAPABILITIES,
   type Component,
   dimensionOfComponent,
@@ -47,13 +50,21 @@ const SCHEMA_VERSION = /^1\.[012]\.(0|[1-9][0-9]*)$/;
 const LEGACY_VERSION = /^1\.0\./;
 /** Set by `validateCatalog` for the document it is reading: whether it declares 1.0.x. */
 let legacyVocabulary = false;
-/** Whether a document declares 1.0.x or 1.1.x, and so has no `inputModalities` (MOD-1). */
+/**
+ * Whether a document declares 1.0.x or 1.1.x, and so has none of what 1.2.0 added: the members
+ * `inputModalities`, `audioTokensPerSecond` and `structuredOutputWithAudio` (MOD-1, AUD-1) and the
+ * components `input_audio` and `input_audio_duration` (COMP-1).
+ */
 const BEFORE_MODALITIES = /^1\.[01]\./;
 /** Set by `validateCatalog` for the document it is reading: whether it declares 1.0.x or 1.1.x. */
 let modalitiesUnknown = false;
 /** COMP-1: whether the document being read knows this component. */
 function knowsComponent(value: unknown): value is Component {
-  return isComponent(value) && !(legacyVocabulary && ADDED_AFTER_1_0.includes(value));
+  return (
+    isComponent(value) &&
+    !(legacyVocabulary && ADDED_AFTER_1_0.includes(value)) &&
+    !(modalitiesUnknown && ADDED_IN_1_2.includes(value))
+  );
 }
 const SOURCE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const READER = /^(manual|[a-z0-9-]+@[0-9]+\.[0-9]+\.[0-9]+)$/;
@@ -422,6 +433,39 @@ function inputModalities(value: JsonValue | undefined, path: string): readonly I
   return values;
 }
 
+/** AUD-1. The stated tokens per second of audio, or `unstated`: a decimal string above zero. */
+function audioTokensPerSecond(value: JsonValue | undefined, path: string): string {
+  const o = object(value, path, ["value", "provenance"]);
+  const v = o.value;
+  if (typeof v !== "string") structure(`${path}/value`, "expected a string");
+  if (
+    v !== "unstated" &&
+    (!AMOUNT_PATTERN.test(v as string) || canonicalAmount(v as string) === "0")
+  ) {
+    fail(
+      "invalid-audio-input",
+      `${path}/value: expected a decimal string above zero, or "unstated"`,
+    );
+  }
+  provenance(o.provenance, `${path}/provenance`);
+  return v === "unstated" ? v : canonicalAmount(v as string);
+}
+
+/** AUD-1. Whether structured output works together with audio input, as the source states it. */
+function structuredOutputWithAudio(
+  value: JsonValue | undefined,
+  path: string,
+): AudioStructuredOutput {
+  const o = object(value, path, ["value", "provenance"]);
+  const v = o.value;
+  if (typeof v !== "string") structure(`${path}/value`, "expected a string");
+  if (!(AUDIO_STRUCTURED_OUTPUT as readonly string[]).includes(v as string)) {
+    fail("invalid-audio-input", `${path}/value: expected supported, unsupported or unstated`);
+  }
+  provenance(o.provenance, `${path}/provenance`);
+  return v as AudioStructuredOutput;
+}
+
 interface RawModel {
   readonly path: string;
   readonly id: string;
@@ -432,7 +476,49 @@ interface RawModel {
   readonly capabilities: readonly string[];
   readonly effort: Effort | null;
   readonly inputModalities: readonly InputModality[] | null;
+  readonly audioTokensPerSecond: string | null;
+  readonly structuredOutputWithAudio: AudioStructuredOutput | null;
   readonly offerings: readonly RawOffering[];
+}
+
+/**
+ * AUD-1. What a model says about audio input needs audio among its input modalities: the members, and
+ * any priced audio-input rate. A priced `input_audio` rate in tokens also needs the stated tokens per
+ * second, or `unstated`.
+ */
+function audioInput(
+  path: string,
+  modalities: readonly InputModality[] | null,
+  tokensPerSecond: string | null,
+  structuredAudio: AudioStructuredOutput | null,
+  offerings: readonly RawOffering[],
+): void {
+  const hearsAudio = modalities?.includes("audio") === true;
+  const priced = (component: Component) =>
+    offerings.some((o) =>
+      o.rates.some((r) => r.entry.component === component && r.entry.priced !== undefined),
+    );
+  if (!hearsAudio) {
+    for (const [name, present] of [
+      ["audioTokensPerSecond", tokensPerSecond !== null],
+      ["structuredOutputWithAudio", structuredAudio !== null],
+      ["a priced input_audio rate", priced("input_audio")],
+      ["a priced input_audio_duration rate", priced("input_audio_duration")],
+    ] as const) {
+      if (present) {
+        fail(
+          "invalid-audio-input",
+          `${path}: ${name} needs "audio" among the model's inputModalities`,
+        );
+      }
+    }
+  }
+  if (priced("input_audio") && tokensPerSecond === null) {
+    fail(
+      "invalid-audio-input",
+      `${path}: a priced input_audio rate needs audioTokensPerSecond (a number, or "unstated")`,
+    );
+  }
 }
 
 function modelId(value: JsonValue | undefined, path: string): string {
@@ -446,11 +532,18 @@ function model(value: JsonValue | undefined, path: string): RawModel {
     value,
     path,
     ["id", "name", "aliases", "status", "capabilities", "offerings", "provenance"],
-    ["retiresOn", "effort", "inputModalities", "statusProvenance"],
+    [
+      "retiresOn",
+      "effort",
+      "inputModalities",
+      "audioTokensPerSecond",
+      "structuredOutputWithAudio",
+      "statusProvenance",
+    ],
   );
-  // MOD-1: the member is new in 1.2.0, so a 1.0.x or 1.1.x document has no such member.
-  if (modalitiesUnknown && o.inputModalities !== undefined) {
-    structure(path, 'unknown member "inputModalities"');
+  // MOD-1, AUD-1: these members are new in 1.2.0, so a 1.0.x or 1.1.x document has none of them.
+  for (const name of ["inputModalities", "audioTokensPerSecond", "structuredOutputWithAudio"]) {
+    if (modalitiesUnknown && o[name] !== undefined) structure(path, `unknown member "${name}"`);
   }
   const id = modelId(o.id, `${path}/id`);
   const name = nonEmpty(o.name, `${path}/name`);
@@ -487,9 +580,18 @@ function model(value: JsonValue | undefined, path: string): RawModel {
     o.inputModalities === undefined
       ? null
       : inputModalities(o.inputModalities, `${path}/inputModalities`);
+  const tokensPerSecond =
+    o.audioTokensPerSecond === undefined
+      ? null
+      : audioTokensPerSecond(o.audioTokensPerSecond, `${path}/audioTokensPerSecond`);
+  const structuredAudio =
+    o.structuredOutputWithAudio === undefined
+      ? null
+      : structuredOutputWithAudio(o.structuredOutputWithAudio, `${path}/structuredOutputWithAudio`);
   const offerings = array(o.offerings, `${path}/offerings`).map((x, i) =>
     offering(x, `${path}/offerings/${i}`),
   );
+  audioInput(path, modalities, tokensPerSecond, structuredAudio, offerings);
   provenance(o.provenance, `${path}/provenance`);
   if (o.statusProvenance !== undefined) provenance(o.statusProvenance, `${path}/statusProvenance`);
   if (
@@ -511,6 +613,8 @@ function model(value: JsonValue | undefined, path: string): RawModel {
     capabilities,
     effort: eff,
     inputModalities: modalities,
+    audioTokensPerSecond: tokensPerSecond,
+    structuredOutputWithAudio: structuredAudio,
     offerings,
   };
 }
@@ -734,6 +838,8 @@ function buildProvider(raw: RawProvider): Provider {
       capabilities: m.capabilities,
       effort: m.effort,
       inputModalities: m.inputModalities,
+      audioTokensPerSecond: m.audioTokensPerSecond,
+      structuredOutputWithAudio: m.structuredOutputWithAudio,
       offerings,
     };
     models.push(built);

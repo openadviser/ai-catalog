@@ -84,6 +84,81 @@ describe("validateCatalog", () => {
     ).toBe("invalid-structure");
   });
 
+  it("tells the rules of audio input apart from a value of another shape (AUD-1, VAL-4, COMP-1)", () => {
+    const code = (change: (listener: Loose) => void, version = "1.2.0") =>
+      validateCatalog(
+        mutate("audio-input.json", (c) => {
+          c.schemaVersion = version;
+          change(c.providers[0].models[0]);
+        }),
+        validate,
+      )?.code;
+    expect(code(() => {})).toBeUndefined();
+    for (const bad of ["0", "0.00", "fast", "1e3", "-5", ""]) {
+      expect(
+        code((m) => {
+          m.audioTokensPerSecond.value = bad;
+        }),
+        bad,
+      ).toBe("invalid-audio-input");
+    }
+    expect(
+      code((m) => {
+        m.audioTokensPerSecond.value = "12.5";
+      }),
+    ).toBeUndefined();
+    for (const bad of [32, null, ["32"], {}]) {
+      expect(
+        code((m) => {
+          m.audioTokensPerSecond.value = bad;
+        }),
+        JSON.stringify(bad),
+      ).toBe("invalid-structure");
+    }
+    expect(
+      code((m) => {
+        m.structuredOutputWithAudio.value = "maybe";
+      }),
+    ).toBe("invalid-audio-input");
+    expect(
+      code((m) => {
+        m.structuredOutputWithAudio.value = 1;
+      }),
+    ).toBe("invalid-structure");
+    // The members and a priced audio rate need audio among the input modalities.
+    expect(
+      code((m) => {
+        m.inputModalities.values = ["text"];
+      }),
+    ).toBe("invalid-audio-input");
+    expect(
+      code((m) => {
+        delete m.audioTokensPerSecond;
+      }),
+    ).toBe("invalid-audio-input");
+    // A document that declares 1.0.x or 1.1.x has neither the members nor the components.
+    for (const version of ["1.0.0", "1.1.0"]) {
+      expect(
+        code((m) => {
+          delete m.inputModalities;
+          delete m.structuredOutputWithAudio;
+          m.offerings[0].rates = m.offerings[0].rates.filter(
+            (r: Loose) => r.component !== "input_audio",
+          );
+        }, version),
+        version,
+      ).toBe("invalid-structure");
+      expect(
+        code((m) => {
+          delete m.inputModalities;
+          delete m.audioTokensPerSecond;
+          delete m.structuredOutputWithAudio;
+        }, version),
+        version,
+      ).toBe("unknown-component");
+    }
+  });
+
   it("checks the calendar of every instant and date, provenance included", () => {
     const at = (change: (c: Loose) => void) =>
       validateCatalog(mutate("text.json", change), validate);

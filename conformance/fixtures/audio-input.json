@@ -1,0 +1,508 @@
+{
+  "schemaVersion": "1.2.0",
+  "version": "2026.11.04.1",
+  "publishedAt": "2026-11-04T00:00:00Z",
+  "providers": [
+    {
+      "id": "openai",
+      "name": "OpenAI (test fixture)",
+      "pricingUrls": [
+        "https://example.com/fixture"
+      ],
+      "models": [
+        {
+          "id": "vector-listener",
+          "name": "Vector listener",
+          "aliases": [],
+          "status": "available",
+          "capabilities": [
+            "text-generation"
+          ],
+          "inputModalities": {
+            "values": [
+              "text",
+              "audio"
+            ],
+            "provenance": {
+              "source": "fixture",
+              "url": "https://example.com/fixture",
+              "readAt": "2026-11-04T00:00:00Z",
+              "reader": "manual",
+              "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+              "location": {
+                "path": "test fixture: invented values, not a model page",
+                "offset": 0,
+                "excerpt": "fixture"
+              }
+            }
+          },
+          "audioTokensPerSecond": {
+            "value": "32",
+            "provenance": {
+              "source": "fixture",
+              "url": "https://example.com/fixture",
+              "readAt": "2026-11-04T00:00:00Z",
+              "reader": "manual",
+              "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+              "location": {
+                "path": "test fixture: invented values, not a model page",
+                "offset": 0,
+                "excerpt": "fixture"
+              }
+            }
+          },
+          "structuredOutputWithAudio": {
+            "value": "unstated",
+            "provenance": {
+              "source": "fixture",
+              "url": "https://example.com/fixture",
+              "readAt": "2026-11-04T00:00:00Z",
+              "reader": "manual",
+              "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+              "location": {
+                "path": "test fixture: invented values, not a model page",
+                "offset": 0,
+                "excerpt": "fixture"
+              }
+            }
+          },
+          "offerings": [
+            {
+              "tier": "openai:standard",
+              "rates": [
+                {
+                  "component": "input",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "2.50",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "fixture",
+                    "url": "https://example.com/fixture",
+                    "readAt": "2026-11-04T00:00:00Z",
+                    "reader": "manual",
+                    "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+                    "location": {
+                      "path": "test fixture: invented values, not a price",
+                      "offset": 0,
+                      "excerpt": "fixture"
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "32.00",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "fixture",
+                    "url": "https://example.com/fixture",
+                    "readAt": "2026-11-04T00:00:00Z",
+                    "reader": "manual",
+                    "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+                    "location": {
+                      "path": "test fixture: invented values, not a price",
+                      "offset": 0,
+                      "excerpt": "fixture"
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "output",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "10.00",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "fixture",
+                    "url": "https://example.com/fixture",
+                    "readAt": "2026-11-04T00:00:00Z",
+                    "reader": "manual",
+                    "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+                    "location": {
+                      "path": "test fixture: invented values, not a price",
+                      "offset": 0,
+                      "excerpt": "fixture"
+                    },
+                    "dateRule": "undated"
+                  }
+                }
+              ]
+            }
+          ],
+          "provenance": {
+            "source": "fixture",
+            "url": "https://example.com/fixture",
+            "readAt": "2026-11-04T00:00:00Z",
+            "reader": "manual",
+            "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+            "location": {
+              "path": "test fixture: invented values, not a model page",
+              "offset": 0,
+              "excerpt": "fixture"
+            }
+          }
+        },
+        {
+          "id": "vector-same-rate",
+          "name": "Vector same rate",
+          "aliases": [],
+          "status": "available",
+          "capabilities": [
+            "text-generation"
+          ],
+          "inputModalities": {
+            "values": [
+              "text",
+              "image",
+              "audio",
+              "video",
+              "pdf"
+            ],
+            "provenance": {
+              "source": "fixture",
+              "url": "https://example.com/fixture",
+              "readAt": "2026-11-04T00:00:00Z",
+              "reader": "manual",
+              "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+              "location": {
+                "path": "test fixture: invented values, not a model page",
+                "offset": 0,
+                "excerpt": "fixture"
+              }
+            }
+          },
+          "audioTokensPerSecond": {
+            "value": "unstated",
+            "provenance": {
+              "source": "fixture",
+              "url": "https://example.com/fixture",
+              "readAt": "2026-11-04T00:00:00Z",
+              "reader": "manual",
+              "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+              "location": {
+                "path": "test fixture: invented values, not a model page",
+                "offset": 0,
+                "excerpt": "fixture"
+              }
+            }
+          },
+          "structuredOutputWithAudio": {
+            "value": "supported",
+            "provenance": {
+              "source": "fixture",
+              "url": "https://example.com/fixture",
+              "readAt": "2026-11-04T00:00:00Z",
+              "reader": "manual",
+              "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+              "location": {
+                "path": "test fixture: invented values, not a model page",
+                "offset": 0,
+                "excerpt": "fixture"
+              }
+            }
+          },
+          "offerings": [
+            {
+              "tier": "openai:standard",
+              "rates": [
+                {
+                  "component": "input",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.75",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "fixture",
+                    "url": "https://example.com/fixture",
+                    "readAt": "2026-11-04T00:00:00Z",
+                    "reader": "manual",
+                    "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+                    "location": {
+                      "path": "test fixture: invented values, not a price",
+                      "offset": 0,
+                      "excerpt": "fixture"
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.75",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "fixture",
+                    "url": "https://example.com/fixture",
+                    "readAt": "2026-11-04T00:00:00Z",
+                    "reader": "manual",
+                    "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+                    "location": {
+                      "path": "test fixture: invented values, not a price",
+                      "offset": 0,
+                      "excerpt": "fixture"
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "output",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "3.75",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "fixture",
+                    "url": "https://example.com/fixture",
+                    "readAt": "2026-11-04T00:00:00Z",
+                    "reader": "manual",
+                    "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+                    "location": {
+                      "path": "test fixture: invented values, not a price",
+                      "offset": 0,
+                      "excerpt": "fixture"
+                    },
+                    "dateRule": "undated"
+                  }
+                }
+              ]
+            }
+          ],
+          "provenance": {
+            "source": "fixture",
+            "url": "https://example.com/fixture",
+            "readAt": "2026-11-04T00:00:00Z",
+            "reader": "manual",
+            "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+            "location": {
+              "path": "test fixture: invented values, not a model page",
+              "offset": 0,
+              "excerpt": "fixture"
+            }
+          }
+        },
+        {
+          "id": "vector-by-minute",
+          "name": "Vector by minute",
+          "aliases": [],
+          "status": "available",
+          "capabilities": [
+            "text-generation"
+          ],
+          "inputModalities": {
+            "values": [
+              "text",
+              "audio"
+            ],
+            "provenance": {
+              "source": "fixture",
+              "url": "https://example.com/fixture",
+              "readAt": "2026-11-04T00:00:00Z",
+              "reader": "manual",
+              "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+              "location": {
+                "path": "test fixture: invented values, not a model page",
+                "offset": 0,
+                "excerpt": "fixture"
+              }
+            }
+          },
+          "structuredOutputWithAudio": {
+            "value": "unsupported",
+            "provenance": {
+              "source": "fixture",
+              "url": "https://example.com/fixture",
+              "readAt": "2026-11-04T00:00:00Z",
+              "reader": "manual",
+              "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+              "location": {
+                "path": "test fixture: invented values, not a model page",
+                "offset": 0,
+                "excerpt": "fixture"
+              }
+            }
+          },
+          "offerings": [
+            {
+              "tier": "openai:standard",
+              "rates": [
+                {
+                  "component": "input",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.10",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "fixture",
+                    "url": "https://example.com/fixture",
+                    "readAt": "2026-11-04T00:00:00Z",
+                    "reader": "manual",
+                    "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+                    "location": {
+                      "path": "test fixture: invented values, not a price",
+                      "offset": 0,
+                      "excerpt": "fixture"
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_audio_duration",
+                  "disposition": "priced",
+                  "unit": "minute",
+                  "per": 1,
+                  "amount": "0.006",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "fixture",
+                    "url": "https://example.com/fixture",
+                    "readAt": "2026-11-04T00:00:00Z",
+                    "reader": "manual",
+                    "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+                    "location": {
+                      "path": "test fixture: invented values, not a price",
+                      "offset": 0,
+                      "excerpt": "fixture"
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "output",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.30",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "fixture",
+                    "url": "https://example.com/fixture",
+                    "readAt": "2026-11-04T00:00:00Z",
+                    "reader": "manual",
+                    "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+                    "location": {
+                      "path": "test fixture: invented values, not a price",
+                      "offset": 0,
+                      "excerpt": "fixture"
+                    },
+                    "dateRule": "undated"
+                  }
+                }
+              ]
+            }
+          ],
+          "provenance": {
+            "source": "fixture",
+            "url": "https://example.com/fixture",
+            "readAt": "2026-11-04T00:00:00Z",
+            "reader": "manual",
+            "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+            "location": {
+              "path": "test fixture: invented values, not a model page",
+              "offset": 0,
+              "excerpt": "fixture"
+            }
+          }
+        },
+        {
+          "id": "vector-text-only",
+          "name": "Vector text only",
+          "aliases": [],
+          "status": "available",
+          "capabilities": [
+            "text-generation"
+          ],
+          "inputModalities": {
+            "values": [
+              "text"
+            ],
+            "provenance": {
+              "source": "fixture",
+              "url": "https://example.com/fixture",
+              "readAt": "2026-11-04T00:00:00Z",
+              "reader": "manual",
+              "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+              "location": {
+                "path": "test fixture: invented values, not a model page",
+                "offset": 0,
+                "excerpt": "fixture"
+              }
+            }
+          },
+          "offerings": [
+            {
+              "tier": "openai:standard",
+              "rates": [
+                {
+                  "component": "input",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "1.00",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "fixture",
+                    "url": "https://example.com/fixture",
+                    "readAt": "2026-11-04T00:00:00Z",
+                    "reader": "manual",
+                    "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+                    "location": {
+                      "path": "test fixture: invented values, not a price",
+                      "offset": 0,
+                      "excerpt": "fixture"
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "output",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "2.00",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "fixture",
+                    "url": "https://example.com/fixture",
+                    "readAt": "2026-11-04T00:00:00Z",
+                    "reader": "manual",
+                    "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+                    "location": {
+                      "path": "test fixture: invented values, not a price",
+                      "offset": 0,
+                      "excerpt": "fixture"
+                    },
+                    "dateRule": "undated"
+                  }
+                }
+              ]
+            }
+          ],
+          "provenance": {
+            "source": "fixture",
+            "url": "https://example.com/fixture",
+            "readAt": "2026-11-04T00:00:00Z",
+            "reader": "manual",
+            "evidence": "0000000000000000000000000000000000000000000000000000000000000000",
+            "location": {
+              "path": "test fixture: invented values, not a model page",
+              "offset": 0,
+              "excerpt": "fixture"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

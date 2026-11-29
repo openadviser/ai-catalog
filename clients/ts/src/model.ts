@@ -2,6 +2,7 @@
 
 import type { Rational } from "./decimal.ts";
 import type {
+  AudioStructuredOutput,
   Component,
   Currency,
   EffortLevel,
@@ -73,6 +74,10 @@ export interface Model {
   readonly effort: Effort | null;
   /** MOD-1. `null` when the catalog states none: not established, which is not "text only". */
   readonly inputModalities: readonly InputModality[] | null;
+  /** AUD-1. The stated tokens per second of audio, `"unstated"`, or `null` when the catalog says nothing. */
+  readonly audioTokensPerSecond: string | null;
+  /** AUD-1. `null` when the catalog says nothing. */
+  readonly structuredOutputWithAudio: AudioStructuredOutput | null;
   readonly offerings: ReadonlyMap<Tier, Offering>;
 }
 

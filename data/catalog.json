@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.2.0",
-  "version": "2026.11.25.1",
-  "publishedAt": "2026-11-25T03:11:36Z",
+  "version": "2026.11.29.1",
+  "publishedAt": "2026-11-29T11:30:00Z",
   "providers": [
     {
       "id": "anthropic",
@@ -66,7 +66,7 @@
             "provenance": {
               "source": "anthropic-model-page",
               "url": "https://platform.claude.com/docs/en/models/sonnet-5/overview.md",
-              "readAt": "2026-11-25T02:59:44Z",
+              "readAt": "2026-11-29T09:59:04Z",
               "reader": "manual",
               "evidence": "b60f827601c06d4cf574750b3b3f337ae0d7229a4b61e6ba0f4b17138116fde7",
               "location": {
@@ -651,7 +651,7 @@
             "provenance": {
               "source": "anthropic-model-page",
               "url": "https://platform.claude.com/docs/en/models/fable-5-1/overview.md",
-              "readAt": "2026-11-25T02:59:45Z",
+              "readAt": "2026-11-29T09:59:04Z",
               "reader": "manual",
               "evidence": "a96a002bb197a56ee1eb846d67bdc6f9f444da252daa1ef68337079ecdef43b8",
               "location": {
@@ -741,7 +741,7 @@
             "provenance": {
               "source": "anthropic-model-page",
               "url": "https://platform.claude.com/docs/en/models/opus-5-5/overview.md",
-              "readAt": "2026-11-25T02:59:45Z",
+              "readAt": "2026-11-29T09:59:04Z",
               "reader": "manual",
               "evidence": "af7ee03bf7a223095b7be653be83dfcaaab0bb04b8c9737e7c9611e60917a741",
               "location": {
@@ -1051,7 +1051,7 @@
             "provenance": {
               "source": "anthropic-model-page",
               "url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview.md",
-              "readAt": "2026-11-25T02:59:45Z",
+              "readAt": "2026-11-29T09:59:04Z",
               "reader": "manual",
               "evidence": "e68b9e137c472a5cd95202c0706f9a4a4d8b4a162b8a7ef25fe7da8f51636e58",
               "location": {
@@ -1361,7 +1361,7 @@
             "provenance": {
               "source": "anthropic-model-page",
               "url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview.md",
-              "readAt": "2026-11-25T02:59:45Z",
+              "readAt": "2026-11-29T09:59:05Z",
               "reader": "manual",
               "evidence": "3962f4e629a0ce3336f216481a1fee18a22ec5bed2df807514563b87d6982ab8",
               "location": {
@@ -1959,7 +1959,7 @@
             "provenance": {
               "source": "anthropic-model-page",
               "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview.md",
-              "readAt": "2026-11-25T02:59:45Z",
+              "readAt": "2026-11-29T09:59:05Z",
               "reader": "manual",
               "evidence": "4786688504a7c7ca7b8af108954734b5cabc09d3f4fb10234b82f199068502b8",
               "location": {
@@ -2266,7 +2266,7 @@
             "provenance": {
               "source": "openai-model-page",
               "url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol.md",
-              "readAt": "2026-11-25T02:59:46Z",
+              "readAt": "2026-11-29T09:59:05Z",
               "reader": "manual",
               "evidence": "02dff9ef937bbc97fb24ba7c936269a549563cfb8a49b91a6ba1c1575d2b77c0",
               "location": {
@@ -2976,7 +2976,7 @@
             "provenance": {
               "source": "openai-model-page",
               "url": "https://developers.openai.com/api/docs/models/gpt-6-astra.md",
-              "readAt": "2026-11-25T02:59:46Z",
+              "readAt": "2026-11-29T09:59:05Z",
               "reader": "manual",
               "evidence": "31d55873985379d2b4e129fd41f974e8511b9de1a5105dc4e0692b53b504a8cb",
               "location": {
@@ -3685,7 +3685,7 @@
             "provenance": {
               "source": "openai-model-page",
               "url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra.md",
-              "readAt": "2026-11-25T02:59:46Z",
+              "readAt": "2026-11-29T09:59:05Z",
               "reader": "manual",
               "evidence": "b7db94c4ba947e82ef8cf72df3e4fec7212f085bce310557085f048b7314bce6",
               "location": {
@@ -4383,7 +4383,7 @@
             "provenance": {
               "source": "openai-model-page",
               "url": "https://developers.openai.com/api/docs/models/gpt-6-luna.md",
-              "readAt": "2026-11-25T02:59:46Z",
+              "readAt": "2026-11-29T09:59:06Z",
               "reader": "manual",
               "evidence": "dacc9870e67c0d68e4272f8394d4296ffe7cf70f18d3f4675ee6bd4c666966b7",
               "location": {
@@ -5066,7 +5066,7 @@
             "provenance": {
               "source": "openai-model-page",
               "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra.md",
-              "readAt": "2026-11-25T02:59:46Z",
+              "readAt": "2026-11-29T09:59:06Z",
               "reader": "manual",
               "evidence": "b12e61471fed60c843626fdee3dea09c86babae84ea779a5f5eb9193cb62720f",
               "location": {
@@ -5756,7 +5756,7 @@
             "provenance": {
               "source": "openai-model-page",
               "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md",
-              "readAt": "2026-11-25T02:59:47Z",
+              "readAt": "2026-11-29T09:59:06Z",
               "reader": "manual",
               "evidence": "551d09dbb7e6f64a1af314446b8d5a72ab9bf66daa4407060007d11ce54acf43",
               "location": {
@@ -6469,7 +6469,7 @@
             "provenance": {
               "source": "openai-model-page",
               "url": "https://developers.openai.com/api/docs/models/gpt-6-sol.md",
-              "readAt": "2026-11-25T02:59:47Z",
+              "readAt": "2026-11-29T09:59:06Z",
               "reader": "manual",
               "evidence": "8e3cd3378f0686313dd489ed37347d481d24d4b791e7bd28b1538c4df7762fc4",
               "location": {
@@ -7135,6 +7135,252 @@
               ]
             }
           }
+        },
+        {
+          "id": "gpt-audio-1.5",
+          "name": "GPT-Audio-1.5",
+          "aliases": [],
+          "status": "available",
+          "capabilities": [
+            "text-generation"
+          ],
+          "inputModalities": {
+            "values": [
+              "text",
+              "audio"
+            ],
+            "provenance": {
+              "source": "openai-model-page",
+              "url": "https://developers.openai.com/api/docs/models/gpt-audio-1.5.md",
+              "readAt": "2026-11-29T09:59:06Z",
+              "reader": "manual",
+              "evidence": "24c0509644b80f180eb1d4b55f9d27b698dc990cc916dc7629d8d2a0e47297ac",
+              "location": {
+                "path": "Model page › Model details › Input modalities",
+                "offset": 482,
+                "excerpt": "- Input modalities: text, audio",
+                "anchors": [
+                  {
+                    "offset": 428,
+                    "excerpt": "## Model details"
+                  },
+                  {
+                    "offset": 514,
+                    "excerpt": "- Output modalities: text, audio"
+                  }
+                ]
+              }
+            }
+          },
+          "audioTokensPerSecond": {
+            "value": "unstated",
+            "provenance": {
+              "source": "openai-model-page",
+              "url": "https://developers.openai.com/api/docs/models/gpt-audio-1.5.md",
+              "readAt": "2026-11-29T09:59:06Z",
+              "reader": "manual",
+              "evidence": "24c0509644b80f180eb1d4b55f9d27b698dc990cc916dc7629d8d2a0e47297ac",
+              "location": {
+                "path": "Model page › Pricing › Audio tokens",
+                "offset": 1063,
+                "excerpt": "| Input | $32 | 1M tokens |",
+                "anchors": [
+                  {
+                    "offset": 998,
+                    "excerpt": "### Audio tokens"
+                  }
+                ]
+              },
+              "note": "The page prices audio per 1M tokens and does not say how many tokens a second of audio counts as. The Realtime guide's 10 tokens per second is for another API and is not read as this model's."
+            }
+          },
+          "structuredOutputWithAudio": {
+            "value": "unstated",
+            "provenance": {
+              "source": "openai-model-page",
+              "url": "https://developers.openai.com/api/docs/models/gpt-audio-1.5.md",
+              "readAt": "2026-11-29T09:59:06Z",
+              "reader": "manual",
+              "evidence": "24c0509644b80f180eb1d4b55f9d27b698dc990cc916dc7629d8d2a0e47297ac",
+              "location": {
+                "path": "Model page › Supported features",
+                "offset": 2165,
+                "excerpt": "## Supported features\n\n- streaming\n- function_calling"
+              },
+              "note": "The page's feature list is streaming and function calling. It does not list structured outputs, as the GPT-6 pages do, and it does not say that structured outputs are unsupported with audio."
+            }
+          },
+          "offerings": [
+            {
+              "tier": "openai:standard",
+              "rates": [
+                {
+                  "component": "input",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "2.50",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "openai-model-page",
+                    "url": "https://developers.openai.com/api/docs/models/gpt-audio-1.5.md",
+                    "readAt": "2026-11-29T09:59:06Z",
+                    "reader": "manual",
+                    "evidence": "24c0509644b80f180eb1d4b55f9d27b698dc990cc916dc7629d8d2a0e47297ac",
+                    "location": {
+                      "path": "Model page › Pricing › Text tokens › Input",
+                      "offset": 939,
+                      "excerpt": "| Input | $2.5 | 1M tokens |",
+                      "anchors": [
+                        {
+                          "offset": 875,
+                          "excerpt": "### Text tokens"
+                        },
+                        {
+                          "offset": 892,
+                          "excerpt": "| Metric | Price | Unit |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated",
+                    "note": "The page prices this model per 1M tokens, text and audio tokens apart, and lists no tier, window or prompt-size condition. The pricing page's serialized rows for the model show the same four amounts."
+                  }
+                },
+                {
+                  "component": "input_cached",
+                  "disposition": "inapplicable",
+                  "reason": "The pricing page lists no cached-input price for gpt-audio-1.5: its text row shows \"-\" in the cached-input column.",
+                  "provenance": {
+                    "source": "openai-pricing",
+                    "url": "https://developers.openai.com/api/docs/pricing",
+                    "readAt": "2026-11-29T09:59:06Z",
+                    "reader": "manual",
+                    "evidence": "5f81fbb96f3f2cddde509ea1da6ddeac3937ba8726ca6d58f5a01149ebb7b5b7",
+                    "location": {
+                      "path": "Pricing › serialized rows › gpt-audio-1.5 › Text › cached input",
+                      "offset": 489586,
+                      "excerpt": "[0,&quot;Text&quot;],[0,2.5],[0,10],[0,&quot;-&quot;]",
+                      "anchors": [
+                        {
+                          "offset": 489474,
+                          "excerpt": "&quot;gpt-audio-1.5&quot;"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "output",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "10.00",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "openai-model-page",
+                    "url": "https://developers.openai.com/api/docs/models/gpt-audio-1.5.md",
+                    "readAt": "2026-11-29T09:59:06Z",
+                    "reader": "manual",
+                    "evidence": "24c0509644b80f180eb1d4b55f9d27b698dc990cc916dc7629d8d2a0e47297ac",
+                    "location": {
+                      "path": "Model page › Pricing › Text tokens › Output",
+                      "offset": 968,
+                      "excerpt": "| Output | $10 | 1M tokens |",
+                      "anchors": [
+                        {
+                          "offset": 875,
+                          "excerpt": "### Text tokens"
+                        },
+                        {
+                          "offset": 892,
+                          "excerpt": "| Metric | Price | Unit |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated",
+                    "note": "The page prices this model per 1M tokens, text and audio tokens apart, and lists no tier, window or prompt-size condition. The pricing page's serialized rows for the model show the same four amounts."
+                  }
+                },
+                {
+                  "component": "input_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "32.00",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "openai-model-page",
+                    "url": "https://developers.openai.com/api/docs/models/gpt-audio-1.5.md",
+                    "readAt": "2026-11-29T09:59:06Z",
+                    "reader": "manual",
+                    "evidence": "24c0509644b80f180eb1d4b55f9d27b698dc990cc916dc7629d8d2a0e47297ac",
+                    "location": {
+                      "path": "Model page › Pricing › Audio tokens › Input",
+                      "offset": 1063,
+                      "excerpt": "| Input | $32 | 1M tokens |",
+                      "anchors": [
+                        {
+                          "offset": 998,
+                          "excerpt": "### Audio tokens"
+                        },
+                        {
+                          "offset": 1016,
+                          "excerpt": "| Metric | Price | Unit |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated",
+                    "note": "The page prices this model per 1M tokens, text and audio tokens apart, and lists no tier, window or prompt-size condition. The pricing page's serialized rows for the model show the same four amounts."
+                  }
+                },
+                {
+                  "component": "output_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "64.00",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "openai-model-page",
+                    "url": "https://developers.openai.com/api/docs/models/gpt-audio-1.5.md",
+                    "readAt": "2026-11-29T09:59:06Z",
+                    "reader": "manual",
+                    "evidence": "24c0509644b80f180eb1d4b55f9d27b698dc990cc916dc7629d8d2a0e47297ac",
+                    "location": {
+                      "path": "Model page › Pricing › Audio tokens › Output",
+                      "offset": 1091,
+                      "excerpt": "| Output | $64 | 1M tokens |",
+                      "anchors": [
+                        {
+                          "offset": 998,
+                          "excerpt": "### Audio tokens"
+                        },
+                        {
+                          "offset": 1016,
+                          "excerpt": "| Metric | Price | Unit |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated",
+                    "note": "The page prices this model per 1M tokens, text and audio tokens apart, and lists no tier, window or prompt-size condition. The pricing page's serialized rows for the model show the same four amounts."
+                  }
+                }
+              ]
+            }
+          ],
+          "provenance": {
+            "source": "openai-model-page",
+            "url": "https://developers.openai.com/api/docs/models/gpt-audio-1.5.md",
+            "readAt": "2026-11-29T09:59:06Z",
+            "reader": "manual",
+            "evidence": "24c0509644b80f180eb1d4b55f9d27b698dc990cc916dc7629d8d2a0e47297ac",
+            "location": {
+              "path": "Model page › Model ID",
+              "offset": 247,
+              "excerpt": "Model ID: `gpt-audio-1.5`"
+            }
+          }
         }
       ]
     },
@@ -7190,7 +7436,7 @@
             "provenance": {
               "source": "gemini-model-page",
               "url": "https://aistudio.google.com/docs/models/gemini-4-carbon.md.txt",
-              "readAt": "2026-11-25T02:59:47Z",
+              "readAt": "2026-11-29T09:59:07Z",
               "reader": "manual",
               "evidence": "c880e69c4d58a592ecc61a01c4ebc074abfec82cc9d67a94c933d45a36f1b3a7",
               "location": {
@@ -7208,6 +7454,50 @@
                   }
                 ]
               }
+            }
+          },
+          "audioTokensPerSecond": {
+            "value": "32",
+            "provenance": {
+              "source": "gemini-audio-guide",
+              "url": "https://aistudio.google.com/docs/audio.md.txt",
+              "readAt": "2026-11-29T09:59:10Z",
+              "reader": "manual",
+              "evidence": "7fdc26adc36d740b59868833c7cfa850200928d4856e2bf2c973249847276998",
+              "location": {
+                "path": "Audio understanding › Technical details about audio › Tokens",
+                "offset": 46894,
+                "excerpt": "* **Tokens**: 32 tokens per second of audio (1 minute = 1,920 tokens)",
+                "anchors": [
+                  {
+                    "offset": 46830,
+                    "excerpt": "## Technical details about audio  {% id=\"technical-details\" %}"
+                  }
+                ]
+              },
+              "note": "The audio guide states this for Gemini audio understanding in general and names no model; its examples call gemini-4-hydrogen. It is entered for each Gemini model that lists audio input."
+            }
+          },
+          "structuredOutputWithAudio": {
+            "value": "unstated",
+            "provenance": {
+              "source": "gemini-model-page",
+              "url": "https://aistudio.google.com/docs/models/gemini-4-carbon.md.txt",
+              "readAt": "2026-11-29T09:59:07Z",
+              "reader": "manual",
+              "evidence": "c880e69c4d58a592ecc61a01c4ebc074abfec82cc9d67a94c933d45a36f1b3a7",
+              "location": {
+                "path": "Model page › Capabilities › Structured outputs",
+                "offset": 3348,
+                "excerpt": "[**Structured outputs**](/docs/structured-output)\n\n  {% badge type=\"supported\" /%}",
+                "anchors": [
+                  {
+                    "offset": 1284,
+                    "excerpt": "Supported data types"
+                  }
+                ]
+              },
+              "note": "The page lists structured outputs as a capability of the model and audio among its inputs, and says nothing about the two together. The structured-output guide, read on the same day, does not mention audio."
             }
           },
           "offerings": [
@@ -7286,6 +7576,80 @@
                     },
                     "dateRule": "date-only-utc",
                     "note": "Date-only in the source, which states no zone for prices: read in UTC (TIME-5). If the provider meant a zone west of UTC, the higher price from 2026-12-01 applies a few hours early, never late."
+                  }
+                },
+                {
+                  "component": "input_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "2.00",
+                  "currency": "USD",
+                  "validUntil": "2026-12-01T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-11-29T09:59:10Z",
+                    "reader": "manual",
+                    "evidence": "25c38f04bee177640f35fa4dc8b88bdd5c140574bd500fd91110d18b476160db",
+                    "location": {
+                      "path": "## Gemini 4 Carbon  {% id=\"gemini-4-carbon\" %}\n › Standard tab › Paid Tier › 'Input price'",
+                      "offset": 3959,
+                      "excerpt": "$2.00 through November 30, 2026.",
+                      "anchors": [
+                        {
+                          "offset": 2848,
+                          "excerpt": "## Gemini 4 Carbon  {% id=\"gemini-4-carbon\" %}\n"
+                        },
+                        {
+                          "offset": 3810,
+                          "excerpt": "{% tab title=\"Standard\" %}"
+                        },
+                        {
+                          "offset": 3923,
+                          "excerpt": "* Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "date-only-utc",
+                    "note": "The page lists one input price for this model and no separate audio price, so audio input is read at it: the same amount and the same window as the 'input' entry. Date-only in the source, which states no zone for prices: read in UTC (TIME-5). If the provider meant a zone west of UTC, the higher price from 2026-12-01 applies a few hours early, never late."
+                  }
+                },
+                {
+                  "component": "input_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "4.00",
+                  "currency": "USD",
+                  "validFrom": "2026-12-01T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-11-29T09:59:10Z",
+                    "reader": "manual",
+                    "evidence": "25c38f04bee177640f35fa4dc8b88bdd5c140574bd500fd91110d18b476160db",
+                    "location": {
+                      "path": "## Gemini 4 Carbon  {% id=\"gemini-4-carbon\" %}\n › Standard tab › Paid Tier › 'Input price'",
+                      "offset": 3997,
+                      "excerpt": "$4.00 starting December 1, 2026.",
+                      "anchors": [
+                        {
+                          "offset": 2848,
+                          "excerpt": "## Gemini 4 Carbon  {% id=\"gemini-4-carbon\" %}\n"
+                        },
+                        {
+                          "offset": 3810,
+                          "excerpt": "{% tab title=\"Standard\" %}"
+                        },
+                        {
+                          "offset": 3923,
+                          "excerpt": "* Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "date-only-utc",
+                    "note": "The page lists one input price for this model and no separate audio price, so audio input is read at it: the same amount and the same window as the 'input' entry. Date-only in the source, which states no zone for prices: read in UTC (TIME-5). If the provider meant a zone west of UTC, the higher price from 2026-12-01 applies a few hours early, never late."
                   }
                 },
                 {
@@ -7567,7 +7931,7 @@
             "provenance": {
               "source": "gemini-model-page",
               "url": "https://aistudio.google.com/docs/models/gemini-4-argon.md.txt",
-              "readAt": "2026-11-25T02:59:47Z",
+              "readAt": "2026-11-29T09:59:07Z",
               "reader": "manual",
               "evidence": "d875c7a2f6b0a54523a0b0625b9bb3989a11558952fa51d251cf0f9a64e9152b",
               "location": {
@@ -7585,6 +7949,50 @@
                   }
                 ]
               }
+            }
+          },
+          "audioTokensPerSecond": {
+            "value": "32",
+            "provenance": {
+              "source": "gemini-audio-guide",
+              "url": "https://aistudio.google.com/docs/audio.md.txt",
+              "readAt": "2026-11-29T09:59:10Z",
+              "reader": "manual",
+              "evidence": "7fdc26adc36d740b59868833c7cfa850200928d4856e2bf2c973249847276998",
+              "location": {
+                "path": "Audio understanding › Technical details about audio › Tokens",
+                "offset": 46894,
+                "excerpt": "* **Tokens**: 32 tokens per second of audio (1 minute = 1,920 tokens)",
+                "anchors": [
+                  {
+                    "offset": 46830,
+                    "excerpt": "## Technical details about audio  {% id=\"technical-details\" %}"
+                  }
+                ]
+              },
+              "note": "The audio guide states this for Gemini audio understanding in general and names no model; its examples call gemini-4-hydrogen. It is entered for each Gemini model that lists audio input."
+            }
+          },
+          "structuredOutputWithAudio": {
+            "value": "unstated",
+            "provenance": {
+              "source": "gemini-model-page",
+              "url": "https://aistudio.google.com/docs/models/gemini-4-argon.md.txt",
+              "readAt": "2026-11-29T09:59:07Z",
+              "reader": "manual",
+              "evidence": "d875c7a2f6b0a54523a0b0625b9bb3989a11558952fa51d251cf0f9a64e9152b",
+              "location": {
+                "path": "Model page › Capabilities › Structured outputs",
+                "offset": 3458,
+                "excerpt": "[**Structured outputs**](/docs/structured-output)\n\n  {% badge type=\"supported\" /%}",
+                "anchors": [
+                  {
+                    "offset": 1394,
+                    "excerpt": "Supported data types"
+                  }
+                ]
+              },
+              "note": "The page lists structured outputs as a capability of the model and audio among its inputs, and says nothing about the two together. The structured-output guide, read on the same day, does not mention audio."
             }
           },
           "offerings": [
@@ -7663,6 +8071,80 @@
                     },
                     "dateRule": "date-only-utc",
                     "note": "Date-only in the source, which states no zone for prices: read in UTC (TIME-5). If the provider meant a zone west of UTC, the higher price from 2026-12-01 applies a few hours early, never late."
+                  }
+                },
+                {
+                  "component": "input_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "2.00",
+                  "currency": "USD",
+                  "validUntil": "2026-12-01T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-11-29T09:59:10Z",
+                    "reader": "manual",
+                    "evidence": "25c38f04bee177640f35fa4dc8b88bdd5c140574bd500fd91110d18b476160db",
+                    "location": {
+                      "path": "## Gemini 4 Argon  {% id=\"gemini-4-argon\" %}\n › Standard tab › Paid Tier › 'Input price'",
+                      "offset": 8938,
+                      "excerpt": "$2.00 through November 30, 2026.",
+                      "anchors": [
+                        {
+                          "offset": 7800,
+                          "excerpt": "## Gemini 4 Argon  {% id=\"gemini-4-argon\" %}\n"
+                        },
+                        {
+                          "offset": 8789,
+                          "excerpt": "{% tab title=\"Standard\" %}"
+                        },
+                        {
+                          "offset": 8902,
+                          "excerpt": "* Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "date-only-utc",
+                    "note": "The page lists one input price for this model and no separate audio price, so audio input is read at it: the same amount and the same window as the 'input' entry. Date-only in the source, which states no zone for prices: read in UTC (TIME-5). If the provider meant a zone west of UTC, the higher price from 2026-12-01 applies a few hours early, never late."
+                  }
+                },
+                {
+                  "component": "input_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "4.00",
+                  "currency": "USD",
+                  "validFrom": "2026-12-01T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-11-29T09:59:10Z",
+                    "reader": "manual",
+                    "evidence": "25c38f04bee177640f35fa4dc8b88bdd5c140574bd500fd91110d18b476160db",
+                    "location": {
+                      "path": "## Gemini 4 Argon  {% id=\"gemini-4-argon\" %}\n › Standard tab › Paid Tier › 'Input price'",
+                      "offset": 8976,
+                      "excerpt": "$4.00 starting December 1, 2026.",
+                      "anchors": [
+                        {
+                          "offset": 7800,
+                          "excerpt": "## Gemini 4 Argon  {% id=\"gemini-4-argon\" %}\n"
+                        },
+                        {
+                          "offset": 8789,
+                          "excerpt": "{% tab title=\"Standard\" %}"
+                        },
+                        {
+                          "offset": 8902,
+                          "excerpt": "* Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "date-only-utc",
+                    "note": "The page lists one input price for this model and no separate audio price, so audio input is read at it: the same amount and the same window as the 'input' entry. Date-only in the source, which states no zone for prices: read in UTC (TIME-5). If the provider meant a zone west of UTC, the higher price from 2026-12-01 applies a few hours early, never late."
                   }
                 },
                 {
@@ -7945,7 +8427,7 @@
             "provenance": {
               "source": "gemini-model-page",
               "url": "https://aistudio.google.com/docs/models/gemini-4-neon.md.txt",
-              "readAt": "2026-11-25T02:59:48Z",
+              "readAt": "2026-11-29T09:59:07Z",
               "reader": "manual",
               "evidence": "b841dd32c44500d13b17c4e3760d572dfdabb8da5060ee0a1c49a3d7a12f5460",
               "location": {
@@ -7963,6 +8445,50 @@
                   }
                 ]
               }
+            }
+          },
+          "audioTokensPerSecond": {
+            "value": "32",
+            "provenance": {
+              "source": "gemini-audio-guide",
+              "url": "https://aistudio.google.com/docs/audio.md.txt",
+              "readAt": "2026-11-29T09:59:10Z",
+              "reader": "manual",
+              "evidence": "7fdc26adc36d740b59868833c7cfa850200928d4856e2bf2c973249847276998",
+              "location": {
+                "path": "Audio understanding › Technical details about audio › Tokens",
+                "offset": 46894,
+                "excerpt": "* **Tokens**: 32 tokens per second of audio (1 minute = 1,920 tokens)",
+                "anchors": [
+                  {
+                    "offset": 46830,
+                    "excerpt": "## Technical details about audio  {% id=\"technical-details\" %}"
+                  }
+                ]
+              },
+              "note": "The audio guide states this for Gemini audio understanding in general and names no model; its examples call gemini-4-hydrogen. It is entered for each Gemini model that lists audio input."
+            }
+          },
+          "structuredOutputWithAudio": {
+            "value": "unstated",
+            "provenance": {
+              "source": "gemini-model-page",
+              "url": "https://aistudio.google.com/docs/models/gemini-4-neon.md.txt",
+              "readAt": "2026-11-29T09:59:07Z",
+              "reader": "manual",
+              "evidence": "b841dd32c44500d13b17c4e3760d572dfdabb8da5060ee0a1c49a3d7a12f5460",
+              "location": {
+                "path": "Model page › Capabilities › Structured outputs",
+                "offset": 3343,
+                "excerpt": "[**Structured outputs**](/docs/structured-output)\n\n  {% badge type=\"supported\" /%}",
+                "anchors": [
+                  {
+                    "offset": 1279,
+                    "excerpt": "Supported data types"
+                  }
+                ]
+              },
+              "note": "The page lists structured outputs as a capability of the model and audio among its inputs, and says nothing about the two together. The structured-output guide, read on the same day, does not mention audio."
             }
           },
           "offerings": [
@@ -8002,6 +8528,42 @@
                       ]
                     },
                     "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "3.00",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-11-29T09:59:10Z",
+                    "reader": "manual",
+                    "evidence": "25c38f04bee177640f35fa4dc8b88bdd5c140574bd500fd91110d18b476160db",
+                    "location": {
+                      "path": "## Gemini 4 Neon  {% id=\"gemini-4-neon\" %}\n › Standard tab › Paid Tier › 'Input price'",
+                      "offset": 14815,
+                      "excerpt": "$3.00",
+                      "anchors": [
+                        {
+                          "offset": 13701,
+                          "excerpt": "## Gemini 4 Neon  {% id=\"gemini-4-neon\" %}\n"
+                        },
+                        {
+                          "offset": 14666,
+                          "excerpt": "{% tab title=\"Standard\" %}"
+                        },
+                        {
+                          "offset": 14779,
+                          "excerpt": "* Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated",
+                    "note": "The page lists one input price for this model and no separate audio price, so audio input is read at it: the same amount and the same window as the 'input' entry."
                   }
                 },
                 {
@@ -8206,7 +8768,7 @@
             "provenance": {
               "source": "gemini-model-page",
               "url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen.md.txt",
-              "readAt": "2026-11-25T02:59:48Z",
+              "readAt": "2026-11-29T09:59:07Z",
               "reader": "manual",
               "evidence": "44ab7ca80427eb262674e0495b5cd9f379d852dd9f479c4c70de0237091346f2",
               "location": {
@@ -8224,6 +8786,50 @@
                   }
                 ]
               }
+            }
+          },
+          "audioTokensPerSecond": {
+            "value": "32",
+            "provenance": {
+              "source": "gemini-audio-guide",
+              "url": "https://aistudio.google.com/docs/audio.md.txt",
+              "readAt": "2026-11-29T09:59:10Z",
+              "reader": "manual",
+              "evidence": "7fdc26adc36d740b59868833c7cfa850200928d4856e2bf2c973249847276998",
+              "location": {
+                "path": "Audio understanding › Technical details about audio › Tokens",
+                "offset": 46894,
+                "excerpt": "* **Tokens**: 32 tokens per second of audio (1 minute = 1,920 tokens)",
+                "anchors": [
+                  {
+                    "offset": 46830,
+                    "excerpt": "## Technical details about audio  {% id=\"technical-details\" %}"
+                  }
+                ]
+              },
+              "note": "The audio guide states this for Gemini audio understanding in general and names no model; its examples call gemini-4-hydrogen. It is entered for each Gemini model that lists audio input."
+            }
+          },
+          "structuredOutputWithAudio": {
+            "value": "unstated",
+            "provenance": {
+              "source": "gemini-model-page",
+              "url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen.md.txt",
+              "readAt": "2026-11-29T09:59:07Z",
+              "reader": "manual",
+              "evidence": "44ab7ca80427eb262674e0495b5cd9f379d852dd9f479c4c70de0237091346f2",
+              "location": {
+                "path": "Model page › Capabilities › Structured outputs",
+                "offset": 3372,
+                "excerpt": "[**Structured outputs**](/docs/structured-output)\n\n  {% badge type=\"supported\" /%}",
+                "anchors": [
+                  {
+                    "offset": 1308,
+                    "excerpt": "Supported data types"
+                  }
+                ]
+              },
+              "note": "The page lists structured outputs as a capability of the model and audio among its inputs, and says nothing about the two together. The structured-output guide, read on the same day, does not mention audio."
             }
           },
           "offerings": [
@@ -8263,6 +8869,42 @@
                       ]
                     },
                     "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "1.50",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-11-29T09:59:10Z",
+                    "reader": "manual",
+                    "evidence": "25c38f04bee177640f35fa4dc8b88bdd5c140574bd500fd91110d18b476160db",
+                    "location": {
+                      "path": "## Gemini 4 Hydrogen  {% id=\"gemini-4-hydrogen\" %}\n › Standard tab › Paid Tier › 'Input price'",
+                      "offset": 18927,
+                      "excerpt": "$1.50",
+                      "anchors": [
+                        {
+                          "offset": 17874,
+                          "excerpt": "## Gemini 4 Hydrogen  {% id=\"gemini-4-hydrogen\" %}\n"
+                        },
+                        {
+                          "offset": 18777,
+                          "excerpt": "{% tab title=\"Standard\" %}"
+                        },
+                        {
+                          "offset": 18890,
+                          "excerpt": "* Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated",
+                    "note": "The page lists one input price for this model and no separate audio price, so audio input is read at it: the same amount and the same window as the 'input' entry."
                   }
                 },
                 {
@@ -8466,7 +9108,7 @@
             "provenance": {
               "source": "gemini-model-page",
               "url": "https://aistudio.google.com/docs/models/gemini-3.8-flash.md.txt",
-              "readAt": "2026-11-25T02:59:48Z",
+              "readAt": "2026-11-29T09:59:08Z",
               "reader": "manual",
               "evidence": "586a8c17a6e5e8659b4f2bcd270fc171b17e283905963c687d7c1f402f2875f9",
               "location": {
@@ -8484,6 +9126,50 @@
                   }
                 ]
               }
+            }
+          },
+          "audioTokensPerSecond": {
+            "value": "32",
+            "provenance": {
+              "source": "gemini-audio-guide",
+              "url": "https://aistudio.google.com/docs/audio.md.txt",
+              "readAt": "2026-11-29T09:59:10Z",
+              "reader": "manual",
+              "evidence": "7fdc26adc36d740b59868833c7cfa850200928d4856e2bf2c973249847276998",
+              "location": {
+                "path": "Audio understanding › Technical details about audio › Tokens",
+                "offset": 46894,
+                "excerpt": "* **Tokens**: 32 tokens per second of audio (1 minute = 1,920 tokens)",
+                "anchors": [
+                  {
+                    "offset": 46830,
+                    "excerpt": "## Technical details about audio  {% id=\"technical-details\" %}"
+                  }
+                ]
+              },
+              "note": "The audio guide states this for Gemini audio understanding in general and names no model; its examples call gemini-4-hydrogen. It is entered for each Gemini model that lists audio input."
+            }
+          },
+          "structuredOutputWithAudio": {
+            "value": "unstated",
+            "provenance": {
+              "source": "gemini-model-page",
+              "url": "https://aistudio.google.com/docs/models/gemini-3.8-flash.md.txt",
+              "readAt": "2026-11-29T09:59:08Z",
+              "reader": "manual",
+              "evidence": "586a8c17a6e5e8659b4f2bcd270fc171b17e283905963c687d7c1f402f2875f9",
+              "location": {
+                "path": "Model page › Capabilities › Structured outputs",
+                "offset": 2802,
+                "excerpt": "[**Structured outputs**](/docs/structured-output)\n\n  {% badge type=\"supported\" /%}",
+                "anchors": [
+                  {
+                    "offset": 1118,
+                    "excerpt": "Supported data types"
+                  }
+                ]
+              },
+              "note": "The page lists structured outputs as a capability of the model and audio among its inputs, and says nothing about the two together. The structured-output guide, read on the same day, does not mention audio."
             }
           },
           "offerings": [
@@ -8562,6 +9248,80 @@
                     },
                     "dateRule": "date-only-utc",
                     "note": "Date-only in the source, which states no zone for prices: read in UTC (TIME-5). If the provider meant a zone west of UTC, the higher 2027 price applies a few hours early, never late."
+                  }
+                },
+                {
+                  "component": "input_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.75",
+                  "currency": "USD",
+                  "validUntil": "2027-01-01T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-11-29T09:59:10Z",
+                    "reader": "manual",
+                    "evidence": "25c38f04bee177640f35fa4dc8b88bdd5c140574bd500fd91110d18b476160db",
+                    "location": {
+                      "path": "## Gemini 3.8 Flash › Standard tab › Paid Tier › 'Input price'",
+                      "offset": 23716,
+                      "excerpt": "$0.75 through December 31, 2026.",
+                      "anchors": [
+                        {
+                          "offset": 22946,
+                          "excerpt": "## Gemini 3.8 Flash  {% id=\"gemini-3.8-flash\" %}"
+                        },
+                        {
+                          "offset": 23566,
+                          "excerpt": "{% tab title=\"Standard\" %}"
+                        },
+                        {
+                          "offset": 23679,
+                          "excerpt": "* Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "date-only-utc",
+                    "note": "The page lists one input price for this model and no separate audio price, so audio input is read at it: the same amount and the same window as the 'input' entry. Date-only in the source, which states no zone for prices: read in UTC (TIME-5). If the provider meant a zone west of UTC, the higher 2027 price applies a few hours early, never late."
+                  }
+                },
+                {
+                  "component": "input_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "1.50",
+                  "currency": "USD",
+                  "validFrom": "2027-01-01T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-11-29T09:59:10Z",
+                    "reader": "manual",
+                    "evidence": "25c38f04bee177640f35fa4dc8b88bdd5c140574bd500fd91110d18b476160db",
+                    "location": {
+                      "path": "## Gemini 3.8 Flash › Standard tab › Paid Tier › 'Input price'",
+                      "offset": 23754,
+                      "excerpt": "$1.50 starting January 1, 2027.",
+                      "anchors": [
+                        {
+                          "offset": 22946,
+                          "excerpt": "## Gemini 3.8 Flash  {% id=\"gemini-3.8-flash\" %}"
+                        },
+                        {
+                          "offset": 23566,
+                          "excerpt": "{% tab title=\"Standard\" %}"
+                        },
+                        {
+                          "offset": 23679,
+                          "excerpt": "* Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "date-only-utc",
+                    "note": "The page lists one input price for this model and no separate audio price, so audio input is read at it: the same amount and the same window as the 'input' entry. Date-only in the source, which states no zone for prices: read in UTC (TIME-5). If the provider meant a zone west of UTC, the higher 2027 price applies a few hours early, never late."
                   }
                 },
                 {
@@ -8887,7 +9647,7 @@
             "provenance": {
               "source": "gemini-model-page",
               "url": "https://aistudio.google.com/docs/models/gemini-3.8-flash-tts.md.txt",
-              "readAt": "2026-11-25T02:59:49Z",
+              "readAt": "2026-11-29T09:59:08Z",
               "reader": "manual",
               "evidence": "d2399d1a3143a3e9c3c12d3b3f57f08af2887bbc16f3608202898517770cfe80",
               "location": {
@@ -9096,7 +9856,7 @@
             "provenance": {
               "source": "gemini-model-page",
               "url": "https://aistudio.google.com/docs/models/gemini-3.8-flash-lite-tts.md.txt",
-              "readAt": "2026-11-25T02:59:49Z",
+              "readAt": "2026-11-29T09:59:08Z",
               "reader": "manual",
               "evidence": "2e71230cec64db3e3f596205d537209aeb745a4dc2b2cde07f121164d8606cae",
               "location": {
@@ -9305,7 +10065,7 @@
             "provenance": {
               "source": "gemini-model-page",
               "url": "https://aistudio.google.com/docs/models/gemini-3.1-flash-tts-preview.md.txt",
-              "readAt": "2026-11-25T02:59:49Z",
+              "readAt": "2026-11-29T09:59:09Z",
               "reader": "manual",
               "evidence": "c3181c6250f1549d366dec2d0ebf06d18943bc200f447d1e8bd3616bd93fb5f6",
               "location": {
@@ -9449,7 +10209,7 @@
             "provenance": {
               "source": "gemini-model-page",
               "url": "https://aistudio.google.com/docs/models/lyria-3.5.md.txt",
-              "readAt": "2026-11-25T02:59:50Z",
+              "readAt": "2026-11-29T09:59:09Z",
               "reader": "manual",
               "evidence": "c06c16dc969ab4578acf213346c40c064eb85c9cd40aad91f77462a0f5697112",
               "location": {
@@ -9546,7 +10306,7 @@
             "provenance": {
               "source": "gemini-model-page",
               "url": "https://aistudio.google.com/docs/models/lyria-3-clip-preview.md.txt",
-              "readAt": "2026-11-25T02:59:50Z",
+              "readAt": "2026-11-29T09:59:09Z",
               "reader": "manual",
               "evidence": "b81958116afa717e9e36cbca083a78c67a91badef161fc6926d07a4c7a2fe720",
               "location": {
@@ -9661,7 +10421,7 @@
             "provenance": {
               "source": "gemini-model-page",
               "url": "https://aistudio.google.com/docs/models/lyria-3-pro-preview.md.txt",
-              "readAt": "2026-11-25T02:59:51Z",
+              "readAt": "2026-11-29T09:59:09Z",
               "reader": "manual",
               "evidence": "4c838d9b78ae0937cf45b02e2848aedf4d67822c543a1ebff46e3c3f5050216d",
               "location": {

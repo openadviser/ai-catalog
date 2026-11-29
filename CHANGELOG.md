@@ -18,16 +18,30 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
     pages use: Anthropic "Text and images", OpenAI "text, image", Gemini "Text, Image, Video, Audio, and
     PDF". **Absent means not established**, never "text only"; present means the model's own page lists
     those inputs. Like `effort`, it carries its own provenance.
-  - **No `input_audio` component.** No model in the catalog has a separate audio input rate: the Gemini
-    models of the catalog list one input price, the Claude and GPT-6 models take no audio, and the
-    speech, music and ElevenLabs models price their output. The component is added when a catalog model
-    prices audio input on its own.
+  - **New components `input_audio` and `input_audio_duration`** (COMP-1, AUD-1). `input_audio` is audio
+    input tokens, priced apart from `input` (dimension tokens, unit `token`). `input_audio_duration` is
+    audio input priced per unit of time (dimension duration, quantity in milliseconds, like
+    `output_audio_duration`). Where an offering lists `input_audio`, a usage report states the audio tokens
+    in it and not in `input`, and a `complete` report must contain it, zero included (USAGE-2).
+  - **New optional model members `audioTokensPerSecond` and `structuredOutputWithAudio`** (AUD-1), each
+    `{ "value", "provenance" }`. `audioTokensPerSecond` is the tokens one second of audio input counts as,
+    a decimal string above zero, or `"unstated"` when the model's source states none. It is a statement, not
+    a pricing input. `structuredOutputWithAudio` is `supported`, `unsupported` or `unstated`; no provider
+    states it for audio explicitly, so `unstated` is what the data holds. Absent is not `unstated`: it means
+    the catalog says nothing.
+  - **A rate equal to the text rate is stated, not left out.** A model whose page lists one input price and
+    no audio price (every Gemini model that listens in this catalog) lists `input_audio` at the `input`
+    amount, in the same windows, with a `note` that says so.
+  - **New error code `invalid-audio-input`** (AUD-1): a bad value; either member, or a priced audio rate,
+    on a model that does not list `audio` among its `inputModalities`; or a priced `input_audio` rate on a
+    model without `audioTokensPerSecond`.
   - **Compatibility.**
     - A client of 1.2.0 reads `1.0.x`, `1.1.x` and `1.2.x` catalogs and rejects everything else (VAL-3).
       Every `1.0.x` and `1.1.x` catalog, fixture and vector means what it meant, and a catalog without the
       member is unchanged.
-    - A catalog that declares `1.0.x` or `1.1.x` does not know the member: a model that carries one is
-      `invalid-structure`.
+    - A catalog that declares `1.0.x` or `1.1.x` does not know the members: a model that carries one is
+      `invalid-structure`. It does not know the components `input_audio` and `input_audio_duration`
+      either: they are `unknown-component` there (COMP-1).
     - A 1.1.0 client reads `1.0.x` and `1.1.x` only. It rejects a `1.2.x` catalog with
       `unsupported-schema-version` and keeps its last good copy, so a consumer upgrades its client before
       it adopts data that declares `1.2.0`. A reader that ignores `inputModalities` prices exactly as
@@ -36,12 +50,18 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
       code, MOD-1); a value that is not a string is `invalid-structure`.
   - Conformance: `load-accept-input-modalities` (accepting), `load-input-modalities-out-of-order`,
     `load-input-modalities-in-schema-1-1`, `load-input-modalities-not-string` and
-    `load-input-modalities-values-not-list` (rejecting). The fixture
+    `load-input-modalities-values-not-list` (rejecting). For audio input: `load-accept-audio-input`,
+    `price-input-audio` and `price-input-audio-duration` (accepting), `price-input-audio-missing` and
+    `load-audio-input-in-schema-1-1`, `load-input-audio-in-schema-1-1`, `load-audio-tokens-per-second-zero`,
+    `load-audio-input-without-audio-modality`, `load-input-audio-without-tokens-per-second`,
+    `load-input-audio-unit-mismatch` and `load-audio-tokens-per-second-not-string` (rejecting). The fixture
     of `load-unsupported-schema-version` now declares `1.3.0`, since `1.2.0` is supported.
-  - TypeScript client: `inputModalities(catalog, provider, id)` and `ModelInfo.inputModalities`. PHP client:
-    `Catalog::inputModalities()` and `Model::$inputModalities` (see its changelog).
-  - The reconciler keeps the member when it replaces a model's effort or lifecycle, and the release notes
-    name a change of it. Before this, a rebuilt model would have lost any member it did not list.
+  - TypeScript client: `inputModalities`, `audioTokensPerSecond` and `structuredOutputWithAudio`
+    (`catalog, provider, id`) and the same three on `ModelInfo`. PHP client: `Catalog::inputModalities()`,
+    `Catalog::audioTokensPerSecond()`, `Catalog::structuredOutputWithAudio()` and the matching `Model`
+    properties (see its changelog).
+  - The reconciler keeps the members when it replaces a model's effort or lifecycle, and the release notes
+    name a change of them. Before this, a rebuilt model would have lost any member it did not list.
 - **1.1.0** (a minor version: it only adds).
   - **New component `generation`.** Dimension requests, per call, priced in the unit `request` (enforced
     in the schema like the search components). Meaning: "Generated media items, such as a song or a clip,
@@ -74,9 +94,24 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
 
 ### Data
 
-- The next data release (schema `1.2.0`), the first to carry `inputModalities`. Each value is read from the
-  model's own documentation page on 2026-11-25 and cites the line it comes from, with the page's bytes
-  under `evidence/`. Nothing else changes: no rate, status, effort or model.
+- The next data release (schema `1.2.0`), the first to carry `inputModalities` and the audio input
+  statements. Each value is read from the model's own documentation page, read again on 2026-11-29, and
+  cites the line it comes from, with the page's bytes under `evidence/`. No existing rate, status or effort
+  changes. The only new model is `gpt-audio-1.5`.
+  - **`gpt-audio-1.5` (OpenAI)** is new (`available`; `text`, `audio` in; Chat Completions only). It has an
+    `openai:standard` offering at the rates its page states, per 1M tokens: `input` $2.50, `output`
+    $10.00, `input_audio` $32.00 and `output_audio` $64.00. `input_cached` is `inapplicable`: the pricing
+    page shows "-" for it. `audioTokensPerSecond` and `structuredOutputWithAudio` are `unstated`: the page
+    prices audio per token without a per-second figure, and its feature list is streaming and function
+    calling.
+  - **Gemini audio input.** `gemini-4-carbon`, `gemini-4-argon`, `gemini-4-neon`, `gemini-4-hydrogen` and
+    `gemini-3.8-flash` list `input_audio` at their `input` amount, window for window (the page lists one
+    input price and no audio price), so the 2026-12-01 step of carbon and argon and the 2027-01-01 step of
+    3.8 Flash are already two entries for audio, as for text. They state `audioTokensPerSecond` `32` (the
+    audio guide: "32 tokens per second of audio") and `structuredOutputWithAudio` `unstated` (the model
+    pages list structured outputs and audio inputs separately).
+  - **The update job** does not read `input_audio` or `gpt-audio-1.5` yet, so a run lists them as "tracked,
+    not read" until a reader does.
   - **Anthropic:** the six models state `text` and `image` (the "Input → output" row, "Text and images →
     text"): `claude-sonnet-5`, `claude-fable-5-1`, `claude-opus-5-5`, `claude-sonnet-5-5`,
     `claude-haiku-5-5` and `claude-fable-5-2`.
@@ -90,7 +125,7 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
     not established.
   - Audio is stated only where the model's own page lists it: the five Gemini text models. It is never
     inferred from a sibling.
-  - The version stamp (`2026.11.25.1`) and `publishedAt` are the provisional ones of this pull request. The
+  - The version stamp (`2026.11.29.1`) and `publishedAt` are the provisional ones of this pull request. The
     release workflow restamps them.
 
 - Data release after `2026.11.22.1` (schema `1.1.0`), the first to price the current Claude and GPT API

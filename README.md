@@ -159,7 +159,10 @@ The rules this excerpt follows:
 - Amounts are decimal strings, never JSON numbers.
 - A rate is in force in the half-open window `[validFrom, validUntil)`, in UTC.
 - A model may state what it accepts as input (`inputModalities`: `text`, `image`, `audio`, `video`,
-  `pdf`). A model that states none says nothing about its input: absent means not established.
+  `pdf`). A model that states none says nothing about its input: absent means not established. A model that
+  takes audio may also state how its audio is priced (`input_audio`, at the text rate when the page lists no
+  other) and counted (`audioTokensPerSecond`), and whether structured output works with it
+  (`structuredOutputWithAudio`, often `unstated`).
 - Every value cites the bytes of the page it was read from: its `evidence` is the sha256 of a file in
   [`evidence/`](evidence/), and its `location` gives the exact excerpt at a byte offset.
 
@@ -211,7 +214,7 @@ Generated from [`data/catalog.json`](data/) by `npm run coverage:table`; CI fail
 | Provider                             | Models | With prices | Units                      | Tiers                               |
 | ------------------------------------ | -----: | ----------: | -------------------------- | ----------------------------------- |
 | Anthropic                            |      6 |           5 | request, token             | anthropic:batch, anthropic:standard |
-| OpenAI                               |      7 |           7 | request, token             | openai:standard                     |
+| OpenAI                               |      8 |           8 | request, token             | openai:standard                     |
 | Google Gemini (Gemini Developer API) |     11 |          11 | request, token, token-hour | google-gemini:standard              |
 | ElevenLabs                           |      8 |           8 | character, minute          | elevenlabs:pay-as-you-go            |
 <!-- coverage:end -->

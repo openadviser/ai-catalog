@@ -187,6 +187,28 @@ final class Catalog
     }
 
     /**
+     * The tokens one second of audio input counts as: a decimal string, "unstated" when the model's source
+     * states none, or null when the catalog says nothing (AUD-1).
+     *
+     * @throws PriceException `unknown-provider` or `unknown-model`
+     */
+    public function audioTokensPerSecond(string $provider, string $modelId): ?string
+    {
+        return $this->resolve($provider, $modelId)->model->audioTokensPerSecond;
+    }
+
+    /**
+     * Whether the model's source states that structured output works together with audio input:
+     * `supported`, `unsupported` or `unstated`, or null when the catalog says nothing (AUD-1).
+     *
+     * @throws PriceException `unknown-provider` or `unknown-model`
+     */
+    public function structuredOutputWithAudio(string $provider, string $modelId): ?string
+    {
+        return $this->resolve($provider, $modelId)->model->structuredOutputWithAudio;
+    }
+
+    /**
      * Prices a call (PRICE-2). The steps run, and refuse, in the order the specification gives.
      * Nothing is returned for a call that cannot be priced exactly: there is no fallback tier, no
      * guessed quantity and no rounding of a component.

@@ -50,6 +50,12 @@ export interface InputModalities {
   provenance: Provenance;
 }
 
+/** A statement about a model's audio input (AUD-1, schema 1.2.0), entered by hand with its own provenance. */
+export interface AudioStatement {
+  value: string;
+  provenance: Provenance;
+}
+
 export interface Model {
   id: string;
   name: string;
@@ -59,6 +65,8 @@ export interface Model {
   capabilities: string[];
   effort?: Effort;
   inputModalities?: InputModalities;
+  audioTokensPerSecond?: AudioStatement;
+  structuredOutputWithAudio?: AudioStatement;
   offerings: Offering[];
   provenance: Provenance;
   statusProvenance?: Provenance;

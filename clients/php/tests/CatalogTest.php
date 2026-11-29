@@ -95,6 +95,51 @@ final class CatalogTest extends TestCase
         $this->assertRefusal('unknown-provider', fn() => $none->inputModalities('nobody', 'nope'));
     }
 
+    public function testAudioInputFactsAreReadAndAbsentMeansNothingStated(): void
+    {
+        $rates = [CatalogFactory::rate('input', '2.50'), CatalogFactory::rate('input_audio', '32')];
+        $more = [
+            'inputModalities' => ['values' => ['text', 'audio'], 'provenance' => CatalogFactory::provenance()],
+            'audioTokensPerSecond' => ['value' => '32.0', 'provenance' => CatalogFactory::provenance()],
+            'structuredOutputWithAudio' => ['value' => 'unstated', 'provenance' => CatalogFactory::provenance()],
+        ];
+        $json = CatalogFactory::json($rates, null, '2026.11.04.1', $more);
+        $catalog = Catalog::load(str_replace('"schemaVersion":"1.0.0"', '"schemaVersion":"1.2.0"', $json));
+        self::assertSame('32', $catalog->audioTokensPerSecond('openai', 'test-alias'));
+        self::assertSame('unstated', $catalog->structuredOutputWithAudio('openai', 'test-alias'));
+        self::assertSame('32', $catalog->model('openai', 'test-model')->audioTokensPerSecond);
+        self::assertSame('unstated', $catalog->model('openai', 'test-model')->structuredOutputWithAudio);
+
+        $none = Catalog::load(CatalogFactory::json([CatalogFactory::rate('input', '1')]));
+        self::assertNull($none->audioTokensPerSecond('openai', 'test-model'));
+        self::assertNull($none->structuredOutputWithAudio('openai', 'test-model'));
+        $this->assertRefusal('unknown-model', fn() => $none->audioTokensPerSecond('openai', 'nope'));
+        $this->assertRefusal('unknown-provider', fn() => $none->structuredOutputWithAudio('nobody', 'nope'));
+    }
+
+    public function testAudioInputTokensArePricedAtTheirOwnRate(): void
+    {
+        $rates = [
+            CatalogFactory::rate('input', '2.50'),
+            CatalogFactory::rate('input_audio', '32'),
+            CatalogFactory::rate('output', '10'),
+        ];
+        $more = [
+            'inputModalities' => ['values' => ['text', 'audio'], 'provenance' => CatalogFactory::provenance()],
+            'audioTokensPerSecond' => ['value' => 'unstated', 'provenance' => CatalogFactory::provenance()],
+        ];
+        $catalog = Catalog::load(str_replace('"schemaVersion":"1.0.0"', '"schemaVersion":"1.2.0"', CatalogFactory::json($rates, null, '2026.11.04.1', $more)));
+        $quantities = ['input' => 1000, 'input_audio' => 100000, 'output' => 0];
+        $price = $catalog->price(new PriceRequest('openai', 'test-model', 'openai:standard', '2026-11-04T12:00:00Z', ['completeness' => 'complete', 'quantities' => $quantities], 'booked'));
+        // 1000 * 2.50 / 1e6 + 100000 * 32 / 1e6 = 0.0025 + 3.2
+        self::assertSame('1281/400', $price->exact);
+        self::assertSame('3.20', $price->booked);
+
+        // A complete report must state `input_audio`, zero included (USAGE-2); a missing one is refused.
+        $missing = ['completeness' => 'complete', 'quantities' => ['input' => 1000, 'output' => 0]];
+        $this->assertRefusal('usage-incomplete', fn() => $catalog->price(new PriceRequest('openai', 'test-model', 'openai:standard', '2026-11-04T12:00:00Z', $missing, 'booked')));
+    }
+
     public function testExpectedDigestIsCheckedBeforeParsing(): void
     {
         // Not JSON at all: the digest mismatch must be what is reported.

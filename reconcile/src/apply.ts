@@ -134,6 +134,8 @@ function orderModel(m: Model): Model {
     "capabilities",
     "effort",
     "inputModalities",
+    "audioTokensPerSecond",
+    "structuredOutputWithAudio",
     "offerings",
     "provenance",
     "statusProvenance",

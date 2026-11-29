@@ -11,6 +11,7 @@ export {
   type ReplayResult,
 } from "./price.ts";
 export {
+  audioTokensPerSecond,
   effort,
   inputModalities,
   type ModelAlias,
@@ -19,9 +20,11 @@ export {
   models,
   providers,
   resolveModel,
+  structuredOutputWithAudio,
 } from "./reads.ts";
 export { type Completeness, parseUsage, type UsageReport } from "./usage.ts";
 export type {
+  AudioStructuredOutput,
   Component,
   Currency,
   EffortLevel,

@@ -15,6 +15,7 @@ final class Vocab
     /** Component => [dimension, per call]. */
     private const array COMPONENTS = [
         'input' => ['tokens', true],
+        'input_audio' => ['tokens', true],
         'input_cached' => ['tokens', true],
         'cache_write_5m' => ['tokens', true],
         'cache_write_1h' => ['tokens', true],
@@ -23,6 +24,7 @@ final class Vocab
         'output' => ['tokens', true],
         'output_audio' => ['tokens', true],
         'characters' => ['characters', true],
+        'input_audio_duration' => ['duration', true],
         'output_audio_duration' => ['duration', true],
         'web_search' => ['requests', true],
         'file_search' => ['requests', true],
@@ -36,7 +38,10 @@ final class Vocab
     ];
 
     /** The components added after 1.0.0 (COMP-1): a document that declares 1.0.x does not know them. */
-    public const array ADDED_AFTER_1_0 = ['generation'];
+    public const array ADDED_AFTER_1_0 = ['generation', 'input_audio', 'input_audio_duration'];
+
+    /** The components added in 1.2.0 (COMP-1): a document that declares 1.0.x or 1.1.x does not know them. */
+    public const array ADDED_IN_1_2 = ['input_audio', 'input_audio_duration'];
 
     /** Unit => [dimension, meter, factor]; a compound unit has no meter and no factor. */
     private const array UNITS = [
@@ -64,6 +69,9 @@ final class Vocab
 
     /** MOD-1, in the order a list states them. New in 1.2.0. */
     public const array INPUT_MODALITIES = ['text', 'image', 'audio', 'video', 'pdf'];
+
+    /** AUD-1: what a source says about structured output together with audio input. New in 1.2.0. */
+    public const array AUDIO_STRUCTURED_OUTPUT = ['supported', 'unsupported', 'unstated'];
 
     public const array PERS = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000];
 

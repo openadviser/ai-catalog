@@ -28,8 +28,10 @@ version, because a minor version only adds. So:
   release that declares `1.1.0` reaches a consumer only after it upgrades its client;
 - a catalog that declares `1.0.x` uses the 1.0.0 vocabulary. A component added in a later minor version is
   `unknown-component` there (COMP-1), so a `1.0.x` document means what it always meant;
-- a catalog that declares `1.0.x` or `1.1.x` has no `inputModalities`, a member new in 1.2.0. It is
-  `invalid-structure` there (MOD-1), so such a document means what it always meant.
+- a catalog that declares `1.0.x` or `1.1.x` has no `inputModalities`, `audioTokensPerSecond` or
+  `structuredOutputWithAudio`, members new in 1.2.0. Each is `invalid-structure` there (MOD-1, AUD-1), and
+  the components `input_audio` and `input_audio_duration`, new in 1.2.0, are `unknown-component` (COMP-1),
+  so such a document means what it always meant.
 
 A data release declares the lowest minor version that has every component and member it uses. The first release to
 price a `generation` therefore declares `1.1.0`, the first to carry an `inputModalities` declares `1.2.0`,
