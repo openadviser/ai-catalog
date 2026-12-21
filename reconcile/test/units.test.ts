@@ -255,6 +255,38 @@ describe("apply, TIME-6 and the tree", () => {
     expect(checkData(root, validate)).toEqual([]);
   });
 
+  it("can publish readings collected before the previous release, even across UTC midnight", async () => {
+    const s = await scenario(consistentSonnetInputChange());
+    const root = seedRoot();
+    const file = join(root, "data", "catalog.json");
+    const baseline = JSON.parse(readFileSync(file, "utf8")) as Catalog;
+    baseline.publishedAt = "2026-11-05T23:59:59Z";
+    baseline.version = "2026.11.05.1";
+    const prior = Buffer.from(JSON.stringify(baseline));
+    writeFileSync(file, prior);
+    writeFileSync(join(root, "data", "catalog.json.sha256"), hashLine(prior));
+    planRun(loadRun(s.run.runDir, root), file, NOW, root);
+    const ctx = {
+      repo: "openadviser/ai-catalog",
+      runUrl: "(test)",
+      ref: "main",
+      baseRef: "main",
+      dryRun: true,
+    };
+    const { summary } = build(s.run.runDir, "confirmed", root, NOW, { commit: false, ctx });
+    expect(summary.hasChanges).toBe(true);
+    expect(summary.stamp).toBe("2026-11-06T00:00:00Z");
+    expect(summary.version).toBe("2026.11.06.1");
+    const released = planRelease(
+      readFileSync(file),
+      ["data-v2026.11.05.1"],
+      () => prior,
+      "2026-11-06T00:05:00Z",
+    );
+    expect(released.rewritten).toBe(8); // Start and end for input and its three cache rates.
+    expect(released.version).toBe("2026.11.06.1");
+  });
+
   it("replanned on main right after the confirmed release, with the readings' earlier instant, nothing is falsely tracked, not read", async () => {
     // update.yml's review-build: the same readings (read at NOW), against the main the
     // confirmed merge's release just restamped an hour later. The superseded entries end at
@@ -911,6 +943,30 @@ describe("the excerpt check", () => {
 
 describe("the seed's evidence", () => {
   const url = "https://ai.google.dev/gemini-api/docs/thinking.md.txt";
+
+  it("never adds a newly saved source to an older collection", () => {
+    const evidence = join(seedRoot(), "evidence");
+    const requestedUrl = "https://developers.openai.com/api/docs/pricing.md";
+    const bytes = Buffer.from("A new official pricing table");
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    writeFileSync(join(evidence, sha256), bytes);
+    writeFileSync(
+      join(evidence, `${sha256}.20261221T025827Z.json`),
+      JSON.stringify({
+        requestedUrl,
+        finalUrl: requestedUrl,
+        sha256,
+        size: bytes.length,
+        status: 200,
+        retrievedAt: "2026-12-21T02:58:27Z",
+        hops: [],
+        client: "test",
+        note: "test",
+      }),
+    );
+    expect(seedCitations().has(requestedUrl)).toBe(false);
+    expect(seedStore(evidence).latest(requestedUrl)).toBeUndefined();
+  });
 
   it("outlives the catalog's last reference to it, and the tests still read exactly it", () => {
     const seedSha = seedCitations().get(url) as string;

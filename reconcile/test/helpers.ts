@@ -8,7 +8,7 @@
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { FetchedPage } from "@openadviser/ai-catalog-readers-kit";
+import { EvidenceStore, type FetchedPage } from "@openadviser/ai-catalog-readers-kit";
 import { SEED_CATALOG, store as seedStore } from "../../readers/testing.ts";
 import { hashLine } from "../../scripts/check-data.ts";
 import { evidenceNeeded } from "../src/apply.ts";
@@ -31,15 +31,17 @@ export function seed(): { bytes: Buffer; catalog: Catalog } {
   return { bytes, catalog: JSON.parse(bytes.toString("utf8")) as Catalog };
 }
 
-/** Each URL's earliest saved body: the seed's retrieval (cross-check fixtures have one). */
+// Official responses are pinned by the seed's citations. Trackers live in their own
+// frozen fixture directories and are never looked up in the moving release evidence.
+const official = seedStore();
+const trackers = SAVED_EVIDENCE_DIRS.filter((dir) => dir.startsWith("readers/")).map(
+  (dir) => new EvidenceStore(join(ROOT, dir)),
+);
 function seedBody(url: string): Buffer | undefined {
-  // The body the frozen seed catalog cites for the URL, by sha256 (readers/testing.ts);
-  // the cross-check fixtures hold one retrieval per URL.
-  for (const dir of SAVED_EVIDENCE_DIRS) {
-    const ev = seedStore(join(ROOT, dir)).latest(url);
-    if (ev !== undefined) return ev.bytes;
-  }
-  return undefined;
+  return (
+    official.latest(url)?.bytes ??
+    trackers.find((store) => store.recordsFor(url).length)?.latest(url)?.bytes
+  );
 }
 
 /**

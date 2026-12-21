@@ -49,7 +49,7 @@ export function seedCitations(): Map<string, string> {
 /**
  * The saved evidence under `dir`, where `latest(url)` is the seed's body for the URL: the
  * one the seed catalog cites, by sha256, never merely the earliest or newest retrieval. A
- * URL the seed does not cite falls back to its earliest retrieval.
+ * URL the seed does not cite must stay absent even after a later release saves it.
  */
 export function store(dir: string = EVIDENCE): { latest(url: string): Evidence | undefined } {
   const s = new EvidenceStore(dir);
@@ -58,7 +58,8 @@ export function store(dir: string = EVIDENCE): { latest(url: string): Evidence |
     latest(url: string): Evidence | undefined {
       const records = s.recordsFor(url);
       const sha = cited.get(url);
-      const record = sha === undefined ? records[0] : records.find((r) => r.sha256 === sha);
+      if (sha === undefined) return undefined;
+      const record = records.find((r) => r.sha256 === sha);
       if (record === undefined) return undefined;
       const body = s.body(record.sha256);
       if (body === undefined) return undefined;

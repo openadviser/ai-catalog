@@ -176,9 +176,10 @@ export function build(
   if (sha256(baselineBytes) !== plan.baseline.sha256)
     throw new Error("data/catalog.json is not the catalog the plan was made against; plan again");
   const baseline = JSON.parse(baselineBytes.toString("utf8")) as Catalog;
-  // The provisional publishedAt must not precede any reading (check-data), nor the baseline's.
-  // The review tree is built on another runner, whose clock may lag the read job's.
-  const stamp = [requested, plan.now, baseline.publishedAt].sort().at(-1) as string;
+  // The review runner can reuse readings from before a confirmed release. Give
+  // pending TIME-6 bounds a distinct second so the restamp can identify them.
+  const nextSecond = nowInstant(new Date(Date.parse(baseline.publishedAt) + 1000));
+  const stamp = [requested, plan.now, nextSecond].sort().at(-1) as string;
   const built = buildPartition(baseline, plan, partition, stamp, loadSchemas(root));
   const dir = join(runDir, partition);
   mkdirSync(dir, { recursive: true });
