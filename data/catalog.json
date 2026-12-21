@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.2.0",
-  "version": "2026.11.29.1",
-  "publishedAt": "2026-11-29T11:32:41Z",
+  "version": "2026.12.21.1",
+  "publishedAt": "2026-12-21T02:49:49Z",
   "providers": [
     {
       "id": "anthropic",
@@ -4161,6 +4161,76 @@
                       "gt": 272000
                     }
                   },
+                  "validUntil": "2026-12-21T02:49:49Z",
+                  "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
+                  "provenance": {
+                    "source": "openai-model-page",
+                    "url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+                    "readAt": "2026-11-23T10:55:12Z",
+                    "reader": "openai@0.3.0",
+                    "evidence": "53bffbcbb4c77e5b4512606692f2fe745fb19128c785dcba6f625f619cc30215",
+                    "location": {
+                      "path": "GPT-6.1 Terra › Pricing › long-context note",
+                      "offset": 374973,
+                      "excerpt": "Prompts with more than 272K input tokens are priced at 2x input and cache rates and 1.5x output for the full request."
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_30m",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "2.50",
+                  "currency": "USD",
+                  "condition": {
+                    "inputTokens": {
+                      "gt": 272000
+                    }
+                  },
+                  "validFrom": "2026-12-21T02:49:49Z",
+                  "provenance": {
+                    "source": "openai-pricing",
+                    "url": "https://developers.openai.com/api/docs/pricing",
+                    "readAt": "2026-12-21T02:49:06Z",
+                    "reader": "openai@0.5.0",
+                    "evidence": "d1b7528ed7100367b6f961c4b64e75cca5e1737e47e8cff52c2822b88936fe37",
+                    "location": {
+                      "path": "Pricing › Flagship models › Standard › row 'gpt-6.1-terra' › Long › column '30m write'",
+                      "offset": 361866,
+                      "excerpt": ">$2.50</span>",
+                      "anchors": [
+                        {
+                          "offset": 347599,
+                          "excerpt": "data-content-switcher-pane=\"true\" data-value=\"standard\""
+                        },
+                        {
+                          "offset": 353095,
+                          "excerpt": "<span>30m write</span>"
+                        },
+                        {
+                          "offset": 359847,
+                          "excerpt": ">gpt-6.1-terra</span>"
+                        },
+                        {
+                          "offset": 361801,
+                          "excerpt": "<span data-rate-context=\"long\"><span class=\"sr-only\"> Long </span>"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_12h",
+                  "disposition": "unsupported",
+                  "condition": {
+                    "inputTokens": {
+                      "gt": 272000
+                    }
+                  },
+                  "validUntil": "2026-12-21T02:49:49Z",
                   "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
                   "provenance": {
                     "source": "openai-model-page",
@@ -4178,23 +4248,45 @@
                 },
                 {
                   "component": "cache_write_12h",
-                  "disposition": "unsupported",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "5.00",
+                  "currency": "USD",
                   "condition": {
                     "inputTokens": {
                       "gt": 272000
                     }
                   },
-                  "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
+                  "validFrom": "2026-12-21T02:49:49Z",
                   "provenance": {
-                    "source": "openai-model-page",
-                    "url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
-                    "readAt": "2026-11-23T10:55:12Z",
-                    "reader": "openai@0.3.0",
-                    "evidence": "53bffbcbb4c77e5b4512606692f2fe745fb19128c785dcba6f625f619cc30215",
+                    "source": "openai-pricing",
+                    "url": "https://developers.openai.com/api/docs/pricing",
+                    "readAt": "2026-12-21T02:49:06Z",
+                    "reader": "openai@0.5.0",
+                    "evidence": "d1b7528ed7100367b6f961c4b64e75cca5e1737e47e8cff52c2822b88936fe37",
                     "location": {
-                      "path": "GPT-6.1 Terra › Pricing › long-context note",
-                      "offset": 374973,
-                      "excerpt": "Prompts with more than 272K input tokens are priced at 2x input and cache rates and 1.5x output for the full request."
+                      "path": "Pricing › Flagship models › Standard › row 'gpt-6.1-terra' › Long › column '12h write'",
+                      "offset": 362395,
+                      "excerpt": ">$5.00</span>",
+                      "anchors": [
+                        {
+                          "offset": 347599,
+                          "excerpt": "data-content-switcher-pane=\"true\" data-value=\"standard\""
+                        },
+                        {
+                          "offset": 353690,
+                          "excerpt": "<span>12h write</span>"
+                        },
+                        {
+                          "offset": 359847,
+                          "excerpt": ">gpt-6.1-terra</span>"
+                        },
+                        {
+                          "offset": 362330,
+                          "excerpt": "<span data-rate-context=\"long\"><span class=\"sr-only\"> Long </span>"
+                        }
+                      ]
                     },
                     "dateRule": "undated"
                   }
@@ -4583,6 +4675,7 @@
                       "lte": 272000
                     }
                   },
+                  "validUntil": "2026-12-21T02:49:49Z",
                   "reason": "The page's HTML states no 12-hour cache write price for gpt-6-luna: its serialized row holds the input, cached input, 30-minute write and output prices only, and the table renders its first rows alone. No price is entered.",
                   "provenance": {
                     "source": "openai-pricing",
@@ -4611,6 +4704,51 @@
                     },
                     "dateRule": "undated",
                     "note": "This table prices prompts of at most 272K input tokens; the model page prices longer prompts at 2x input and cache rates and 1.5x output for the full request. \"272K\" is read as 272,000."
+                  }
+                },
+                {
+                  "component": "cache_write_12h",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.25",
+                  "currency": "USD",
+                  "condition": {
+                    "inputTokens": {
+                      "lte": 272000
+                    }
+                  },
+                  "validFrom": "2026-12-21T02:49:49Z",
+                  "provenance": {
+                    "source": "openai-pricing",
+                    "url": "https://developers.openai.com/api/docs/pricing",
+                    "readAt": "2026-12-21T02:49:06Z",
+                    "reader": "openai@0.5.0",
+                    "evidence": "d1b7528ed7100367b6f961c4b64e75cca5e1737e47e8cff52c2822b88936fe37",
+                    "location": {
+                      "path": "Pricing › Flagship models › Standard › row 'gpt-6-luna' › column '12h write'",
+                      "offset": 364993,
+                      "excerpt": ">$0.25</span>",
+                      "anchors": [
+                        {
+                          "offset": 347599,
+                          "excerpt": "data-content-switcher-pane=\"true\" data-value=\"standard\""
+                        },
+                        {
+                          "offset": 353690,
+                          "excerpt": "<span>12h write</span>"
+                        },
+                        {
+                          "offset": 362692,
+                          "excerpt": ">gpt-6-luna</span>"
+                        },
+                        {
+                          "offset": 364926,
+                          "excerpt": "<span data-rate-context=\"short\"><span class=\"sr-only\"> Short </span>"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
                   }
                 },
                 {
@@ -4867,6 +5005,76 @@
                       "gt": 272000
                     }
                   },
+                  "validUntil": "2026-12-21T02:49:49Z",
+                  "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
+                  "provenance": {
+                    "source": "openai-model-page",
+                    "url": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+                    "readAt": "2026-11-23T10:55:13Z",
+                    "reader": "openai@0.3.0",
+                    "evidence": "c91b290a625032429e118b978f1d929eda8dbbf0157e19447cd2427f122f8158",
+                    "location": {
+                      "path": "GPT-6 Luna › Pricing › long-context note",
+                      "offset": 373481,
+                      "excerpt": "Prompts with more than 272K input tokens are priced at 2x input and cache rates and 1.5x output for the full request."
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_30m",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.25",
+                  "currency": "USD",
+                  "condition": {
+                    "inputTokens": {
+                      "gt": 272000
+                    }
+                  },
+                  "validFrom": "2026-12-21T02:49:49Z",
+                  "provenance": {
+                    "source": "openai-pricing",
+                    "url": "https://developers.openai.com/api/docs/pricing",
+                    "readAt": "2026-12-21T02:49:06Z",
+                    "reader": "openai@0.5.0",
+                    "evidence": "d1b7528ed7100367b6f961c4b64e75cca5e1737e47e8cff52c2822b88936fe37",
+                    "location": {
+                      "path": "Pricing › Flagship models › Standard › row 'gpt-6-luna' › Long › column '30m write'",
+                      "offset": 364556,
+                      "excerpt": ">$0.25</span>",
+                      "anchors": [
+                        {
+                          "offset": 347599,
+                          "excerpt": "data-content-switcher-pane=\"true\" data-value=\"standard\""
+                        },
+                        {
+                          "offset": 353095,
+                          "excerpt": "<span>30m write</span>"
+                        },
+                        {
+                          "offset": 362692,
+                          "excerpt": ">gpt-6-luna</span>"
+                        },
+                        {
+                          "offset": 364491,
+                          "excerpt": "<span data-rate-context=\"long\"><span class=\"sr-only\"> Long </span>"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_12h",
+                  "disposition": "unsupported",
+                  "condition": {
+                    "inputTokens": {
+                      "gt": 272000
+                    }
+                  },
+                  "validUntil": "2026-12-21T02:49:49Z",
                   "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
                   "provenance": {
                     "source": "openai-model-page",
@@ -4884,23 +5092,45 @@
                 },
                 {
                   "component": "cache_write_12h",
-                  "disposition": "unsupported",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.50",
+                  "currency": "USD",
                   "condition": {
                     "inputTokens": {
                       "gt": 272000
                     }
                   },
-                  "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
+                  "validFrom": "2026-12-21T02:49:49Z",
                   "provenance": {
-                    "source": "openai-model-page",
-                    "url": "https://developers.openai.com/api/docs/models/gpt-6-luna",
-                    "readAt": "2026-11-23T10:55:13Z",
-                    "reader": "openai@0.3.0",
-                    "evidence": "c91b290a625032429e118b978f1d929eda8dbbf0157e19447cd2427f122f8158",
+                    "source": "openai-pricing",
+                    "url": "https://developers.openai.com/api/docs/pricing",
+                    "readAt": "2026-12-21T02:49:06Z",
+                    "reader": "openai@0.5.0",
+                    "evidence": "d1b7528ed7100367b6f961c4b64e75cca5e1737e47e8cff52c2822b88936fe37",
                     "location": {
-                      "path": "GPT-6 Luna › Pricing › long-context note",
-                      "offset": 373481,
-                      "excerpt": "Prompts with more than 272K input tokens are priced at 2x input and cache rates and 1.5x output for the full request."
+                      "path": "Pricing › Flagship models › Standard › row 'gpt-6-luna' › Long › column '12h write'",
+                      "offset": 365071,
+                      "excerpt": ">$0.50</span>",
+                      "anchors": [
+                        {
+                          "offset": 347599,
+                          "excerpt": "data-content-switcher-pane=\"true\" data-value=\"standard\""
+                        },
+                        {
+                          "offset": 353690,
+                          "excerpt": "<span>12h write</span>"
+                        },
+                        {
+                          "offset": 362692,
+                          "excerpt": ">gpt-6-luna</span>"
+                        },
+                        {
+                          "offset": 365006,
+                          "excerpt": "<span data-rate-context=\"long\"><span class=\"sr-only\"> Long </span>"
+                        }
+                      ]
                     },
                     "dateRule": "undated"
                   }
@@ -6247,6 +6477,76 @@
                       "gt": 272000
                     }
                   },
+                  "validUntil": "2026-12-21T02:49:49Z",
+                  "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
+                  "provenance": {
+                    "source": "openai-model-page",
+                    "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+                    "readAt": "2026-11-23T10:55:13Z",
+                    "reader": "openai@0.3.0",
+                    "evidence": "fdb87bee20bf87fd2d493e21f765701fe5b749a61a4eff34a7bc5a4821bbb31d",
+                    "location": {
+                      "path": "GPT-6.2 Sol › Pricing › long-context note",
+                      "offset": 373478,
+                      "excerpt": "For requests with more than 272K input tokens, input and cache rates double and output costs 1.5 times the short-context rate for the full request."
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_30m",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "5.00",
+                  "currency": "USD",
+                  "condition": {
+                    "inputTokens": {
+                      "gt": 272000
+                    }
+                  },
+                  "validFrom": "2026-12-21T02:49:49Z",
+                  "provenance": {
+                    "source": "openai-pricing",
+                    "url": "https://developers.openai.com/api/docs/pricing",
+                    "readAt": "2026-12-21T02:49:06Z",
+                    "reader": "openai@0.5.0",
+                    "evidence": "d1b7528ed7100367b6f961c4b64e75cca5e1737e47e8cff52c2822b88936fe37",
+                    "location": {
+                      "path": "Pricing › Flagship models › Standard › row 'gpt-6.2-sol' › Long › column '30m write'",
+                      "offset": 358974,
+                      "excerpt": ">$5.00</span>",
+                      "anchors": [
+                        {
+                          "offset": 347599,
+                          "excerpt": "data-content-switcher-pane=\"true\" data-value=\"standard\""
+                        },
+                        {
+                          "offset": 353095,
+                          "excerpt": "<span>30m write</span>"
+                        },
+                        {
+                          "offset": 356955,
+                          "excerpt": ">gpt-6.2-sol</span>"
+                        },
+                        {
+                          "offset": 358909,
+                          "excerpt": "<span data-rate-context=\"long\"><span class=\"sr-only\"> Long </span>"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_12h",
+                  "disposition": "unsupported",
+                  "condition": {
+                    "inputTokens": {
+                      "gt": 272000
+                    }
+                  },
+                  "validUntil": "2026-12-21T02:49:49Z",
                   "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
                   "provenance": {
                     "source": "openai-model-page",
@@ -6264,23 +6564,45 @@
                 },
                 {
                   "component": "cache_write_12h",
-                  "disposition": "unsupported",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "10.00",
+                  "currency": "USD",
                   "condition": {
                     "inputTokens": {
                       "gt": 272000
                     }
                   },
-                  "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
+                  "validFrom": "2026-12-21T02:49:49Z",
                   "provenance": {
-                    "source": "openai-model-page",
-                    "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
-                    "readAt": "2026-11-23T10:55:13Z",
-                    "reader": "openai@0.3.0",
-                    "evidence": "fdb87bee20bf87fd2d493e21f765701fe5b749a61a4eff34a7bc5a4821bbb31d",
+                    "source": "openai-pricing",
+                    "url": "https://developers.openai.com/api/docs/pricing",
+                    "readAt": "2026-12-21T02:49:06Z",
+                    "reader": "openai@0.5.0",
+                    "evidence": "d1b7528ed7100367b6f961c4b64e75cca5e1737e47e8cff52c2822b88936fe37",
                     "location": {
-                      "path": "GPT-6.2 Sol › Pricing › long-context note",
-                      "offset": 373478,
-                      "excerpt": "For requests with more than 272K input tokens, input and cache rates double and output costs 1.5 times the short-context rate for the full request."
+                      "path": "Pricing › Flagship models › Standard › row 'gpt-6.2-sol' › Long › column '12h write'",
+                      "offset": 359503,
+                      "excerpt": ">$10.00</span>",
+                      "anchors": [
+                        {
+                          "offset": 347599,
+                          "excerpt": "data-content-switcher-pane=\"true\" data-value=\"standard\""
+                        },
+                        {
+                          "offset": 353690,
+                          "excerpt": "<span>12h write</span>"
+                        },
+                        {
+                          "offset": 356955,
+                          "excerpt": ">gpt-6.2-sol</span>"
+                        },
+                        {
+                          "offset": 359438,
+                          "excerpt": "<span data-rate-context=\"long\"><span class=\"sr-only\"> Long </span>"
+                        }
+                      ]
                     },
                     "dateRule": "undated"
                   }
