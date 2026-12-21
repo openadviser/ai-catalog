@@ -51,9 +51,11 @@ a new amount. The notices below explain the reader rules and remain subject to c
   A changed multiplier or a missing qualification needs review.
 - [OpenAI pricing](https://developers.openai.com/api/docs/pricing) places short and long inputs
   in separate contexts. Read only the explicit values for the same model, tier and context.
-  The newer layout leaves the short-input 12-hour write amount unstated for `gpt-6-astra` and
-  `gpt-6.1-sol`. Catalog maintainers retain those last verified amounts pending fresh evidence.
-  Estimated audio costs cannot replace the underlying token charge.
+  The [Markdown version](https://developers.openai.com/api/docs/pricing.md) includes ten explicit
+  Standard cells for each tracked flagship model, including rows hidden in the HTML. It confirms
+  the short-input 12-hour rates for `gpt-6-astra` and `gpt-6.1-sol`. Use it to fill missing cache
+  writes only when the tier, 272,000-token boundary, units and every overlapping price agree.
+  Both representations are one official source. Estimated audio costs cannot replace a token charge.
 - [Gemini deprecations](https://ai.google.dev/gemini-api/docs/deprecations.md.txt) and the
   [model list](https://ai.google.dev/gemini-api/docs/models.md.txt) document the December 15
   route from Argon to Carbon for existing projects. The route can corroborate an unchanged

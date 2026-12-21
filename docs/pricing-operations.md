@@ -42,6 +42,9 @@ A successful dispatch counts as a delivery. It does not show that the daily sche
    cannot add a model. Paid additions and changes to billing rules require a human decision.
 4. For a held PR, compare the original approved work, current evidence and the exact head's
    `catalog-update/check` status. A person can finish the original work or close a superseded PR.
+   GitHub can hold duplicate pull-request workflows from the Actions bot for approval. Before
+   approving those runs, verify the bot, base, current head, changed files and the successful
+   `catalog-update/check` on the same head. Review the refreshed proposal again if it moves.
    Never merge an older approval after the proposed amounts, scope or terms changed.
 5. For a failed release, inspect the tag and assets. Resume the
    [Release workflow](https://github.com/openadviser/ai-catalog/actions/workflows/release.yml)

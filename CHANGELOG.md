@@ -218,6 +218,10 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
 
 ### Repository
 
+- Verify OpenAI Standard prices against the official Markdown table. Use its explicit
+  short and long cache-write cells when the HTML omits them. Conflicting formats
+  require review and never count as independent confirmation.
+
 - Read December provider layouts alongside earlier captures. Preserve known prices and date
   boundaries on incomplete evidence. Report newly discovered models and vendor notices separately.
 - Measure active and upcoming price coverage, track delivery across runs and alert on missed checks.
