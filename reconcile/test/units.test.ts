@@ -1119,8 +1119,7 @@ describe("the workflows", () => {
   });
 
   it("runs both writers after a skipped release, never after a failed build or on dry runs", () => {
-    const guard =
-      "!cancelled() && needs.review-build.result == 'success' && !inputs.dry_run";
+    const guard = "!cancelled() && needs.review-build.result == 'success' && !inputs.dry_run";
     for (const id of ["review", "issues"]) {
       expect(update.split(`\n  ${id}:\n`)[1]?.split("    runs-on:")[0]).toContain(guard);
     }

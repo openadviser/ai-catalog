@@ -277,6 +277,14 @@ export function reconcile(input: PlanInput): Plan {
   };
 
   const facts = currentFacts(catalog, now);
+  const observations: Plan["observations"] = [];
+  const schedules = new Map<string, CatalogFact[]>();
+  for (const f of facts) {
+    const scheduleKey = factKey({ ...f, window: {} });
+    const rows = schedules.get(scheduleKey) ?? [];
+    rows.push(f);
+    schedules.set(scheduleKey, rows);
+  }
 
   for (const provider of catalog.providers) {
     const report = input.reports.find(
@@ -328,7 +336,25 @@ export function reconcile(input: PlanInput): Plan {
         informational.push(informationalOf(provider.id, r, "a window that has already ended"));
         continue;
       }
-      const key = factKey({ ...r, window: readingWindow(r) });
+      const stated = readingWindow(r);
+      let key = factKey({ ...r, window: stated });
+      // Some tables stop printing an effective date after it passes. Only a
+      // unique, open, already-active window can be the undated restatement.
+      // Compare inside that window. Never invent or move a start date.
+      if (stated.from === undefined && stated.until === undefined) {
+        const schedule = schedules.get(key);
+        const sole = schedule?.length === 1 ? schedule[0] : undefined;
+        if (
+          sole?.window.from &&
+          sole.window.from <= now &&
+          sole.window.until === undefined &&
+          r.provenance.dateRule === "undated" &&
+          sole.entry.disposition === "priced" &&
+          r.fact.disposition === "priced"
+        ) {
+          key = sole.key;
+        }
+      }
       const list = official.get(key) ?? [];
       list.push(r);
       official.set(key, list);
@@ -430,7 +456,52 @@ export function reconcile(input: PlanInput): Plan {
         continue;
       }
       const after = { value: reading.fact, provenance: reading.provenance };
+      if (
+        rs.some((r) => r.routedVia) &&
+        (!fact || !sameValue(entryValue(fact.entry), reading.fact))
+      ) {
+        const routed = base(
+          "structural",
+          [
+            {
+              code: "model-routing",
+              message: "A routed model needs an owner decision before changing its rates.",
+            },
+          ],
+          rs,
+        );
+        routed.after = after;
+        routed.blocks = { provider: provider.id, modelId, tier };
+        items.push(routed);
+        continue;
+      }
       if (fact === undefined) {
+        const conflicts = (schedules.get(factKey({ ...reading, window: {} })) ?? []).some(
+          (f) =>
+            (f.entry.validUntil === undefined ||
+              window.from === undefined ||
+              window.from < f.entry.validUntil) &&
+            (window.until === undefined ||
+              f.entry.validFrom === undefined ||
+              f.entry.validFrom < window.until),
+        );
+        if (conflicts) {
+          const conflict = base(
+            "new-fact",
+            [
+              {
+                code: "overlapping-window",
+                message:
+                  "This window overlaps a catalog rate. Reconcile the effective dates before publication.",
+              },
+            ],
+            rs,
+          );
+          conflict.after = after;
+          conflict.blocks = { provider: provider.id, modelId, tier };
+          items.push(conflict);
+          continue;
+        }
         const item = base(
           "new-fact",
           [{ code: "new-fact", message: "a fact the catalog does not hold yet" }],
@@ -450,6 +521,46 @@ export function reconcile(input: PlanInput): Plan {
         continue;
       }
       const old = entryValue(fact.entry);
+      const checks = evaluate(
+        key,
+        reading.fact,
+        fact.entry.provenance.readAt,
+        officialLineage,
+        reading.conditionInputs ?? offeringInputs(modelId, tier),
+      );
+      if (old.disposition === "priced" && reading.fact.disposition === "priced") {
+        const inputs = offeringInputs(modelId, tier);
+        const stated = readings.filter(
+          (r): r is RateReading =>
+            r.kind === "rate" &&
+            r.outcome === "ok" &&
+            r.modelId === modelId &&
+            r.tier === tier &&
+            r.conditionInputs !== undefined,
+        );
+        const comparable =
+          reading.condition === undefined ||
+          (inputs !== undefined &&
+            stated.length > 0 &&
+            stated.every(
+              (r) =>
+                JSON.stringify([...(r.conditionInputs ?? [])].sort()) ===
+                JSON.stringify([...inputs].sort()),
+            ));
+        if (comparable) {
+          observations.push({
+            key,
+            readAt: reading.provenance.readAt,
+            source: reading.provenance.url,
+            evidence: reading.provenance.evidence,
+            matches: sameValue(old, reading.fact),
+            eligible: checks
+              .filter((c) => c.eligible)
+              .map((c) => ({ source: c.source, agrees: c.agrees })),
+            ...(reading.provenance.note ? { note: reading.provenance.note } : {}),
+          });
+        }
+      }
       if (sameValue(old, reading.fact)) {
         same += 1;
         continue;
@@ -490,7 +601,15 @@ export function reconcile(input: PlanInput): Plan {
         kind = "unpriced-reason";
       }
       let op: Op | undefined;
-      if (window.from === undefined && window.until === undefined) {
+      if (old.disposition === "priced" && reading.fact.disposition === "unsupported") {
+        // A missing rendered cell may reappear. Keep the known price and
+        // ask a person for evidence of withdrawal instead of proposing a deletion.
+        reasons.push({
+          code: "missing-price",
+          message:
+            "A previously priced fact is unsupported by this reading. Its removal needs explicit evidence.",
+        });
+      } else if (window.from === undefined && window.until === undefined) {
         op = { type: "rate-split", index: fact.index, entry: fact.entry, reading };
       } else if (window.from !== undefined && window.from > now) {
         op = { type: "rate-replace", index: fact.index, entry: fact.entry, reading };
@@ -503,13 +622,7 @@ export function reconcile(input: PlanInput): Plan {
       }
       const item = base(kind, reasons, rs);
       item.after = after;
-      item.crossChecks = evaluate(
-        key,
-        reading.fact,
-        fact.entry.provenance.readAt,
-        officialLineage,
-        reading.conditionInputs ?? offeringInputs(modelId, tier),
-      );
+      item.crossChecks = checks;
       item.class = classOf(reasons, item.crossChecks, kind === "amount");
       if (ratio !== undefined) item.ratio = ratio;
       if (op !== undefined) item.op = op;
@@ -915,7 +1028,7 @@ export function reconcile(input: PlanInput): Plan {
             provider: provider.id,
             ...(r.component !== undefined ? { component: r.component } : {}),
           },
-          blocks: { provider: provider.id },
+          ...(r.discoveryOnly ? {} : { blocks: { provider: provider.id } }),
           official: [r],
           crossChecks: [],
         });
@@ -990,6 +1103,7 @@ export function reconcile(input: PlanInput): Plan {
     notConfigured,
     acknowledged,
     informational,
+    observations,
     unchanged,
   };
 }

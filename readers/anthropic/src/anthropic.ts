@@ -47,7 +47,7 @@ import {
   Unreadable,
 } from "@openadviser/ai-catalog-readers-kit";
 
-export const READER: ReaderId = { name: "anthropic", version: "0.2.0" };
+export const READER: ReaderId = { name: "anthropic", version: "0.3.0" };
 
 export const ANTHROPIC_URLS = {
   pricing: "https://platform.claude.com/docs/en/about-claude/pricing.md",
@@ -394,7 +394,12 @@ export function readAnthropicPricing(ev: Evidence, ctx: Ctx): void {
   for (const row of multTable.rows) {
     const op = row.cells[0]?.text ?? "";
     const cell = row.cells[1]?.text ?? "";
-    const m = /^([0-9.]+)x base input price(?: \((.*)\)| on most models)?$/.exec(cell);
+    // The new range is a summary only. Require the detailed table below
+    // and its agreement with the model rows, footnotes and fallback.
+    const range = op === "Cache read (hit)" && cell === "0.025x to 0.1x base input price";
+    const m = range
+      ? [cell, "0.1"]
+      : /^([0-9.]+)x base input price(?: \((.*)\)| on most models)?$/.exec(cell);
     if (m !== null && / on most models$/.test(cell) && op !== "Cache read (hit)")
       throw new NeedsReview(
         "structure",
@@ -433,7 +438,9 @@ export function readAnthropicPricing(ev: Evidence, ctx: Ctx): void {
   // "…on most models": the page then lists the exceptions in a table of its own, which
   // must agree with the footnotes (the multiplier each footnote names, per model).
   const readCell = multipliers.get("Cache read (hit)");
-  if (/ on most models$/.test(readCell?.row.cells[1]?.text ?? "")) {
+  const readLabel = readCell?.row.cells[1]?.text ?? "";
+  const ranged = readLabel.includes("x to ");
+  if (ranged || / on most models$/.test(readLabel)) {
     const askLine = page.lines.findIndex(
       (l) => l.text === "What a cache hit costs depends on the model:",
     );
@@ -486,6 +493,11 @@ export function readAnthropicPricing(ev: Evidence, ctx: Ctx): void {
         }
       }
     }
+    if (ranged && ![...stated.values()].includes("0.025"))
+      throw new NeedsReview(
+        "structure",
+        "The cache hit range has no matching lower bound in the per-model table",
+      );
     if (fallbackRows !== 1)
       throw new NeedsReview(
         "structure",
@@ -521,7 +533,11 @@ export function readAnthropicPricing(ev: Evidence, ctx: Ctx): void {
     ]);
   }
 
-  const stackingOffset = ev.offsetOf(STACKING_SENTENCE);
+  const stacking =
+    ev.offsetOf(STACKING_SENTENCE) >= 0
+      ? STACKING_SENTENCE
+      : STACKING_SENTENCE.replace("These multipliers", "Cache multipliers");
+  const stackingOffset = ev.offsetOf(stacking);
   if (stackingOffset < 0)
     throw new NeedsReview(
       "structure",
@@ -755,7 +771,7 @@ export function readAnthropicPricing(ev: Evidence, ctx: Ctx): void {
   const stackingAnchor = ev.cite(
     "### Prompt caching › the multipliers stack with the Batch API discount",
     stackingOffset,
-    STACKING_SENTENCE,
+    stacking,
   );
   const discountAnchor = ev.cite(
     "### Batch processing › the 50 percent discount",
@@ -1447,12 +1463,30 @@ export function readAnthropicEffort(
 
   // The max and xhigh rows name their models; low/medium/high are the baseline set.
   const availability = new Map<string, Set<string>>();
+  let availabilityRule: string | undefined;
   for (const level of ["max", "xhigh"] as const) {
     const row = rows[EFFORT_LEVELS.indexOf(level)];
     const desc = row?.cells[1]?.text ?? "";
     const m = /Available on (.+)\.$/.exec(desc);
     const set = new Set<string>();
-    if (m !== null) {
+    if (
+      m?.[1] ===
+      "[most models](https://platform.claude.com/docs/en/build-with-claude/effort#models-that-support-max-and-xhigh)"
+    ) {
+      const rule =
+        "Claude 4.7 and later models support both levels. The only other models that support `max` are Claude Mythos Preview, Claude Opus 4.6, and Claude Sonnet 4.6. They don’t support `xhigh`.";
+      if (!ev.text.includes(`#### Models that support \`max\` and \`xhigh\`\n\n${rule}`))
+        throw new NeedsReview("structure", "changed max and xhigh availability rule");
+      availabilityRule = rule;
+      for (const id of ctx.scope.models.keys()) {
+        if (
+          /^claude-(?:opus|sonnet|haiku|fable|mythos)-(?:5(?:-\d+)?|4-[789])$/.test(id) ||
+          (level === "max" &&
+            ["claude-mythos-preview", "claude-opus-4-6", "claude-sonnet-4-6"].includes(id))
+        )
+          set.add(id);
+      }
+    } else if (m !== null) {
       for (const name of splitModelList(m[1] ?? "")) {
         const id = idFromName(name);
         if (id === null)
@@ -1506,6 +1540,7 @@ export function readAnthropicEffort(
     );
     const mismatch = JSON.stringify(derived) !== JSON.stringify(stated);
     const anchors = ["max", "xhigh", "high", "medium", "low"].map(rowAnchor);
+    if (availabilityRule) anchors.push(ev.anchor(availabilityRule));
     const overviewDefault = overviewDefaults.get(id);
     const reasons = [
       ...(level !== null && !EFFORT_LEVEL_ORDER.includes(level)
@@ -1652,8 +1687,8 @@ function parseEffortBlock(block: EffortBlock, ev: Evidence): ParsedEffort {
   }
   const dm =
     /`([a-z]+)` is the default/.exec(text) ??
-    /defaults? to `([a-z]+)`/.exec(text) ??
     /Start with `([a-z]+)`, the default/.exec(text) ??
+    /defaults? to `([a-z]+)`/.exec(text) ??
     /`([a-z]+)` is the default on the Claude API/.exec(text) ??
     /The API default is `([a-z]+)`/.exec(text);
   const level = dm?.[1] ?? null;

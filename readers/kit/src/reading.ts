@@ -128,6 +128,8 @@ export interface RateReading {
    * recorded observation of the value it would confirm (plan §11.2.3).
    */
   revisedAt?: Instant;
+  /** A separate routing notice. May verify an existing value, never create or change a price. */
+  routedVia?: Provenance;
   provenance: Provenance;
 }
 
@@ -165,6 +167,8 @@ export interface EffortReading {
  * page, an unreadable page. Carries the partial identity it applies to.
  */
 export interface ObservationReading {
+  /** A known, distinct product outside this provider's mapped offerings. */
+  discoveryOnly?: boolean;
   kind: "observation";
   outcome: Outcome;
   reasons: Reason[];

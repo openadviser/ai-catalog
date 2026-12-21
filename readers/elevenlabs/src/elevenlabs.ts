@@ -36,7 +36,7 @@ import {
   Unreadable,
 } from "@openadviser/ai-catalog-readers-kit";
 
-export const READER: ReaderId = { name: "elevenlabs", version: "0.3.0" };
+export const READER: ReaderId = { name: "elevenlabs", version: "0.4.0" };
 
 export const ELEVENLABS_URLS = {
   pricing: "https://elevenlabs.io/pricing/api",
@@ -473,6 +473,23 @@ function successorCandidate(
   };
 }
 
+// Distinct product families, independently of the catalog's speech synthesis,
+// music and sound generation cards. A renamed or ambiguous card still blocks.
+const DISCOVERY_PRODUCTS = new Set([
+  "Scribe v3",
+  "Scribe v3 Live",
+  "Scribe v2",
+  "Scribe v2 Medical",
+  "Scribe v2 Realtime",
+  "Dubbing v2.5 / v2",
+  "Eleven Lipsync",
+]);
+const separateProduct = (name: string) =>
+  name
+    .replace(/ New$/, "")
+    .split(", ")
+    .every((part) => DISCOVERY_PRODUCTS.has(part));
+
 function readPricingPage(ev: Evidence, ctx: Ctx): void {
   const tableAt = ev.text.indexOf('id="pricing-table"');
   if (tableAt < 0) throw new NeedsReview("structure", "the pricing page has no plan table");
@@ -569,7 +586,10 @@ function readPricingPage(ev: Evidence, ctx: Ctx): void {
       });
     if (baseId === undefined || unit === undefined) {
       ctx.readings.review(
-        { component: `product '${card.name}'` },
+        {
+          component: `product '${card.name}'`,
+          ...(baseId === undefined && separateProduct(card.name) ? { discoveryOnly: true } : {}),
+        },
         [
           {
             code: "structure",
@@ -797,12 +817,18 @@ function readPricingPage(ev: Evidence, ctx: Ctx): void {
       if (cell === undefined) continue;
       if (planValue(cell, `'${grid.product}' › '${label}'`) === null) continue;
       if (claimedRows.has(`${grid.product}|${label}`)) continue;
-      ctx.readings.review({ component: `'${grid.product}' › '${label}'` }, [
+      ctx.readings.review(
         {
-          code: "structure",
-          message: `the plan table prices '${grid.product}' › '${label}' at ${cell} — a priced row outside the tracked product rates`,
+          component: `'${grid.product}' › '${label}'`,
+          ...(separateProduct(grid.product) ? { discoveryOnly: true } : {}),
         },
-      ]);
+        [
+          {
+            code: "structure",
+            message: `the plan table prices '${grid.product}' › '${label}' at ${cell} — a priced row outside the tracked product rates`,
+          },
+        ],
+      );
     }
   }
 
@@ -898,7 +924,18 @@ function readModelsPage(ev: Evidence, ctx: Ctx): void {
           otherIds.add(id);
         }
       }
-    } else if (first === "Plan") {
+    } else if (
+      first === "Plan" ||
+      (JSON.stringify(t.headers) ===
+        JSON.stringify(["Benchmark", "What it measures", "v1 Mini", "v1 Max"]) &&
+        t.rows.every(
+          (row) =>
+            !row.some((cell) =>
+              /\$|<code>|\b(?:USD|per (?:hour|minute|token|character))\b/i.test(cell),
+            ),
+        ))
+    ) {
+      // A performance comparison has no model IDs or price fields.
     } else {
       ctx.readings.review({}, [
         {

@@ -223,6 +223,9 @@ export async function readSource(id: SourceId, options: RunOptions): Promise<Rea
     const scope = trackedScope(options.catalog, id);
     const pricing = await page(GEMINI_URLS.pricing, "gemini-pricing");
     const thinking = await page(GEMINI_URLS.thinking, "gemini-thinking");
+    const deprecations = live
+      ? await page(GEMINI_URLS.deprecations, "gemini-deprecations")
+      : saved.latest(GEMINI_URLS.deprecations);
     const apiPages = await apiRead(
       report,
       live,
@@ -244,6 +247,7 @@ export async function readSource(id: SourceId, options: RunOptions): Promise<Rea
       {
         ...(pricing !== undefined ? { pricing } : {}),
         ...(thinking !== undefined ? { thinking } : {}),
+        ...(deprecations ? { deprecations } : {}),
       },
       scope,
       apiPages,

@@ -63,3 +63,19 @@ change cites ([trust and provenance](../docs/trust-and-provenance.md#evidence-re
   - Each mutation fixture produces `needs-review`.
 
 See [adding a source](../docs/adding-a-source.md) for the contributor workflow.
+
+## Replaying provider changes
+
+Run `npm exec -- vitest run readers/december.test.ts` to replay the December 15, 17,
+20 and 21, 2026 layouts. The Brotli-compressed JSON in
+`fixtures/december-2026.json.br` contains the 2026.11.29.1 baseline, each capture's
+finish time and source manifest, and public page bodies keyed by SHA-256. It
+contains no request headers, account API results or tracker data. The first
+three captures came from the scheduled update artifacts and the last from an
+anonymous live read. The tests verify each hash, replay the regular fetch and
+evidence path, and apply both partitions. The fixture stays frozen across releases.
+
+For a new layout, take the official reports' `sources` from the run artifact and
+include the corresponding UTF-8 files from its `evidence/` directory. Inspect
+each URL and body for private information before committing a new fixture.
+Never replace release evidence with the test bundle.
