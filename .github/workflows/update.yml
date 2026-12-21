@@ -46,7 +46,7 @@ env:
 jobs:
   read:
     name: Read, reconcile, build and check the confirmed tree
-    if: github.repository == 'openadviser/ai-catalog'
+    if: github.repository == 'openadviser/ai-catalog' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -74,6 +74,7 @@ jobs:
         # key makes that API source `not-configured` — skipped, silent apart from the
         # run summary — never a failed run and never an issue.
         env:
+          GENAI_REVISION_TOKEN: ${{ github.token }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -224,7 +225,7 @@ jobs:
   review:
     name: Propose the changes that wait for a person
     needs: review-build
-    if: needs.review-build.result == 'success' && !inputs.dry_run
+    if: ${{ !cancelled() && needs.review-build.result == 'success' && !inputs.dry_run }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -255,10 +256,11 @@ jobs:
   issues:
     name: File the unreadable sources and the findings
     needs: review-build
-    if: needs.review-build.result == 'success' && !inputs.dry_run
+    if: ${{ !cancelled() && needs.review-build.result == 'success' && !inputs.dry_run }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
+      contents: read
       issues: write
     steps:
       - name: Check out main

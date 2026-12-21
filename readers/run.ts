@@ -55,6 +55,8 @@ import {
   unreadableObservation,
 } from "./api-read.ts";
 
+import { failureStatus, retryRead } from "./retry.ts";
+
 export const SOURCES_OF_TRUTH = ["anthropic", "google-gemini", "openai", "elevenlabs"] as const;
 export const CROSS_CHECKS = ["models-dev", "genai-prices"] as const;
 export type SourceOfTruth = (typeof SOURCES_OF_TRUTH)[number];
@@ -119,7 +121,8 @@ export async function readSource(id: SourceId, options: RunOptions): Promise<Rea
   const live = options.live;
   if (live && options.storeDir === undefined) throw new Error("a live read needs storeDir");
   const env = options.env ?? process.env;
-  const fetcher: Fetcher = options.fetch ?? fetchPage;
+  const get: Fetcher = options.fetch ?? fetchPage;
+  const fetcher: Fetcher = (url, opts) => retryRead(() => get(url, opts));
   const client = options.client ?? "ai-catalog readers/run.ts";
   const saved = new SavedEvidence(options.evidenceDirs);
   const keep = (page: FetchedPage): Evidence =>
@@ -148,9 +151,14 @@ export async function readSource(id: SourceId, options: RunOptions): Promise<Rea
       return undefined;
     }
     try {
-      const fetched = await fetcher(url);
+      // This read-only token is scoped to the fixed GitHub revision URL.
+      const token = url === GENAI_PRICES_URLS.commits ? env.GENAI_REVISION_TOKEN : undefined;
+      const fetched = await fetcher(
+        url,
+        token ? { headers: { authorization: `Bearer ${token}` } } : undefined,
+      );
       if (fetched.status === 200) return keep(fetched);
-      unreadableObservation(report, source, "fetch-failed", `${url}: status ${fetched.status}`);
+      unreadableObservation(report, source, "fetch-failed", `${url}: ${failureStatus(fetched)}`);
     } catch (error) {
       unreadableObservation(
         report,

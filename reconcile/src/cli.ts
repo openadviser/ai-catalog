@@ -31,6 +31,7 @@ import type { Catalog, Plan } from "./model.ts";
 import { planRelease, releaseNotes, taggedVersions } from "./release.ts";
 import {
   type CheckResult,
+  cap,
   FINDINGS_MARKER,
   FINDINGS_TITLE,
   findingsBody,
@@ -231,10 +232,9 @@ export function seal(
     skipped: built.skipped,
     bodyOnly: s.bodyOnly,
   };
-  writeFileSync(
-    join(dir, "body.md"),
-    partitionBody(plan, partial, check, { ...ctx, ref: BRANCHES[partition] }),
-  );
+  const full = partitionBody(plan, partial, check, { ...ctx, ref: BRANCHES[partition] });
+  writeFileSync(join(dir, "full.md"), full);
+  writeFileSync(join(dir, "body.md"), cap(full, ctx.runUrl, `${partition}/full.md`));
   writeFileSync(join(dir, "summary.json"), `${JSON.stringify(s, null, 2)}\n`);
   return s;
 }
@@ -256,6 +256,7 @@ export function issues(runDir: string, ctx: RenderContext): IssuePlan {
       notApplied.push(...(JSON.parse(readFileSync(f, "utf8")) as PartitionSummary).skipped);
   }
   const body = findingsBody(plan, ctx, notApplied);
+  writeFileSync(join(runDir, "findings.md"), body);
   const findingsCount = body.match(/^#### /gm)?.length ?? 0;
   const bySource = new Map<string, Plan["unreadable"]>();
   for (const u of plan.unreadable) bySource.set(u.source, [...(bySource.get(u.source) ?? []), u]);
@@ -264,7 +265,7 @@ export function issues(runDir: string, ctx: RenderContext): IssuePlan {
       title: FINDINGS_TITLE,
       marker: FINDINGS_MARKER,
       open: findingsCount > 0 || notApplied.length > 0,
-      body,
+      body: cap(body, ctx.runUrl, "findings.md"),
     },
     unreadable: [...bySource].map(([source, list]) => ({
       source,

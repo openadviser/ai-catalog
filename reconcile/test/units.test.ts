@@ -1118,6 +1118,14 @@ describe("the workflows", () => {
     }
   });
 
+  it("runs both writers after a skipped release, never after a failed build or on dry runs", () => {
+    const guard =
+      "!cancelled() && needs.review-build.result == 'success' && !inputs.dry_run";
+    for (const id of ["review", "issues"]) {
+      expect(update.split(`\n  ${id}:\n`)[1]?.split("    runs-on:")[0]).toContain(guard);
+    }
+  });
+
   it("give contents: write only to the jobs that push, and the keys only to the read step", () => {
     const writers = [
       ...update.matchAll(/^ {2}([a-z-]+):$([\s\S]*?)(?=^ {2}[a-z-]+:$|(?![\s\S]))/gm),

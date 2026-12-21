@@ -218,6 +218,10 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
 
 ### Repository
 
+- Restore review pull requests and issue filing on days without a confirmed merge.
+  Put applied changes first, save full reports, retry transient reads and authenticate
+  the genai-prices revision lookup with the read job's token.
+
 - Prepared PHP client `0.2.0` (`clients/php/src/Version.php` and its changelog): it reads schema `1.0.x`
   and `1.1.x` and knows `generation`. The tag `php-v0.2.0` is made by the maintainer after the merge. The
   TypeScript client reads the same versions.
