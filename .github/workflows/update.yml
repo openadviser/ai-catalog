@@ -352,12 +352,13 @@ jobs:
           name: review-${{ github.run_id }}
           path: ${{ runner.temp }}/run
       - name: Verify the expected jobs and price coverage
+        id: report
         if: always()
         env:
           OUTCOMES: ${{ toJSON(needs) }}
         run: node reconcile/src/monitor.ts finish
       - name: Save coverage history outside release data
-        if: always() && needs.review-build.result == 'success'
+        if: always() && needs.review-build.result == 'success' && steps.report.outputs.complete == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ inputs.dry_run && 'catalog-health-preview' || 'catalog-health' }}

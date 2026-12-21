@@ -1,3 +1,7 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { alertsFor, assess, healthMarkdown } from "../src/health.ts";
 import { deliveryFailures, eligibleRuns, type Jobs, watchdogReasons } from "../src/monitor.ts";
@@ -61,6 +65,71 @@ describe("the delivery gate", () => {
     fail("release", "skipped");
     fail("release", "failure");
   });
+});
+describe("saving production history", () => {
+  it.each(["missing", "different run", "partial", "complete"])(
+    "fails delivery and only saves a complete report from this run (%s)",
+    (download) => {
+      const complete = download === "complete";
+      const dir = mkdtempSync(join(tmpdir(), "catalog-delivery-"));
+      try {
+        const run = join(dir, "run");
+        mkdirSync(run);
+        if (download !== "missing") {
+          const h = {
+            schema: 1,
+            runUrl: "https://github.com/owner/catalog/actions/runs/7",
+            consecutiveDeliveries: 8,
+            providers: [],
+            crossChecks: [],
+            failures: ["Provider unavailable"],
+          };
+          writeFileSync(join(run, "health.json"), JSON.stringify(h));
+          writeFileSync(join(run, "health.md"), "Coverage");
+          writeFileSync(join(run, "discovery.json"), "[]");
+          if (download !== "partial") writeFileSync(join(run, "discovery.md"), "Discovery");
+        }
+        const output = join(dir, "output");
+        writeFileSync(output, "");
+        const result = spawnSync(
+          process.execPath,
+          [join(import.meta.dirname, "../src/monitor.ts"), "finish"],
+          {
+            encoding: "utf8",
+            env: {
+              RUNNER_TEMP: dir,
+              GITHUB_REPOSITORY: "owner/catalog",
+              GITHUB_RUN_ID: download === "different run" ? "8" : "7",
+              GITHUB_OUTPUT: output,
+              GITHUB_STEP_SUMMARY: join(dir, "summary.md"),
+              OUTCOMES: JSON.stringify(jobs()),
+            },
+          },
+        );
+        expect(result.status, result.stderr).toBe(1);
+        expect(readFileSync(output, "utf8").trim()).toBe(complete ? "complete=true" : "");
+        const report = join(dir, "report");
+        if (download === "different run") {
+          expect(result.stderr).toContain("Cannot verify the health report");
+        } else if (download === "partial") {
+          expect(result.stderr).toContain("discovery.md");
+        } else {
+          expect(readFileSync(join(dir, "summary.md"), "utf8")).toContain(
+            complete ? "Provider unavailable" : "No coverage report was delivered.",
+          );
+          expect(existsSync(report)).toBe(complete);
+        }
+        if (complete) {
+          const saved = JSON.parse(readFileSync(join(report, "health.json"), "utf8"));
+          expect(saved.consecutiveDeliveries).toBe(0);
+          expect(saved.delivery.failures).toEqual(["Provider unavailable"]);
+          expect(readFileSync(join(report, "discovery.md"), "utf8")).toBe("Discovery");
+        }
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
 });
 describe("price coverage", () => {
   it("tracks verified values, elapsed recovery time, and two consecutive tracker failures independently", async () => {

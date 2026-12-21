@@ -62,6 +62,18 @@ function available() {
   const list: Artifact[] = api(`${path}/artifacts?name=catalog-health&per_page=100`).artifacts;
   return new Set(list.filter((a) => !a.expired).map((a) => a.workflow_run?.id));
 }
+function checkedReport(file: string, runUrl: string) {
+  const h = JSON.parse(readFileSync(file, "utf8"));
+  if (
+    h.schema !== 1 ||
+    h.runUrl !== runUrl ||
+    !Array.isArray(h.providers) ||
+    !Array.isArray(h.crossChecks) ||
+    !Array.isArray(h.failures)
+  )
+    throw new Error(`Cannot verify the health report for ${runUrl}`);
+  return h;
+}
 function history(dir: string) {
   const ids = available();
   const runs = recent();
@@ -73,14 +85,7 @@ function history(dir: string) {
   }
   gh("run", "download", String(prior.id), "--repo", repo, "--name", "catalog-health", "--dir", dir);
   const file = join(dir, "health.json");
-  const h = JSON.parse(readFileSync(file, "utf8"));
-  if (
-    h.schema !== 1 ||
-    h.runUrl !== prior.html_url ||
-    !Array.isArray(h.providers) ||
-    !Array.isArray(h.crossChecks)
-  )
-    throw new Error("Cannot verify the previous health report");
+  const h = checkedReport(file, prior.html_url);
   if (runs[0]?.id !== prior.id || prior.conclusion !== "success") {
     h.consecutiveDeliveries = 0;
     writeFileSync(file, JSON.stringify(h));
@@ -133,9 +138,10 @@ function finish(dir: string) {
   const issues = deliveryFailures(jobs, dry);
   const source = join(dir, "run");
   const out = join(dir, "report");
-  mkdirSync(out, { recursive: true });
   const file = join(source, "health.json");
-  const h = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined;
+  const server = process.env.GITHUB_SERVER_URL ?? "https://github.com";
+  const runUrl = `${server}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID}`;
+  const h = existsSync(file) ? checkedReport(file, runUrl) : undefined;
   if (!h) issues.push("No coverage report was delivered.");
   else issues.push(...h.failures);
   const results = Object.entries(jobs).map(([id, j]) => {
@@ -143,6 +149,7 @@ function finish(dir: string) {
     return `- **${id}** · ${j.result}${j.outputs?.delivery ? ` · ${j.outputs.delivery}` : ""}${pr ? ` · [#${pr}](https://github.com/${repo}/pull/${pr})` : ""}`;
   });
   if (h) {
+    mkdirSync(out, { recursive: true });
     h.delivery = { dryRun: dry, jobs, failures: issues };
     h.consecutiveDeliveries = dry
       ? h.consecutiveDeliveries
@@ -165,7 +172,12 @@ function finish(dir: string) {
     ...issues.map((s) => `- **Failed** · ${s}`),
     "",
   ].join("\n");
-  writeFileSync(join(out, "health.md"), summary);
+  // A failed delivery with real coverage must reset the streak. A failed
+  // download must never replace the last usable report with just Markdown.
+  if (h) {
+    writeFileSync(join(out, "health.md"), summary);
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, "complete=true\n");
+  }
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
   console.log(summary);
   if (issues.length) process.exitCode = 1;

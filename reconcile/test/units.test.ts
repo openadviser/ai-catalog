@@ -1163,6 +1163,7 @@ describe("the workflows", () => {
     expect(release.match(/node scripts\/check-clients\.ts/g)).toHaveLength(2);
     expect(release).toContain("sha256sum --check catalog.json.sha256");
     expect(update).toContain("node reconcile/src/monitor.ts finish");
+    expect(update).toContain("steps.report.outputs.complete == 'true'");
     expect(freshness).toContain("node reconcile/src/monitor.ts watch");
     expect(freshness).not.toContain("contents: write");
   });
