@@ -33,10 +33,13 @@ foreach ($input['cases'] as $case) {
     try {
         $price = $catalog->price($request);
     } catch (PriceException $error) {
-        if (($case['unsupported'] ?? false) && $error->errorCode === ErrorCode::UnsupportedUnit) {
+        if (($case['error'] ?? null) === $error->errorCode->value) {
             continue;
         }
         throw $error;
+    }
+    if (isset($case['error'])) {
+        throw new RuntimeException("Expected {$case['error']} for {$request->modelId} at {$request->at}");
     }
     if ($price->basisSha256 !== ($case['basisSha256'] ?? null)) {
         throw new RuntimeException("Pricing basis mismatch for {$request->modelId} at {$request->at}");

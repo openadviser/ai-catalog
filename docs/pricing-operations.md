@@ -81,6 +81,12 @@ gh release download "data-v$VERSION" --pattern 'catalog.json*' --dir "$directory
 node scripts/check-clients.ts "$directory" "$VERSION"
 ```
 
+The checks cover historical, current and announced rates. An independent calculation uses
+the catalog's units and context thresholds to verify the exact total and both rounded amounts.
+Both clients must reproduce the charge from its saved basis. A previously unsupported rate must
+still reject usage one millisecond before its start. The checks also verify that a bad checksum
+leaves the last good catalog available.
+
 Application owners control adoption. Fetch in the background, validate the digest and schema,
 compare the reported version, then switch the active copy atomically. Retain the last good copy
 on any failure and record the adopted version for billing replay. See [clients](clients.md).

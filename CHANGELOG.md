@@ -218,6 +218,10 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
 
 ### Repository
 
+- Check the exact charge, estimate and booked amount against the underlying rates
+  in both clients. Probe context thresholds and the last millisecond before
+  previously unsupported components become billable.
+
 - Isolate historical checks from sources introduced by later catalog proposals.
   Load only the original cited provider bodies and the separate tracker fixtures.
 
