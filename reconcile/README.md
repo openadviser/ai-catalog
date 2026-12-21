@@ -86,5 +86,6 @@ GitHub to exercise a confirmed merge, publication, retry and historical pricing.
   its evidence; the release restamp; the excerpt check; the JSON parser and both cross-check readers;
   the workflows' shape and command order; and the dry run on saved evidence.
 
-The reconciliation and unit tests above run on the seed: the frozen seed catalog and each URL's earliest saved body. They run inside
-the update's own check, so they must not move with the data the update job changes.
+The reconciliation and unit tests use the frozen seed catalog, the provider responses it cites
+by hash and the dedicated tracker fixtures. A provider URL first saved by a later update stays
+absent from that earlier collection. The December replays have their own dated sources.

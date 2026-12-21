@@ -89,7 +89,11 @@ A pull request that changes the catalog stamps a **provisional** `version` and `
 instant it was built, after every reading. TIME-6 gives each undated change in it the bounds P: the old
 entry ends at P, the new one starts at P.
 
-The release workflow restamps, in a commit of its own:
+The proposal builder chooses a provisional timestamp at least one second later than the prior
+publication. A review build can reuse a collection made before a confirmed release. Distinct
+timestamps let the release workflow identify the pending boundaries even if the build clock lags.
+
+The release workflow restamps the following fields in a commit of its own.
 
 - `version` becomes `YYYY.MM.DD.N`: today's UTC date, and N one more than today's highest `data-v*`
   tag;

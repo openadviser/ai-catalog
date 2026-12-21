@@ -218,6 +218,12 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
 
 ### Repository
 
+- Isolate historical checks from sources introduced by later catalog proposals.
+  Load only the original cited provider bodies and the separate tracker fixtures.
+
+- Keep provisional price windows strictly later than the previous publication when
+  reusing earlier readings after a confirmed release, including across UTC midnight.
+
 - Verify OpenAI Standard prices against the official Markdown table. Use its explicit
   short and long cache-write cells when the HTML omits them. Conflicting formats
   require review and never count as independent confirmation.

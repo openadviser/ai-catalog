@@ -85,17 +85,22 @@ describe("price coverage", () => {
     ).toBe("open");
     const second = assess(down, catalog, "run-3", [], first);
     expect(second.failures.join(" ")).toMatch(/genai-prices.*2 consecutive/);
-    const recovered = assess(
-      { ...plan, now: new Date(Date.parse(plan.now) + 3600000).toISOString() },
-      catalog,
-      "run-4",
-      [],
-      second,
-    );
+    // The historical seed predates some per-model pages. Price recovery alone
+    // must not close an issue while a separate source is still missing.
+    expect(
+      alertsFor(plan, h, []).find((a) => a.marker.includes("coverage:anthropic"))?.action,
+    ).toBe("hold");
+    const restored = {
+      ...plan,
+      now: new Date(Date.parse(plan.now) + 3600000).toISOString(),
+      unreadable: plan.unreadable.filter((source) => source.provider !== "anthropic"),
+    };
+    const recovered = assess(restored, catalog, "run-4", [], second);
     expect(recovered.failures).toEqual([]);
     expect(recovered.providers.find((p) => p.id === "anthropic")?.recoveredAfterHours).toBe(1);
     expect(
-      alertsFor(plan, recovered, []).find((a) => a.marker.includes("coverage:anthropic"))?.action,
+      alertsFor(restored, recovered, []).find((a) => a.marker.includes("coverage:anthropic"))
+        ?.action,
     ).toBe("close");
   });
   it("does not certify a changed price or turn an upcoming entry into active coverage", async () => {
