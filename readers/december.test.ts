@@ -23,12 +23,19 @@ const { catalog, runs, bodies } = JSON.parse(brotliDecompressSync(bytes).toStrin
   >;
   bodies: Record<string, string>;
 };
+const pricingMarkdown = brotliDecompressSync(
+  readFileSync(new URL("./fixtures/openai-pricing-2026-12-21.md.br", import.meta.url)),
+).toString();
 const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-async function replay(day: string, mutations: Record<string, (s: string) => string> = {}) {
+async function replay(
+  day: string,
+  mutations: Record<string, (s: string) => string> = {},
+  standard?: string,
+) {
   const runDir = mkdtempSync(join(tmpdir(), "catalog-december-"));
   dirs.push(runDir);
   const capture = runs[`2026-12-${day}`];
@@ -44,7 +51,11 @@ async function replay(day: string, mutations: Record<string, (s: string) => stri
     now: () => new Date(time),
     fetch: async (url) => {
       const page = pages.find((p) => p.url === url);
-      const body = page ? bodies[page.evidence] : undefined;
+      const body = page
+        ? bodies[page.evidence]
+        : url === "https://developers.openai.com/api/docs/pricing.md"
+          ? standard
+          : undefined;
       if (page && body) fetched.add(url);
       const mutate = page ? mutations[page.source] : undefined;
       return {
@@ -132,6 +143,58 @@ describe("December provider reports", () => {
       expect(plan.items.some((i) => i.subject.provider === "elevenlabs" && i.blocks)).toBe(false);
     },
   );
+  it("fills only explicit gaps from the official Standard Markdown table", async () => {
+    expect(sha256(Buffer.from(pricingMarkdown))).toBe(
+      "989a130e835d578177551c3cad14b97d1294fa60763c2d98fb02d67d06ddac86",
+    );
+    const { plan, matched, time, active } = await replay("21", {}, pricingMarkdown);
+    expect(active.every((f) => matched.has(f.key))).toBe(true);
+    expect(plan.items.filter((i) => i.kind === "excerpt")).toEqual([]);
+    expect(buildPartition(catalog, plan, "confirmed", time).applied).toEqual([]);
+    expect(buildPartition(catalog, plan, "review", time).skipped).toEqual([]);
+    const extra = plan.items.flatMap((i) =>
+      i.op?.type === "rate-split" &&
+      i.op.reading.provenance.source === "openai-pricing-markdown" &&
+      i.op.reading.fact.disposition === "priced"
+        ? [
+            [
+              i.subject.modelId,
+              i.subject.condition?.inputTokens.gt ? "Long" : "Short",
+              i.subject.component,
+              i.op.reading.fact.amount,
+            ].join(" "),
+          ]
+        : [],
+    );
+    expect(extra.sort()).toEqual(
+      [
+        "gpt-6-astra Long cache_write_12h 50.00",
+        "gpt-6-astra Long cache_write_30m 25.00",
+        "gpt-6-sol Long cache_write_12h 10.00",
+        "gpt-6-sol Long cache_write_30m 5.00",
+        "gpt-6-sol Short cache_write_12h 5.00",
+        "gpt-6.1-sol Long cache_write_12h 10.00",
+        "gpt-6.1-sol Long cache_write_30m 5.00",
+        "gpt-6.2-astra Long cache_write_12h 40.00",
+        "gpt-6.2-astra Long cache_write_30m 20.00",
+      ].sort(),
+    );
+    expect(plan.items.filter((i) => i.op)).toHaveLength(16);
+  });
+  it.each([
+    ["tier", "### Standard pricing data", "### Business pricing data"],
+    ["unit", "Prices per 1M tokens.", "Prices per token."],
+    ["threshold", "272,000", "200,000"],
+    ["column", "Long context 30m write", "Long context write"],
+    ["overlap", "| gpt-6-astra | $10.00", "| gpt-6-astra | $11.00"],
+    ["duplicate", "| gpt-6-sol |", "| gpt-6-astra |"],
+    ["malformed amount", "| gpt-6-astra | $10.00", "| gpt-6-astra | $10-12"],
+  ])("holds the affected model on a Markdown %s change", async (_case, before, after) => {
+    const { plan, time } = await replay("21", {}, pricingMarkdown.replace(before, after));
+    expect(plan.items.some((i) => i.reasons.some((r) => r.code === "structure"))).toBe(true);
+    expect(plan.items.some((i) => i.subject.modelId === "gpt-6-astra" && i.op)).toBe(false);
+    expect(buildPartition(catalog, plan, "confirmed", time).applied).toEqual([]);
+  });
   it("extracts cited model, routing and billing leads without adding prices", async () => {
     const { run, plan } = await replay("21");
     const candidates = discover(run, catalog, plan);

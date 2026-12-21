@@ -267,6 +267,9 @@ export async function readSource(id: SourceId, options: RunOptions): Promise<Rea
       for (const [modelId, ev] of fetched) modelPages.set(modelId, ev);
     }
     const pricing = await page(OPENAI_URLS.pricing, "openai-pricing");
+    const standard = live
+      ? await page(OPENAI_URLS.standard, "openai-pricing-markdown")
+      : saved.latest(OPENAI_URLS.standard);
     const apiPages = await apiRead(
       report,
       live,
@@ -285,6 +288,7 @@ export async function readSource(id: SourceId, options: RunOptions): Promise<Rea
     );
     const result = readOpenai(
       {
+        ...(standard ? { standard } : {}),
         ...(pricing !== undefined ? { pricing } : {}),
         modelPage: (modelId) =>
           live ? modelPages.get(modelId) : saved.latest(openaiModelPageUrl(modelId)),

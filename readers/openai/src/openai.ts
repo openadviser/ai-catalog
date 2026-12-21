@@ -34,6 +34,7 @@ import {
   NeedsReview,
   type Provenance,
   provenance,
+  type RateReading,
   ReaderBug,
   type ReaderId,
   type Reading,
@@ -42,10 +43,11 @@ import {
   Unreadable,
 } from "@openadviser/ai-catalog-readers-kit";
 
-export const READER: ReaderId = { name: "openai", version: "0.5.0" };
+export const READER: ReaderId = { name: "openai", version: "0.6.0" };
 
 export const OPENAI_URLS = {
   pricing: "https://developers.openai.com/api/docs/pricing",
+  standard: "https://developers.openai.com/api/docs/pricing.md",
   apiModels: "https://api.openai.com/v1/models",
 } as const;
 
@@ -85,6 +87,8 @@ const CONDITION_INPUTS = ["input", "input_cached", "cache_write_30m", "cache_wri
 export interface OpenaiSources {
   /** Absent only when a live fetch failed — each source is read independently. */
   pricing?: Evidence;
+  /** Same official source, with explicit Short and Long cells for rows hidden in HTML. */
+  standard?: Evidence;
   /** Per-model pages, for effort, pricing notes and the long-context surcharge. */
   modelPage?: (modelId: string) => Evidence | undefined;
 }
@@ -1346,6 +1350,119 @@ const STD_COMPONENTS: { col: string; component: string; pick: (r: PropsRow) => s
     pick: (r) => (r.write30m === null ? null : mulDecimal(r.write30m, "2")),
   },
 ];
+
+// Markdown and HTML are two representations of the same official source. Require an
+// exact table contract and agreement with every comparable reading for this model.
+// Supply only explicitly stated cache writes left unsupported by the HTML/model pair.
+function supplementStandard(ev: Evidence, ctx: Ctx): void {
+  const page = new MarkdownPage(ev);
+  const title = "Standard pricing data";
+  const heads = page.headings.filter((h) => h.depth === 3 && h.text === title);
+  const heading = heads[0];
+  if (!heading || heads.length !== 1)
+    throw new NeedsReview("structure", "expected one Standard pricing table");
+  const prefix = page.lines
+    .slice(0, heading.line)
+    .filter((l) => l.text.trim())
+    .slice(-5);
+  const threshold =
+    "For models and service tiers with **Long** rates, use **Short** for requests with up to 272,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request.";
+  if (
+    !isDeepStrictEqual(
+      prefix.map((l) => l.text.trim()),
+      ["Flagship models", threshold, "Speed", "Prices per 1M tokens.", "Standard"],
+    )
+  )
+    throw new NeedsReview("structure", "unrecognized tier, units or context boundary");
+  const table = page.tableUnder(3, title);
+  if (!table || page.lines.slice(heading.line + 1, table.headerLine).some((l) => l.text.trim()))
+    throw new NeedsReview("structure", "expected the Standard table directly under its heading");
+  const columns = (["Short", "Long"] as const).flatMap((side) =>
+    STD_COMPONENTS.map(({ component, col }) => ({
+      side,
+      component,
+      header: `${side} context ${col.toLowerCase()}`,
+    })),
+  );
+  expectColumns(table, ["Model", ...columns.map((c) => c.header)]);
+  const rates = ctx.readings.all.filter(
+    (r): r is RateReading => r.kind === "rate" && r.tier === TIER_STANDARD,
+  );
+  for (const id of ctx.scope.models.keys()) {
+    if (MODEL_PAGE_PRICED.has(id)) continue;
+    const matches = table.rows.filter((r) => r.cells[0]?.text === id);
+    const row = matches[0];
+    const review = (message: string) =>
+      ctx.readings.review({ modelId: id, tier: TIER_STANDARD }, [
+        { code: "structure", message: `${id} Standard Markdown — ${message}` },
+      ]);
+    if (!row || matches.length !== 1 || row.cells.length !== columns.length + 1) {
+      review("expected exactly one row with both context schedules");
+      continue;
+    }
+    const replacements: { rate: RateReading; amount: string; provenance: Provenance }[] = [];
+    let consistent = true;
+    for (const [i, { component, side, header }] of columns.entries()) {
+      const cell = row.cells[i + 1];
+      const label = table.header[i + 1];
+      const amount = cell && /^\$(\d+(?:\.\d+)?)$/.exec(cell.text)?.[1];
+      const condition =
+        side === "Short" ? { inputTokens: { lte: 272000 } } : { inputTokens: { gt: 272000 } };
+      const readings = rates.filter(
+        (r) =>
+          r.modelId === id &&
+          r.component === component &&
+          isDeepStrictEqual(r.condition, condition),
+      );
+      const rate = readings[0];
+      if (!cell || !label || !amount || !rate || readings.length !== 1 || rate.outcome !== "ok") {
+        consistent = false;
+        review(`cannot verify ${header} against the HTML and model page`);
+        continue;
+      }
+      if (rate.fact.disposition === "priced") {
+        if (
+          rate.fact.unit !== "token" ||
+          rate.fact.per !== PER_TOKEN ||
+          rate.fact.currency !== "USD" ||
+          !eqDecimal(rate.fact.amount, amount)
+        ) {
+          consistent = false;
+          rate.outcome = "needs-review";
+          rate.reasons.push({
+            code: "structure",
+            message: `${id} ${header} disagrees with the Standard Markdown price of $${amount} per 1M tokens`,
+          });
+        }
+        continue;
+      }
+      if (rate.fact.disposition !== "unsupported" || !GT_UNSUPPORTED.has(component)) {
+        consistent = false;
+        review(`unexpected disposition for ${header}`);
+        continue;
+      }
+      replacements.push({
+        rate,
+        amount,
+        provenance: prov("openai-pricing-markdown", ev, {
+          location: ev.cite(`Pricing › Standard › ${id} › ${header}`, cell.start, cell.text, [
+            ...prefix.map((l) => ({ offset: l.offset, excerpt: l.text })),
+            { offset: heading.offset, excerpt: `### ${title}` },
+            { offset: label.start, excerpt: label.text },
+            { offset: row.offset, excerpt: row.text },
+          ]),
+          dateRule: "undated",
+        }),
+      });
+    }
+    if (!consistent) continue;
+    for (const { rate, amount, provenance } of replacements) {
+      rate.fact = { disposition: "priced", unit: "token", per: PER_TOKEN, amount, currency: "USD" };
+      rate.conditionInputs = CONDITION_INPUTS;
+      rate.provenance = provenance;
+    }
+  }
+}
 
 const GT_COMPONENTS = new Set(["input", "input_cached", "output"]);
 const GT_UNSUPPORTED = new Set(["cache_write_30m", "cache_write_12h"]);
@@ -2928,5 +3045,16 @@ export function readOpenai(
     }
   }
 
+  if (sources.standard) {
+    src(ctx, "openai-pricing-markdown", sources.standard);
+    try {
+      supplementStandard(sources.standard, ctx);
+    } catch (error) {
+      if (!(error instanceof NeedsReview)) throw error;
+      readings.review({}, [
+        { code: error.code, message: `OpenAI Standard Markdown — ${error.message}` },
+      ]);
+    }
+  }
   return { readings: readings.all, sources: ctx.sources };
 }
