@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.2.0",
-  "version": "2026.12.21.1",
-  "publishedAt": "2026-12-21T02:53:39Z",
+  "version": "2026.12.21.2",
+  "publishedAt": "2026-12-21T03:06:40Z",
   "providers": [
     {
       "id": "anthropic",
@@ -2756,6 +2756,92 @@
                       "gt": 272000
                     }
                   },
+                  "validUntil": "2026-12-21T03:06:40Z",
+                  "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
+                  "provenance": {
+                    "source": "openai-model-page",
+                    "url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+                    "readAt": "2026-11-04T16:51:01Z",
+                    "reader": "manual",
+                    "evidence": "f0e861535bb8192c779733beb1443d293b3386bdb5bf0af076d861536f8bf66c",
+                    "location": {
+                      "path": "GPT-6.1 Sol › Pricing › long-context note",
+                      "offset": 345989,
+                      "excerpt": "API prompts with more than 272K input tokens are priced at 2x input and cache rates and 1.5x output for the full request."
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_30m",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "5.00",
+                  "currency": "USD",
+                  "condition": {
+                    "inputTokens": {
+                      "gt": 272000
+                    }
+                  },
+                  "validFrom": "2026-12-21T03:06:40Z",
+                  "provenance": {
+                    "source": "openai-pricing-markdown",
+                    "url": "https://developers.openai.com/api/docs/pricing.md",
+                    "readAt": "2026-12-21T03:05:57Z",
+                    "reader": "openai@0.6.0",
+                    "evidence": "989a130e835d578177551c3cad14b97d1294fa60763c2d98fb02d67d06ddac86",
+                    "location": {
+                      "path": "Pricing › Standard › gpt-6.1-sol › Long context 30m write",
+                      "offset": 1622,
+                      "excerpt": "$5.00",
+                      "anchors": [
+                        {
+                          "offset": 254,
+                          "excerpt": "Flagship models"
+                        },
+                        {
+                          "offset": 279,
+                          "excerpt": "For models and service tiers with **Long** rates, use **Short** for requests with up to 272,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request."
+                        },
+                        {
+                          "offset": 521,
+                          "excerpt": "Speed"
+                        },
+                        {
+                          "offset": 532,
+                          "excerpt": "    Prices per 1M tokens."
+                        },
+                        {
+                          "offset": 563,
+                          "excerpt": "Standard"
+                        },
+                        {
+                          "offset": 581,
+                          "excerpt": "### Standard pricing data"
+                        },
+                        {
+                          "offset": 815,
+                          "excerpt": "Long context 30m write"
+                        },
+                        {
+                          "offset": 1540,
+                          "excerpt": "| gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00 | $4.00 | $15.00 | $0.20 | $5.00 | $10.00 |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_12h",
+                  "disposition": "unsupported",
+                  "condition": {
+                    "inputTokens": {
+                      "gt": 272000
+                    }
+                  },
+                  "validUntil": "2026-12-21T03:06:40Z",
                   "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
                   "provenance": {
                     "source": "openai-model-page",
@@ -2773,23 +2859,61 @@
                 },
                 {
                   "component": "cache_write_12h",
-                  "disposition": "unsupported",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "10.00",
+                  "currency": "USD",
                   "condition": {
                     "inputTokens": {
                       "gt": 272000
                     }
                   },
-                  "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
+                  "validFrom": "2026-12-21T03:06:40Z",
                   "provenance": {
-                    "source": "openai-model-page",
-                    "url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
-                    "readAt": "2026-11-04T16:51:01Z",
-                    "reader": "manual",
-                    "evidence": "f0e861535bb8192c779733beb1443d293b3386bdb5bf0af076d861536f8bf66c",
+                    "source": "openai-pricing-markdown",
+                    "url": "https://developers.openai.com/api/docs/pricing.md",
+                    "readAt": "2026-12-21T03:05:57Z",
+                    "reader": "openai@0.6.0",
+                    "evidence": "989a130e835d578177551c3cad14b97d1294fa60763c2d98fb02d67d06ddac86",
                     "location": {
-                      "path": "GPT-6.1 Sol › Pricing › long-context note",
-                      "offset": 345989,
-                      "excerpt": "API prompts with more than 272K input tokens are priced at 2x input and cache rates and 1.5x output for the full request."
+                      "path": "Pricing › Standard › gpt-6.1-sol › Long context 12h write",
+                      "offset": 1630,
+                      "excerpt": "$10.00",
+                      "anchors": [
+                        {
+                          "offset": 254,
+                          "excerpt": "Flagship models"
+                        },
+                        {
+                          "offset": 279,
+                          "excerpt": "For models and service tiers with **Long** rates, use **Short** for requests with up to 272,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request."
+                        },
+                        {
+                          "offset": 521,
+                          "excerpt": "Speed"
+                        },
+                        {
+                          "offset": 532,
+                          "excerpt": "    Prices per 1M tokens."
+                        },
+                        {
+                          "offset": 563,
+                          "excerpt": "Standard"
+                        },
+                        {
+                          "offset": 581,
+                          "excerpt": "### Standard pricing data"
+                        },
+                        {
+                          "offset": 840,
+                          "excerpt": "Long context 12h write"
+                        },
+                        {
+                          "offset": 1540,
+                          "excerpt": "| gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00 | $4.00 | $15.00 | $0.20 | $5.00 | $10.00 |"
+                        }
+                      ]
                     },
                     "dateRule": "undated"
                   }
@@ -3463,6 +3587,92 @@
                       "gt": 272000
                     }
                   },
+                  "validUntil": "2026-12-21T03:06:40Z",
+                  "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
+                  "provenance": {
+                    "source": "openai-model-page",
+                    "url": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+                    "readAt": "2026-11-23T10:55:12Z",
+                    "reader": "openai@0.3.0",
+                    "evidence": "1c863a98e63101be028d572039b5b95ed5ba102f799eb63aaf77865532b1404b",
+                    "location": {
+                      "path": "GPT-6 Astra › Pricing › long-context note",
+                      "offset": 373713,
+                      "excerpt": "Prompts with more than 272K input tokens are priced at 2x input and cache rates and 1.5x output for the full request."
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_30m",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "25.00",
+                  "currency": "USD",
+                  "condition": {
+                    "inputTokens": {
+                      "gt": 272000
+                    }
+                  },
+                  "validFrom": "2026-12-21T03:06:40Z",
+                  "provenance": {
+                    "source": "openai-pricing-markdown",
+                    "url": "https://developers.openai.com/api/docs/pricing.md",
+                    "readAt": "2026-12-21T03:05:57Z",
+                    "reader": "openai@0.6.0",
+                    "evidence": "989a130e835d578177551c3cad14b97d1294fa60763c2d98fb02d67d06ddac86",
+                    "location": {
+                      "path": "Pricing › Standard › gpt-6-astra › Long context 30m write",
+                      "offset": 1522,
+                      "excerpt": "$25.00",
+                      "anchors": [
+                        {
+                          "offset": 254,
+                          "excerpt": "Flagship models"
+                        },
+                        {
+                          "offset": 279,
+                          "excerpt": "For models and service tiers with **Long** rates, use **Short** for requests with up to 272,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request."
+                        },
+                        {
+                          "offset": 521,
+                          "excerpt": "Speed"
+                        },
+                        {
+                          "offset": 532,
+                          "excerpt": "    Prices per 1M tokens."
+                        },
+                        {
+                          "offset": 563,
+                          "excerpt": "Standard"
+                        },
+                        {
+                          "offset": 581,
+                          "excerpt": "### Standard pricing data"
+                        },
+                        {
+                          "offset": 815,
+                          "excerpt": "Long context 30m write"
+                        },
+                        {
+                          "offset": 1436,
+                          "excerpt": "| gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | $20.00 | $75.00 | $2.00 | $25.00 | $50.00 |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_12h",
+                  "disposition": "unsupported",
+                  "condition": {
+                    "inputTokens": {
+                      "gt": 272000
+                    }
+                  },
+                  "validUntil": "2026-12-21T03:06:40Z",
                   "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
                   "provenance": {
                     "source": "openai-model-page",
@@ -3480,23 +3690,61 @@
                 },
                 {
                   "component": "cache_write_12h",
-                  "disposition": "unsupported",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "50.00",
+                  "currency": "USD",
                   "condition": {
                     "inputTokens": {
                       "gt": 272000
                     }
                   },
-                  "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
+                  "validFrom": "2026-12-21T03:06:40Z",
                   "provenance": {
-                    "source": "openai-model-page",
-                    "url": "https://developers.openai.com/api/docs/models/gpt-6-astra",
-                    "readAt": "2026-11-23T10:55:12Z",
-                    "reader": "openai@0.3.0",
-                    "evidence": "1c863a98e63101be028d572039b5b95ed5ba102f799eb63aaf77865532b1404b",
+                    "source": "openai-pricing-markdown",
+                    "url": "https://developers.openai.com/api/docs/pricing.md",
+                    "readAt": "2026-12-21T03:05:57Z",
+                    "reader": "openai@0.6.0",
+                    "evidence": "989a130e835d578177551c3cad14b97d1294fa60763c2d98fb02d67d06ddac86",
                     "location": {
-                      "path": "GPT-6 Astra › Pricing › long-context note",
-                      "offset": 373713,
-                      "excerpt": "Prompts with more than 272K input tokens are priced at 2x input and cache rates and 1.5x output for the full request."
+                      "path": "Pricing › Standard › gpt-6-astra › Long context 12h write",
+                      "offset": 1531,
+                      "excerpt": "$50.00",
+                      "anchors": [
+                        {
+                          "offset": 254,
+                          "excerpt": "Flagship models"
+                        },
+                        {
+                          "offset": 279,
+                          "excerpt": "For models and service tiers with **Long** rates, use **Short** for requests with up to 272,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request."
+                        },
+                        {
+                          "offset": 521,
+                          "excerpt": "Speed"
+                        },
+                        {
+                          "offset": 532,
+                          "excerpt": "    Prices per 1M tokens."
+                        },
+                        {
+                          "offset": 563,
+                          "excerpt": "Standard"
+                        },
+                        {
+                          "offset": 581,
+                          "excerpt": "### Standard pricing data"
+                        },
+                        {
+                          "offset": 840,
+                          "excerpt": "Long context 12h write"
+                        },
+                        {
+                          "offset": 1436,
+                          "excerpt": "| gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | $20.00 | $75.00 | $2.00 | $25.00 | $50.00 |"
+                        }
+                      ]
                     },
                     "dateRule": "undated"
                   }
@@ -5787,6 +6035,92 @@
                       "gt": 272000
                     }
                   },
+                  "validUntil": "2026-12-21T03:06:40Z",
+                  "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
+                  "provenance": {
+                    "source": "openai-model-page",
+                    "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+                    "readAt": "2026-11-23T10:55:13Z",
+                    "reader": "openai@0.3.0",
+                    "evidence": "9f2514d9f660bdaa3f646844e5a77a04b4519f7d548584104d5c50a8e77ec70e",
+                    "location": {
+                      "path": "GPT-6.2 Astra › Pricing › long-context note",
+                      "offset": 373530,
+                      "excerpt": "For requests with more than 272K input tokens, input and cache rates double and output costs 1.5 times the short-context rate for the full request."
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_30m",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "20.00",
+                  "currency": "USD",
+                  "condition": {
+                    "inputTokens": {
+                      "gt": 272000
+                    }
+                  },
+                  "validFrom": "2026-12-21T03:06:40Z",
+                  "provenance": {
+                    "source": "openai-pricing-markdown",
+                    "url": "https://developers.openai.com/api/docs/pricing.md",
+                    "readAt": "2026-12-21T03:05:57Z",
+                    "reader": "openai@0.6.0",
+                    "evidence": "989a130e835d578177551c3cad14b97d1294fa60763c2d98fb02d67d06ddac86",
+                    "location": {
+                      "path": "Pricing › Standard › gpt-6.2-astra › Long context 30m write",
+                      "offset": 1418,
+                      "excerpt": "$20.00",
+                      "anchors": [
+                        {
+                          "offset": 254,
+                          "excerpt": "Flagship models"
+                        },
+                        {
+                          "offset": 279,
+                          "excerpt": "For models and service tiers with **Long** rates, use **Short** for requests with up to 272,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request."
+                        },
+                        {
+                          "offset": 521,
+                          "excerpt": "Speed"
+                        },
+                        {
+                          "offset": 532,
+                          "excerpt": "    Prices per 1M tokens."
+                        },
+                        {
+                          "offset": 563,
+                          "excerpt": "Standard"
+                        },
+                        {
+                          "offset": 581,
+                          "excerpt": "### Standard pricing data"
+                        },
+                        {
+                          "offset": 815,
+                          "excerpt": "Long context 30m write"
+                        },
+                        {
+                          "offset": 1331,
+                          "excerpt": "| gpt-6.2-astra | $8.00 | $40.00 | $0.40 | $10.00 | $20.00 | $16.00 | $60.00 | $0.80 | $20.00 | $40.00 |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_12h",
+                  "disposition": "unsupported",
+                  "condition": {
+                    "inputTokens": {
+                      "gt": 272000
+                    }
+                  },
+                  "validUntil": "2026-12-21T03:06:40Z",
                   "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
                   "provenance": {
                     "source": "openai-model-page",
@@ -5804,23 +6138,61 @@
                 },
                 {
                   "component": "cache_write_12h",
-                  "disposition": "unsupported",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "40.00",
+                  "currency": "USD",
                   "condition": {
                     "inputTokens": {
                       "gt": 272000
                     }
                   },
-                  "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
+                  "validFrom": "2026-12-21T03:06:40Z",
                   "provenance": {
-                    "source": "openai-model-page",
-                    "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
-                    "readAt": "2026-11-23T10:55:13Z",
-                    "reader": "openai@0.3.0",
-                    "evidence": "9f2514d9f660bdaa3f646844e5a77a04b4519f7d548584104d5c50a8e77ec70e",
+                    "source": "openai-pricing-markdown",
+                    "url": "https://developers.openai.com/api/docs/pricing.md",
+                    "readAt": "2026-12-21T03:05:57Z",
+                    "reader": "openai@0.6.0",
+                    "evidence": "989a130e835d578177551c3cad14b97d1294fa60763c2d98fb02d67d06ddac86",
                     "location": {
-                      "path": "GPT-6.2 Astra › Pricing › long-context note",
-                      "offset": 373530,
-                      "excerpt": "For requests with more than 272K input tokens, input and cache rates double and output costs 1.5 times the short-context rate for the full request."
+                      "path": "Pricing › Standard › gpt-6.2-astra › Long context 12h write",
+                      "offset": 1427,
+                      "excerpt": "$40.00",
+                      "anchors": [
+                        {
+                          "offset": 254,
+                          "excerpt": "Flagship models"
+                        },
+                        {
+                          "offset": 279,
+                          "excerpt": "For models and service tiers with **Long** rates, use **Short** for requests with up to 272,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request."
+                        },
+                        {
+                          "offset": 521,
+                          "excerpt": "Speed"
+                        },
+                        {
+                          "offset": 532,
+                          "excerpt": "    Prices per 1M tokens."
+                        },
+                        {
+                          "offset": 563,
+                          "excerpt": "Standard"
+                        },
+                        {
+                          "offset": 581,
+                          "excerpt": "### Standard pricing data"
+                        },
+                        {
+                          "offset": 840,
+                          "excerpt": "Long context 12h write"
+                        },
+                        {
+                          "offset": 1331,
+                          "excerpt": "| gpt-6.2-astra | $8.00 | $40.00 | $0.40 | $10.00 | $20.00 | $16.00 | $60.00 | $0.80 | $20.00 | $40.00 |"
+                        }
+                      ]
                     },
                     "dateRule": "undated"
                   }
@@ -6991,6 +7363,7 @@
                       "lte": 272000
                     }
                   },
+                  "validUntil": "2026-12-21T03:06:40Z",
                   "reason": "The page's HTML states no 12-hour cache write price for gpt-6-sol: its serialized row holds the input, cached input, 30-minute write and output prices only, and the table renders its first rows alone. No price is entered.",
                   "provenance": {
                     "source": "openai-pricing",
@@ -7019,6 +7392,67 @@
                     },
                     "dateRule": "undated",
                     "note": "This table prices prompts of at most 272K input tokens; the model page prices longer prompts at 2x input and cache rates and 1.5x output for the full request. \"272K\" is read as 272,000."
+                  }
+                },
+                {
+                  "component": "cache_write_12h",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "5.00",
+                  "currency": "USD",
+                  "condition": {
+                    "inputTokens": {
+                      "lte": 272000
+                    }
+                  },
+                  "validFrom": "2026-12-21T03:06:40Z",
+                  "provenance": {
+                    "source": "openai-pricing-markdown",
+                    "url": "https://developers.openai.com/api/docs/pricing.md",
+                    "readAt": "2026-12-21T03:05:57Z",
+                    "reader": "openai@0.6.0",
+                    "evidence": "989a130e835d578177551c3cad14b97d1294fa60763c2d98fb02d67d06ddac86",
+                    "location": {
+                      "path": "Pricing › Standard › gpt-6-sol › Short context 12h write",
+                      "offset": 1686,
+                      "excerpt": "$5.00",
+                      "anchors": [
+                        {
+                          "offset": 254,
+                          "excerpt": "Flagship models"
+                        },
+                        {
+                          "offset": 279,
+                          "excerpt": "For models and service tiers with **Long** rates, use **Short** for requests with up to 272,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request."
+                        },
+                        {
+                          "offset": 521,
+                          "excerpt": "Speed"
+                        },
+                        {
+                          "offset": 532,
+                          "excerpt": "    Prices per 1M tokens."
+                        },
+                        {
+                          "offset": 563,
+                          "excerpt": "Standard"
+                        },
+                        {
+                          "offset": 581,
+                          "excerpt": "### Standard pricing data"
+                        },
+                        {
+                          "offset": 718,
+                          "excerpt": "Short context 12h write"
+                        },
+                        {
+                          "offset": 1639,
+                          "excerpt": "| gpt-6-sol | $2.00 | $10.00 | $0.20 | $2.50 | $5.00 | $4.00 | $15.00 | $0.40 | $5.00 | $10.00 |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
                   }
                 },
                 {
@@ -7275,6 +7709,92 @@
                       "gt": 272000
                     }
                   },
+                  "validUntil": "2026-12-21T03:06:40Z",
+                  "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
+                  "provenance": {
+                    "source": "openai-model-page",
+                    "url": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+                    "readAt": "2026-11-23T10:55:14Z",
+                    "reader": "openai@0.3.0",
+                    "evidence": "f28ea89c3002e09e4ceae2ce8c650108860054285147934976a0527e756b2f03",
+                    "location": {
+                      "path": "GPT-6 Sol › Pricing › long-context note",
+                      "offset": 374771,
+                      "excerpt": "Prompts with more than 272K input tokens are priced at 2x input and cache rates and 1.5x output for the full request."
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_30m",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "5.00",
+                  "currency": "USD",
+                  "condition": {
+                    "inputTokens": {
+                      "gt": 272000
+                    }
+                  },
+                  "validFrom": "2026-12-21T03:06:40Z",
+                  "provenance": {
+                    "source": "openai-pricing-markdown",
+                    "url": "https://developers.openai.com/api/docs/pricing.md",
+                    "readAt": "2026-12-21T03:05:57Z",
+                    "reader": "openai@0.6.0",
+                    "evidence": "989a130e835d578177551c3cad14b97d1294fa60763c2d98fb02d67d06ddac86",
+                    "location": {
+                      "path": "Pricing › Standard › gpt-6-sol › Long context 30m write",
+                      "offset": 1719,
+                      "excerpt": "$5.00",
+                      "anchors": [
+                        {
+                          "offset": 254,
+                          "excerpt": "Flagship models"
+                        },
+                        {
+                          "offset": 279,
+                          "excerpt": "For models and service tiers with **Long** rates, use **Short** for requests with up to 272,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request."
+                        },
+                        {
+                          "offset": 521,
+                          "excerpt": "Speed"
+                        },
+                        {
+                          "offset": 532,
+                          "excerpt": "    Prices per 1M tokens."
+                        },
+                        {
+                          "offset": 563,
+                          "excerpt": "Standard"
+                        },
+                        {
+                          "offset": 581,
+                          "excerpt": "### Standard pricing data"
+                        },
+                        {
+                          "offset": 815,
+                          "excerpt": "Long context 30m write"
+                        },
+                        {
+                          "offset": 1639,
+                          "excerpt": "| gpt-6-sol | $2.00 | $10.00 | $0.20 | $2.50 | $5.00 | $4.00 | $15.00 | $0.40 | $5.00 | $10.00 |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_12h",
+                  "disposition": "unsupported",
+                  "condition": {
+                    "inputTokens": {
+                      "gt": 272000
+                    }
+                  },
+                  "validUntil": "2026-12-21T03:06:40Z",
                   "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
                   "provenance": {
                     "source": "openai-model-page",
@@ -7292,23 +7812,61 @@
                 },
                 {
                   "component": "cache_write_12h",
-                  "disposition": "unsupported",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "10.00",
+                  "currency": "USD",
                   "condition": {
                     "inputTokens": {
                       "gt": 272000
                     }
                   },
-                  "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
+                  "validFrom": "2026-12-21T03:06:40Z",
                   "provenance": {
-                    "source": "openai-model-page",
-                    "url": "https://developers.openai.com/api/docs/models/gpt-6-sol",
-                    "readAt": "2026-11-23T10:55:14Z",
-                    "reader": "openai@0.3.0",
-                    "evidence": "f28ea89c3002e09e4ceae2ce8c650108860054285147934976a0527e756b2f03",
+                    "source": "openai-pricing-markdown",
+                    "url": "https://developers.openai.com/api/docs/pricing.md",
+                    "readAt": "2026-12-21T03:05:57Z",
+                    "reader": "openai@0.6.0",
+                    "evidence": "989a130e835d578177551c3cad14b97d1294fa60763c2d98fb02d67d06ddac86",
                     "location": {
-                      "path": "GPT-6 Sol › Pricing › long-context note",
-                      "offset": 374771,
-                      "excerpt": "Prompts with more than 272K input tokens are priced at 2x input and cache rates and 1.5x output for the full request."
+                      "path": "Pricing › Standard › gpt-6-sol › Long context 12h write",
+                      "offset": 1727,
+                      "excerpt": "$10.00",
+                      "anchors": [
+                        {
+                          "offset": 254,
+                          "excerpt": "Flagship models"
+                        },
+                        {
+                          "offset": 279,
+                          "excerpt": "For models and service tiers with **Long** rates, use **Short** for requests with up to 272,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request."
+                        },
+                        {
+                          "offset": 521,
+                          "excerpt": "Speed"
+                        },
+                        {
+                          "offset": 532,
+                          "excerpt": "    Prices per 1M tokens."
+                        },
+                        {
+                          "offset": 563,
+                          "excerpt": "Standard"
+                        },
+                        {
+                          "offset": 581,
+                          "excerpt": "### Standard pricing data"
+                        },
+                        {
+                          "offset": 840,
+                          "excerpt": "Long context 12h write"
+                        },
+                        {
+                          "offset": 1639,
+                          "excerpt": "| gpt-6-sol | $2.00 | $10.00 | $0.20 | $2.50 | $5.00 | $4.00 | $15.00 | $0.40 | $5.00 | $10.00 |"
+                        }
+                      ]
                     },
                     "dateRule": "undated"
                   }
