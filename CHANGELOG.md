@@ -218,6 +218,9 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
 
 ### Repository
 
+- Save coverage history only after verifying the complete report belongs to this run.
+  Keep confirmed changes in the counts after the automatic release.
+
 - Check the exact charge, estimate and booked amount against the underlying rates
   in both clients. Probe context thresholds and the last millisecond before
   previously unsupported components become billable.

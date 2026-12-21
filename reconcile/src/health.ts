@@ -208,6 +208,8 @@ export function healthMarkdown(h: Health): string {
     );
   lines.push(
     "",
+    `Actionable groups — ${h.groups.confirmed} confirmed, ${h.groups.review} for review.`,
+    "",
     "An observed price has comparable units, conditions and evidence. A changed price still needs reconciliation. Eligible checks may disagree. See `health.json` for each rate and `discovery.md` for the candidate list.",
     "",
   );
@@ -331,10 +333,13 @@ export function reportHealth(runDir: string, plan: Plan, ctx: RenderContext, pre
   const run = loadRun(runDir);
   const candidates = discover(run, catalog, plan);
   const h = assess(plan, catalog, ctx.runUrl, candidates, previous);
-  for (const partition of ["confirmed", "review"]) {
+  for (const partition of ["confirmed", "review"] as const) {
     const file = join(runDir, partition, "summary.json");
     if (!existsSync(file)) continue;
     const s = JSON.parse(readFileSync(file, "utf8"));
+    // After publication the review job reconciles against the new main.
+    // Count actionable groups from each original build, including rejected ones.
+    h.groups[partition] = s.applied.length + s.skipped.length;
     if (s.hasChanges && !s.check?.passed)
       h.failures.push(`The ${partition} tree did not pass its checks.`);
     if (s.skipped.length)

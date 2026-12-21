@@ -98,6 +98,13 @@ try {
   assert.ok(existsSync(join(assets, "public")));
   assert.equal(git("rev-parse", "origin/main"), git("rev-parse", `data-v${version}`));
   smoke(assets, version);
+  // Reconcile the original collection against the newly published main,
+  // exactly as the review job does. The original proposal still counts.
+  cli("plan", "--run", run.runDir, "--now", NOW);
+  cli("issues", "--run", run.runDir);
+  const health = JSON.parse(readFileSync(join(run.runDir, "health.json"), "utf8"));
+  assert.equal(health.version, version);
+  assert.equal(health.groups.confirmed, 1);
   const published = await load(readFileSync(join(assets, "catalog.json")));
   const request = (at: string) =>
     price(published, {

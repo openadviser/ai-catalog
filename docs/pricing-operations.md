@@ -11,6 +11,9 @@ The **Check pricing coverage and delivery** summary shows the collection time, v
 outcomes. Download the `catalog-health` artifact for the per-rate detail. GitHub retains the run
 artifacts for 90 days. The next production run reads the latest available report from this workflow
 on `main`. Preview reports have a different name and never advance the production counters.
+A failed delivery with a complete report preserves the coverage data and resets the streak.
+A missing or partial download fails the job and leaves the last usable report in place.
+The next successful run starts a new streak.
 
 | Signal                  | Meaning and response                                                                                                                                                                                                                                   |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -22,7 +25,9 @@ on `main`. Preview reports have a different name and never advance the productio
 | Delivery                | The required jobs, checked changes, PR state and publication must agree. A held branch, rejected check, missing report or pending publication needs attention. Dry runs skip repository writes.                                                        |
 
 `health.json` tracks when each current candidate was first seen, provider recovery time after
-degradation, consecutive successful deliveries, and proposal counts. Compare first sight with the
+degradation, consecutive successful deliveries, and proposal counts. Each build contributes its
+actionable groups, including any that could not be applied. Confirmed groups still count after a
+successful release removes them from the review comparison. Compare first sight with the
 review decision and compare confirmed groups with all proposed groups before changing the policy.
 A successful dispatch counts as a delivery. It does not show that the daily schedule ran.
 
