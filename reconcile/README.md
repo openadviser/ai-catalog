@@ -30,6 +30,7 @@ node reconcile/src/cli.ts issues --run <dir>
 node reconcile/src/cli.ts release-prepare --dir <dir>
 node reconcile/src/cli.ts release-seal --dir <dir>
 node reconcile/src/github.ts propose|issues|release …
+node reconcile/src/monitor.ts history|finish|watch
 ```
 
 `update.yml` runs these in order:
@@ -38,6 +39,9 @@ node reconcile/src/github.ts propose|issues|release …
 2. `github.ts propose --partition confirmed`, then the release workflow;
 3. `baseline`, `plan`, `build --partition review --commit`, `npm run check`, `seal`, `issues`;
 4. `github.ts propose --partition review` and `github.ts issues`.
+5. `monitor.ts finish` checks delivery and records outcomes in `catalog-health`. The next run's
+   `history` reads it before rendering issues. A separate workflow invokes `watch` every six hours.
+   See [pricing operations](../docs/pricing-operations.md).
 
 ## A local dry run
 
@@ -60,6 +64,17 @@ The local check is the tree's data check; the workflow runs the full `npm run ch
 
 ## The tests
 
+After `npm ci` and `composer --working-dir=clients/php install`, run these from the root.
+
+```sh
+node scripts/check-clients.ts data
+node reconcile/test/rehearse.ts
+```
+
+The first command compares actual loader results, prices, rounding and basis replay in both
+clients. The second uses a temporary repository, a file-only Git remote and a local stand-in for
+GitHub to exercise a confirmed merge, publication, retry and historical pricing. It needs no keys.
+
 - `test/reconcile.test.ts` — the reconciler on the saved pages, mutated and read by the real readers.
   Mutations change a price, remove a tracked row per provider, or change an acknowledged observation.
   - one scenario per class;
@@ -71,5 +86,5 @@ The local check is the tree's data check; the workflow runs the full `npm run ch
   its evidence; the release restamp; the excerpt check; the JSON parser and both cross-check readers;
   the workflows' shape and command order; and the dry run on saved evidence.
 
-All of them run on the seed: the frozen seed catalog and each URL's earliest saved body. They run inside
+The reconciliation and unit tests above run on the seed: the frozen seed catalog and each URL's earliest saved body. They run inside
 the update's own check, so they must not move with the data the update job changes.

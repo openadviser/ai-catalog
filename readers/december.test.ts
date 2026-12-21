@@ -6,8 +6,10 @@ import { join } from "node:path";
 import { brotliDecompressSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildPartition } from "../reconcile/src/apply.ts";
+import { discover } from "../reconcile/src/discovery.ts";
 import { type Catalog, currentFacts } from "../reconcile/src/model.ts";
 import { loadRun, planRun, readAll, sha256 } from "../reconcile/src/run.ts";
+import { collectDiscovery } from "./discovery.ts";
 
 const bytes = readFileSync(new URL("./fixtures/december-2026.json.br", import.meta.url));
 const { catalog, runs, bodies } = JSON.parse(brotliDecompressSync(bytes).toString()) as {
@@ -36,6 +38,7 @@ async function replay(day: string, mutations: Record<string, (s: string) => stri
   await readAll({
     runDir,
     live: true,
+    discovery: false,
     catalog,
     env: {},
     now: () => new Date(time),
@@ -129,6 +132,79 @@ describe("December provider reports", () => {
       expect(plan.items.some((i) => i.subject.provider === "elevenlabs" && i.blocks)).toBe(false);
     },
   );
+  it("extracts cited model, routing and billing leads without adding prices", async () => {
+    const { run, plan } = await replay("21");
+    const candidates = discover(run, catalog, plan);
+    const astra = candidates.filter((c) => c.name === "gpt-6.3-astra");
+    expect(astra).toHaveLength(1);
+    expect(astra[0]?.kind).toBe("model");
+    expect(candidates.some((c) => c.kind === "lifecycle" && c.name.includes("Argon"))).toBe(true);
+    expect(
+      candidates.some(
+        (c) => c.kind === "notice" && /^Starting January 12, 2027.*1\.25x/.test(c.name),
+      ),
+    ).toBe(true);
+    expect(candidates.some((c) => c.kind === "product" && c.provider === "elevenlabs")).toBe(true);
+    for (const candidate of candidates) {
+      expect(candidate.evidence.length).toBeGreaterThan(0);
+      for (const e of candidate.evidence) {
+        expect(
+          run
+            .lookup(e.evidence)
+            ?.subarray(e.offset, e.offset + Buffer.byteLength(e.excerpt))
+            .toString(),
+        ).toBe(e.excerpt);
+      }
+    }
+    expect(discover({ ...run, lookup: () => Buffer.from("changed") }, catalog, plan)).toEqual([]);
+  });
+  it("deduplicates official listings, filters outdated changes and flags unreadable notices", async () => {
+    const { run, plan, time } = await replay("21");
+    const report = run.reports.find((r) => r.provider === "openai");
+    if (!report) throw new Error("Missing OpenAI report");
+    const count = report.readings.length;
+    const added = [
+      "## Current models",
+      "- [Astra](/api/docs/models/gpt-6.3-astra.md)",
+      "- [Luna](/api/docs/models/gpt-6-luna.md)",
+      "## Deprecated models",
+      "- [Old](/api/docs/models/gpt-old.md)",
+    ].join("\n");
+    const changes = [
+      "## December, 2026",
+      "### December 20",
+      "Pricing for model gpt-6.3-astra is $2 per million tokens.",
+      "## August, 2026",
+      "### August 1",
+      "Old pricing for model gpt-old is $5 per million tokens.",
+    ].join("\n");
+    await collectDiscovery(report, join(run.runDir, "evidence"), async (url) => ({
+      requestedUrl: url,
+      finalUrl: url,
+      retrievedAt: time,
+      status: 200,
+      hops: [],
+      bytes: Buffer.from(
+        url.endsWith("all.md") ? added : url.endsWith("changelog.md") ? changes : "Unknown layout",
+      ),
+    }));
+    expect(report.readings.slice(count)).toMatchObject([
+      {
+        outcome: "unreadable",
+        source: "openai-deprecations",
+        reasons: [{ code: "discovery-unavailable" }],
+      },
+    ]);
+    const leads = discover(run, catalog, plan).filter((c) => c.provider === "openai");
+    const astra = leads.filter((c) => c.name === "gpt-6.3-astra");
+    expect(astra).toHaveLength(1);
+    expect(astra[0]?.evidence.map((e) => e.source).sort()).toEqual([
+      "openai-listing",
+      "openai-pricing",
+    ]);
+    expect(leads.some((c) => c.name === "gpt-6-luna" || c.name.includes("gpt-old"))).toBe(false);
+    expect(leads.some((c) => c.name.startsWith("2026-12-20 · Pricing for"))).toBe(true);
+  });
   it("refuses a partial Short/Long table, a changed cache range and an unverified route", async () => {
     const { plan, matched } = await replay("21", {
       "openai-pricing": (s) => s.replace('data-rate-context="long"', 'data-rate-context="other"'),

@@ -2,7 +2,7 @@
 // pushed to is never closed, deleted or force-pushed, on either partition; the force-push is
 // leased on the head that was checked; and a remote that cannot be listed is an error, never
 // an empty answer.
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -18,6 +18,7 @@ interface Remote {
   /** The remote branch's commit authors and committers, or undefined when it does not exist. */
   branchEmails?: string[];
   openPr?: boolean;
+  body?: string;
   /** A newer pull request from a fork branch of the same name, listed first. */
   forkPr?: boolean;
   /** ls-remote fails (auth, network). */
@@ -44,6 +45,7 @@ function shell(remote: Remote, calls: string[]): Shell {
           ? [
               {
                 number: 7,
+                body: remote.body ?? "",
                 html_url: "https://x.test/pull/7",
                 head: { repo: { full_name: "openadviser/ai-catalog" } },
               },
@@ -148,10 +150,11 @@ describe("a branch only the workflow has pushed to", () => {
     const base = shell({ branchEmails: [BOT, BOT], openPr: true }, calls);
     const sh: Shell = {
       ...base,
-      tryGitAuth: (args) =>
-        args[0] === "push"
-          ? (calls.push(`git ${args.join(" ")}`), undefined)
-          : base.tryGitAuth(args),
+      tryGitAuth: (args) => {
+        if (args[0] !== "push") return base.tryGitAuth(args);
+        calls.push(`git ${args.join(" ")}`);
+        return undefined;
+      },
     };
     propose(runDir("review", false), "review", sh);
     expect(calls.some((c) => c.startsWith("gh pr close"))).toBe(false);
@@ -179,6 +182,67 @@ describe("a branch only the workflow has pushed to", () => {
     expect(calls.find((c) => c.startsWith("gh pr merge"))).toContain(
       `--match-head-commit ${COMMIT}`,
     );
+  });
+});
+
+describe("incomplete reads and checks", () => {
+  const old = "ab".repeat(12);
+  const prior = {
+    openPr: true,
+    branchEmails: [BOT, BOT],
+    body: `<!-- ai-catalog:proposals ${old},${"ef".repeat(12)} -->`,
+  };
+  const change = (dir: string, part: string, fields: object) => {
+    const file = join(dir, part, "summary.json");
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf8")), ...fields }));
+  };
+  for (const hasChanges of [true, false]) {
+    it(`preserves a previous PR when the next review is ${hasChanges ? "partial" : "empty"}`, () => {
+      const calls: string[] = [];
+      const dir = runDir("review", hasChanges);
+      change(dir, "review", {
+        slots: { incomplete: true, covered: [old], proposed: hasChanges ? [old] : [] },
+      });
+      propose(dir, "review", shell(prior, calls));
+      expect(destructive(calls)).toEqual([]);
+      expect(calls.some((c) => c.includes("pr edit"))).toBe(false);
+      expect(calls.some((c) => c.includes(`statuses/${HEAD}`) && c.includes("state=failure"))).toBe(
+        true,
+      );
+    });
+  }
+  it("can close the review once both previous prices are verified, despite an unrelated gap", () => {
+    const calls: string[] = [];
+    const dir = runDir("review", false);
+    change(dir, "review", {
+      slots: { incomplete: true, covered: [old, "ef".repeat(12)], proposed: [] },
+    });
+    propose(dir, "review", shell(prior, calls));
+    expect(calls.some((c) => c.includes("pr close 7"))).toBe(true);
+  });
+  it("reports failed checks without auto-merging or losing the evidence", () => {
+    const calls: string[] = [];
+    const dir = runDir("confirmed", true);
+    change(dir, "confirmed", { check: { passed: false, tree: TREE } });
+    propose(dir, "confirmed", shell({}, calls));
+    expect(calls.some((c) => c.includes("state=failure"))).toBe(true);
+    expect(calls.some((c) => c.includes("pr merge"))).toBe(false);
+  });
+  it("refuses a different checked tree before pushing", () => {
+    const calls: string[] = [];
+    const dir = runDir("confirmed", true);
+    change(dir, "confirmed", { check: { passed: true, tree: "other" } });
+    expect(() => propose(dir, "confirmed", shell({}, calls))).toThrow(/different tree/);
+    expect(destructive(calls)).toEqual([]);
+  });
+  it("opens a new review as a draft, and refuses a dry-run writer", () => {
+    const calls: string[] = [];
+    propose(runDir("review", true), "review", shell({}, calls));
+    expect(calls.some((c) => c.includes("pr create") && c.includes("--draft"))).toBe(true);
+    process.env.DRY_RUN = "true";
+    const quiet: string[] = [];
+    expect(() => propose(runDir("review", true), "review", shell({}, quiet))).toThrow(/Dry run/);
+    expect(quiet).toEqual([]);
   });
 });
 
@@ -217,6 +281,7 @@ it("a remote that cannot be listed is an error, never an absent branch", () => {
 
 describe("unreadable source issues", () => {
   interface IssuePlan {
+    alerts?: { marker: string; title: string; body: string; action: "open" | "hold" | "close" }[];
     findings: { title: string; marker: string; open: boolean; body: string };
     unreadable: { source: string; title: string; marker: string; body: string }[];
     notConfigured: { source: string; marker: string; env?: string }[];
@@ -249,7 +314,7 @@ describe("unreadable source issues", () => {
       calls.push(`${cmd} ${args.join(" ")}`);
       const path = args.find((a) => a.includes("/issues?"));
       if (cmd === "gh" && args[0] === "api" && path !== undefined)
-        return path.includes("labels=source-unreadable")
+        return path.includes("labels=source-unreadable") || path.includes("labels=catalog-review")
           ? JSON.stringify(
               // Two pages, as `--paginate --slurp` returns them: the workflow's issue on the second.
               [open.slice(0, -1), open.slice(-1)].map((page) =>
@@ -272,6 +337,35 @@ describe("unreadable source issues", () => {
       tryGitAuth: (args) => answer("git", args),
     };
   }
+
+  it("deduplicates scoped bot alerts and only comments on a changed fingerprint", () => {
+    const marker = "<!-- ai-catalog:coverage:openai -->";
+    const body = `${marker}\n<!-- fingerprint:${"a".repeat(64)} -->\nissue`;
+    const footer = "[Latest collection and evidence](url) · 2026-12-21T00:00:00Z · data-v1";
+    const alert = { title: "openai", marker, body: `${body}\n${footer}`, action: "open" as const };
+    const run = (action: "open" | "close" | "hold", prior: string, author?: string) => {
+      const calls: string[] = [];
+      issues(
+        issuesDir({ alerts: [{ ...alert, action }] }),
+        issueShell(
+          [{ number: 17, title: "openai", body: prior, ...(author ? { author } : {}) }],
+          calls,
+        ),
+      );
+      return calls.filter((c) => c.startsWith("gh issue "));
+    };
+    expect(run("open", alert.body)).toEqual([]);
+    expect(run("open", alert.body.replace("(url)", "(older)").replace("T00:", "T01:"))).toEqual([]);
+    expect(run("open", alert.body.replace("-21T", "-20T")).map((c) => c.split(" ")[2])).toEqual([
+      "edit",
+    ]);
+    expect(run("open", `${body} more`).map((c) => c.split(" ")[2])).toEqual(["edit"]);
+    expect(run("open", marker).map((c) => c.split(" ")[2])).toEqual(["comment", "edit"]);
+    expect(run("open", body, "someone").map((c) => c.split(" ")[2])).toEqual(["create"]);
+    expect(run("hold", body)).toEqual([]);
+    expect(run("close", body).map((c) => c.split(" ")[2])).toEqual(["close"]);
+    expect(run("close", body, "someone")).toEqual([]);
+  });
 
   it("an issue anyone else opened is never taken for the workflow's own, even labelled and marked", () => {
     const calls: string[] = [];

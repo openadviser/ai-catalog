@@ -72,6 +72,10 @@ fields to the day it is released.
 
 ## Releasing
 
+The [release checks](pricing-operations.md#verify-the-published-version) load the candidate in
+both clients before publication. A separate read-only job then downloads the published assets,
+compares them with the tag and checks the exact released version in both clients.
+
 [`release.yml`](../.github/workflows/release.yml) publishes the catalog on `main`. It runs:
 
 - on a push to `main` that changes `data/`;

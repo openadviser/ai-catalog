@@ -172,7 +172,7 @@ function checkText(check: CheckResult | undefined, ctx: RenderContext): string {
     check.log !== undefined && !check.passed
       ? `\n\n<details><summary>Check log (tail)</summary>\n\n\`\`\`text\n${check.log.slice(-6000)}\n\`\`\`\n</details>`
       : "";
-  return `- **Check:** \`npm ci && npm run check\` **${check.passed ? "passed" : "failed"}**${where}, tree \`${check.tree}\`, in [this run](${ctx.runUrl}). Pull requests opened with \`GITHUB_TOKEN\` start no CI, so the update workflow runs the full check on the exact tree it proposes.${tail}`;
+  return `- **Check:** \`npm ci && npm run check\` **${check.passed ? "passed" : "failed"}**${where}, tree \`${check.tree}\`, in [this run](${ctx.runUrl}). The update workflow checks the proposed tree directly. It also runs the PHP suite and compares prices and replayed billing records across both clients.${tail}`;
 }
 
 function groupTitle(g: Group): string {

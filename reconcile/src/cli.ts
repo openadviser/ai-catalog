@@ -27,7 +27,8 @@ import { checkData, hashLine } from "../../scripts/check-data.ts";
 import { loadSchemas } from "../../scripts/schemas.ts";
 import { type BuiltPartition, buildPartition } from "./apply.ts";
 import { type Publication, publication } from "./github.ts";
-import type { Catalog, Plan } from "./model.ts";
+import { type Alert, type Health, reportHealth } from "./health.ts";
+import { type Catalog, effortGroup, factKey, lifecycleGroup, type Plan } from "./model.ts";
 import { planRelease, releaseNotes, taggedVersions } from "./release.ts";
 import {
   type CheckResult,
@@ -97,7 +98,57 @@ export function context(args: string[]): RenderContext {
   };
 }
 
+// Include stable, opaque identities near the top of a review PR so truncation
+// cannot turn a later incomplete read into a withdrawal of earlier proposals.
+function reviewSlots(plan: Plan, built: BuiltPartition, catalog: Catalog) {
+  const token = (key: string) => sha256(Buffer.from(key)).slice(0, 24);
+  const proposed = new Set<string>();
+  const covered = new Set(plan.observations.filter((o) => o.matches).map((o) => token(o.key)));
+  for (const item of plan.items) {
+    if (!item.op || !item.group || !built.applied.includes(item.group)) continue;
+    const s = item.subject;
+    const key =
+      s.tier && s.component && s.modelId && s.window
+        ? factKey({
+            provider: s.provider,
+            modelId: s.modelId,
+            tier: s.tier,
+            component: s.component,
+            condition: s.condition,
+            window: s.window,
+          })
+        : item.group;
+    proposed.add(token(key));
+    covered.add(token(key));
+  }
+  for (const p of catalog.providers) {
+    for (const m of p.models) {
+      for (const group of [effortGroup(p.id, m.id), lifecycleGroup(p.id, m.id)]) {
+        if (
+          !plan.items.some(
+            (i) =>
+              i.group === group ||
+              (i.blocks?.provider === p.id && (!i.blocks.modelId || i.blocks.modelId === m.id)),
+          ) &&
+          !plan.unreadable.some((u) => u.provider === p.id)
+        )
+          covered.add(token(group));
+      }
+    }
+  }
+  return {
+    proposed: [...proposed],
+    covered: [...covered],
+    incomplete:
+      plan.unreadable.length > 0 ||
+      plan.items.some((i) =>
+        ["reader", "excerpt", "tracked-not-read", "official-disagree"].includes(i.kind),
+      ),
+  };
+}
+
 export interface PartitionSummary {
+  slots?: ReturnType<typeof reviewSlots>;
   partition: Partition;
   hasChanges: boolean;
   applied: string[];
@@ -139,6 +190,7 @@ export function build(
     bodyOnly: built.bodyOnly,
     version: built.version,
     stamp,
+    ...(partition === "review" ? { slots: reviewSlots(plan, built, baseline) } : {}),
   };
   if (s.hasChanges) {
     const run = loadRun(runDir, root);
@@ -232,7 +284,10 @@ export function seal(
     skipped: built.skipped,
     bodyOnly: s.bodyOnly,
   };
-  const full = partitionBody(plan, partial, check, { ...ctx, ref: BRANCHES[partition] });
+  const marker = s.slots?.proposed.length
+    ? `<!-- ai-catalog:proposals ${s.slots.proposed.join(",")} -->\n`
+    : "";
+  const full = marker + partitionBody(plan, partial, check, { ...ctx, ref: BRANCHES[partition] });
   writeFileSync(join(dir, "full.md"), full);
   writeFileSync(join(dir, "body.md"), cap(full, ctx.runUrl, `${partition}/full.md`));
   writeFileSync(join(dir, "summary.json"), `${JSON.stringify(s, null, 2)}\n`);
@@ -240,6 +295,7 @@ export function seal(
 }
 
 export interface IssuePlan {
+  alerts: Alert[];
   findings: { title: string; marker: string; open: boolean; body: string };
   unreadable: { source: string; title: string; marker: string; body: string }[];
   /** Sources now not configured: their stale unreadable issues are closed, not opened. */
@@ -247,7 +303,7 @@ export interface IssuePlan {
 }
 
 /** Renders the findings issue and one issue per unreadable source. */
-export function issues(runDir: string, ctx: RenderContext): IssuePlan {
+export function issues(runDir: string, ctx: RenderContext, previous?: Health): IssuePlan {
   const plan = JSON.parse(readFileSync(join(runDir, "plan.json"), "utf8")) as Plan;
   const notApplied: { group: string; error: string }[] = [];
   for (const p of ["confirmed", "review"] as const) {
@@ -257,14 +313,15 @@ export function issues(runDir: string, ctx: RenderContext): IssuePlan {
   }
   const body = findingsBody(plan, ctx, notApplied);
   writeFileSync(join(runDir, "findings.md"), body);
-  const findingsCount = body.match(/^#### /gm)?.length ?? 0;
+  const { alerts } = reportHealth(runDir, plan, ctx, previous);
   const bySource = new Map<string, Plan["unreadable"]>();
   for (const u of plan.unreadable) bySource.set(u.source, [...(bySource.get(u.source) ?? []), u]);
   const out: IssuePlan = {
+    alerts,
     findings: {
       title: FINDINGS_TITLE,
       marker: FINDINGS_MARKER,
-      open: findingsCount > 0 || notApplied.length > 0,
+      open: notApplied.length > 0,
       body: cap(body, ctx.runUrl, "findings.md"),
     },
     unreadable: [...bySource].map(([source, list]) => ({
@@ -517,7 +574,13 @@ async function main(argv: string[]): Promise<void> {
       return;
     }
     case "issues": {
-      const plan = issues(resolve(need(args, "--run")), ctx);
+      const runDir = resolve(need(args, "--run"));
+      const prior = process.env.CATALOG_PREVIOUS_HEALTH;
+      const previous: Health | undefined =
+        prior && existsSync(prior) ? JSON.parse(readFileSync(prior, "utf8")) : undefined;
+      const plan = issues(runDir, ctx, previous);
+      console.log(readFileSync(join(runDir, "health.md"), "utf8"));
+      output("alerts", String(plan.alerts.filter((a) => a.action === "open").length));
       console.log(
         `findings issue: ${plan.findings.open ? "open" : "close"}; unreadable sources: ${plan.unreadable.length}; not configured: ${plan.notConfigured.length}`,
       );

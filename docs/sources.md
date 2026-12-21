@@ -40,6 +40,35 @@ misread. This is the page to read before you [add a source](adding-a-source.md).
 Model-list endpoints are free. The update job's API keys live in repository secrets, each optional per
 provider — a missing key makes that list `not-configured` for the run — and no paid call is ever made.
 
+## December 21, 2026 checks
+
+The [December replay](../readers/december.test.ts) tests the November catalog against saved
+public responses from December 15, 17, 20 and 21. Check the original pages again before accepting
+a new amount. The notices below explain the reader rules and remain subject to change.
+
+- [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing.md) expresses
+  cache writes as a range. A range must agree with the documented multipliers and the base price.
+  A changed multiplier or a missing qualification needs review.
+- [OpenAI pricing](https://developers.openai.com/api/docs/pricing) places short and long inputs
+  in separate contexts. Read only the explicit values for the same model, tier and context.
+  The newer layout leaves the short-input 12-hour write amount unstated for `gpt-6-astra` and
+  `gpt-6.1-sol`. Catalog maintainers retain those last verified amounts pending fresh evidence.
+  Estimated audio costs cannot replace the underlying token charge.
+- [Gemini deprecations](https://ai.google.dev/gemini-api/docs/deprecations.md.txt) and the
+  [model list](https://ai.google.dev/gemini-api/docs/models.md.txt) document the December 15
+  route from Argon to Carbon for existing projects. The route can corroborate an unchanged
+  price only. Availability, lifecycle and changed terms need review. The global
+  [pricing notice](https://ai.google.dev/gemini-api/docs/pricing.md.txt) for January 12, 2027
+  introduces cache-write billing. Keep it separate from prices already scheduled for January 1.
+- [ElevenLabs API pricing](https://elevenlabs.io/pricing/api) includes products outside the
+  tracked offerings. Report separately identified products for discovery and retain the blocking
+  checks on unrecognized or ambiguous identities.
+
+The [discovery reader](../readers/discovery.ts) records additional public listings, deprecations
+and change logs. The [candidate report](../reconcile/src/discovery.ts) deduplicates model IDs,
+checks source bytes, and includes relevant dated change log entries from the last 45 days.
+The tracker names beside a candidate help investigation and cannot authorize publication.
+
 ## Found while fetching (2026-11-04)
 
 ### Anthropic

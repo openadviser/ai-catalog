@@ -34,13 +34,14 @@ permissions: {}
 jobs:
   prepare:
     name: Restamp and check the release
-    if: github.repository == 'openadviser/ai-catalog'
+    if: github.repository == 'openadviser/ai-catalog' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
     outputs:
       action: ${{ steps.prepare.outputs.action }}
+      artifact: release-${{ github.run_id }}-${{ github.run_attempt }}
       version: ${{ steps.prepare.outputs.version }}
     steps:
       - name: Check out main as it is now, with its tags
@@ -64,8 +65,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node reconcile/src/cli.ts release-prepare --dir "$RUNNER_TEMP/release"
+      - name: Set up PHP for both client checks
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          ini-values: memory_limit=512M
+          coverage: none
       - name: Check the exact tree
-        run: npm run check
+        run: |
+          npm run check
+          composer --working-dir=clients/php install --prefer-dist --no-interaction --no-progress
+          composer --working-dir=clients/php check
+          node scripts/check-clients.ts data
       - name: Commit and hand over
         run: node reconcile/src/cli.ts release-seal --dir "$RUNNER_TEMP/release"
       - name: Keep the release
@@ -102,10 +113,56 @@ jobs:
       - name: Fetch the release
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: release-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ${{ needs.prepare.outputs.artifact }}
           path: ${{ runner.temp }}/release
       - name: Push, tag, upload, verify, publish
         env:
           GH_TOKEN: ${{ github.token }}
         # Node built-ins only: no npm code runs with this token.
         run: node reconcile/src/github.ts release --dir "$RUNNER_TEMP/release"
+
+  smoke:
+    name: Load the published catalog in TypeScript and PHP
+    needs: [prepare, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Set up PHP for both client checks
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          ini-values: memory_limit=512M
+          coverage: none
+      - name: Install both clients
+        run: |
+          npm ci
+          composer --working-dir=clients/php install --no-dev --prefer-dist --no-interaction --no-progress
+      - name: Download the published assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "data-v$VERSION" --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease)' | grep -Fx false
+          gh release download "data-v$VERSION" --pattern catalog.json --pattern catalog.json.sha256 --dir "$RUNNER_TEMP/published"
+      - name: Verify the tag, checksum, versions and historical prices
+        run: |
+          git show "refs/tags/data-v$VERSION:data/catalog.json" > "$RUNNER_TEMP/tagged.json"
+          git show "refs/tags/data-v$VERSION:data/catalog.json.sha256" > "$RUNNER_TEMP/tagged.sha256"
+          cmp "$RUNNER_TEMP/tagged.json" "$RUNNER_TEMP/published/catalog.json"
+          cmp "$RUNNER_TEMP/tagged.sha256" "$RUNNER_TEMP/published/catalog.json.sha256"
+          (cd "$RUNNER_TEMP/published" && sha256sum --check catalog.json.sha256)
+          node scripts/check-clients.ts "$RUNNER_TEMP/published" "$VERSION"

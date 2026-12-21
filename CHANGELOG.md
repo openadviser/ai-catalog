@@ -218,6 +218,11 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
 
 ### Repository
 
+- Read December provider layouts alongside earlier captures. Preserve known prices and date
+  boundaries on incomplete evidence. Report newly discovered models and vendor notices separately.
+- Measure active and upcoming price coverage, track delivery across runs and alert on missed checks.
+  Verify candidates and published assets in TypeScript and PHP. Rehearse a confirmed release in CI.
+
 - Restore review pull requests and issue filing on days without a confirmed merge.
   Put applied changes first, save full reports, retry transient reads and authenticate
   the genai-prices revision lookup with the read job's token.

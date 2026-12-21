@@ -34,6 +34,7 @@ const LABELS = {
 type Partition = "confirmed" | "review";
 
 interface PartitionSummary {
+  slots?: { proposed: string[]; covered: string[]; incomplete: boolean };
   partition: Partition;
   hasChanges: boolean;
   applied: string[];
@@ -178,24 +179,34 @@ function openPr(
   sh: Shell,
   repo: string,
   branch: string,
-): { number: number; url: string } | undefined {
+): { number: number; url: string; body: string } | undefined {
   const owner = repo.split("/")[0];
   const head = encodeURIComponent(`${owner}:${branch}`);
   const list = JSON.parse(
     sh.run("gh", ["api", `repos/${repo}/pulls?state=open&base=main&head=${head}&per_page=100`]),
-  ) as { number: number; html_url: string; head: { repo: { full_name: string } | null } }[];
+  ) as {
+    number: number;
+    html_url: string;
+    body?: string | null;
+    head: { repo: { full_name: string } | null };
+  }[];
   const own = list.find((p) => p.head.repo?.full_name === repo);
-  return own === undefined ? undefined : { number: own.number, url: own.html_url };
+  return own === undefined
+    ? undefined
+    : { number: own.number, url: own.html_url, body: own.body ?? "" };
 }
 
 export function propose(runDir: string, partition: Partition, sh: Shell = SHELL): void {
   const run = sh.run;
   const gitAuth = sh.gitAuth;
   const repo = env("GITHUB_REPOSITORY");
+  if (dryRun()) throw new Error("Dry runs do not write proposals");
+  output("delivery", "blocked");
   const branch = partition === "confirmed" ? "catalog/confirmed" : "catalog/review";
   const dir = join(runDir, partition);
   if (!existsSync(join(dir, "summary.json"))) {
     // Nothing was built: main's catalog is not the latest release yet (a release is pending).
+    output("delivery", "pending");
     console.log(`no ${partition} proposal in this run; pull requests are left as they are`);
     output("merged", "false");
     return;
@@ -220,6 +231,36 @@ export function propose(runDir: string, partition: Partition, sh: Shell = SHELL)
       ]);
     console.log(`${branch} has commits from a person; left as it is`);
     return;
+  }
+  if (existing && partition === "review" && s.slots) {
+    const previous = /^<!-- ai-catalog:proposals ([0-9a-f,]+) -->/
+      .exec(existing.body)?.[1]
+      ?.split(",");
+    const lost = previous
+      ? previous.some((key) => !s.slots?.covered.includes(key))
+      : s.slots.incomplete;
+    if (lost) {
+      console.log(
+        "The current read cannot account for every previous proposal. Keep the existing review and block publication.",
+      );
+      if (state.head)
+        run("gh", [
+          "api",
+          "--method",
+          "POST",
+          `repos/${repo}/statuses/${state.head}`,
+          "-f",
+          "state=failure",
+          "-f",
+          `context=${STATUS_CONTEXT}`,
+          "-f",
+          "description=Incomplete reread. Review retained until all prior changes are accounted for.",
+          "-f",
+          `target_url=${runUrl()}`,
+        ]);
+      output("delivery", "preserved");
+      return;
+    }
   }
   if (!s.hasChanges) {
     if (existing !== undefined) {
@@ -250,6 +291,7 @@ export function propose(runDir: string, partition: Partition, sh: Shell = SHELL)
       sh.tryRun("gh", ["pr", "close", String(existing.number), "--repo", repo]);
       console.log(`closed ${existing.url}`);
     }
+    output("delivery", "unchanged");
     return;
   }
   if (
@@ -259,6 +301,7 @@ export function propose(runDir: string, partition: Partition, sh: Shell = SHELL)
     s.check === undefined
   )
     throw new Error("the partition summary has changes but no sealed commit and check");
+  if (s.check.tree !== s.tree) throw new Error("The recorded check is for a different tree");
   verifyBundle(join(dir, "proposal.bundle"), s, sh);
   gitAuth(["fetch", "--quiet", "--no-tags", "origin", "+refs/heads/main:refs/remotes/origin/main"]);
   const main = run("git", ["rev-parse", "origin/main"]);
@@ -304,6 +347,7 @@ export function propose(runDir: string, partition: Partition, sh: Shell = SHELL)
       "main",
       "--head",
       branch,
+      ...(partition === "review" ? ["--draft"] : []),
       "--title",
       title,
       "--body-file",
@@ -311,6 +355,9 @@ export function propose(runDir: string, partition: Partition, sh: Shell = SHELL)
     ]);
     number = Number(url.split("/").pop());
   }
+  if (!Number.isSafeInteger(number) || number < 1)
+    throw new Error("GitHub did not return a PR number");
+  output("pr", String(number));
   run("gh", [
     "api",
     "--method",
@@ -343,9 +390,11 @@ export function propose(runDir: string, partition: Partition, sh: Shell = SHELL)
     ]);
     output("merged", "true");
   }
+  output("delivery", s.check.passed ? "proposed" : "rejected");
 }
 
 interface IssuePlan {
+  alerts?: { marker: string; title: string; body: string; action: "open" | "close" | "hold" }[];
   findings: { title: string; marker: string; open: boolean; body: string };
   unreadable: { source: string; title: string; marker: string; body: string }[];
   /** Sources now not configured: their stale unreadable issues are closed, not opened. */
@@ -424,6 +473,7 @@ function reasonLines(body: string): string {
 }
 
 export function issues(runDir: string, sh: Shell = SHELL): void {
+  if (dryRun()) throw new Error("Dry runs do not write issues");
   const repo = env("GITHUB_REPOSITORY");
   const plan = JSON.parse(readFileSync(join(runDir, "issues.json"), "utf8")) as IssuePlan;
   ensureLabel(sh, repo, LABELS.unreadable);
@@ -486,9 +536,62 @@ export function issues(runDir: string, sh: Shell = SHELL): void {
     ]);
   }
 
-  const findings = openIssues(sh, repo, LABELS.findings.name).find((i) =>
-    i.body.includes(plan.findings.marker),
-  );
+  const open = openIssues(sh, repo, LABELS.findings.name);
+  for (const alert of plan.alerts ?? []) {
+    if (alert.action === "hold") continue;
+    const found = open.find((i) => i.body.startsWith(alert.marker));
+    if (alert.action === "close") {
+      if (found)
+        sh.run("gh", [
+          "issue",
+          "close",
+          String(found.number),
+          "--repo",
+          repo,
+          "--comment",
+          `The latest collection has no remaining findings in this category. ${runUrl()}`,
+        ]);
+      continue;
+    }
+    const file = bodyFile(alert.body);
+    if (!found) {
+      sh.run("gh", [
+        "issue",
+        "create",
+        "--repo",
+        repo,
+        "--title",
+        alert.title,
+        "--label",
+        LABELS.findings.name,
+        "--body-file",
+        file,
+      ]);
+      continue;
+    }
+    const fingerprint = (body: string) => /<!-- fingerprint:([0-9a-f]{64}) -->/.exec(body)?.[1];
+    if (fingerprint(found.body) !== fingerprint(alert.body)) {
+      sh.run("gh", [
+        "issue",
+        "comment",
+        String(found.number),
+        "--repo",
+        repo,
+        "--body",
+        `Findings changed in ${runUrl()}. The issue description contains the current list.`,
+      ]);
+    }
+    // Manual retries on the same UTC day should not churn an unchanged queue.
+    // Keep overnight refreshes and all changed findings, coverage and versions.
+    const dated = (body: string) =>
+      body.replace(
+        /\[Latest collection and evidence\]\([^)]+\) · (\d{4}-\d\d-\d\d)T\S+ · data-v/,
+        "$1 · data-v",
+      );
+    if (dated(found.body) !== dated(alert.body))
+      sh.run("gh", ["issue", "edit", String(found.number), "--repo", repo, "--body-file", file]);
+  }
+  const findings = open.find((i) => i.body.includes(plan.findings.marker));
   if (plan.findings.open) {
     if (findings === undefined)
       sh.run("gh", [
@@ -521,7 +624,7 @@ export function issues(runDir: string, sh: Shell = SHELL): void {
       "--repo",
       repo,
       "--comment",
-      `No findings as of ${runUrl()}.`,
+      `No proposals remain blocked by validation. Provider findings are tracked separately. ${runUrl()}`,
     ]);
   }
 }

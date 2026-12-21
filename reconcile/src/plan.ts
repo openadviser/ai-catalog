@@ -601,7 +601,7 @@ export function reconcile(input: PlanInput): Plan {
         kind = "unpriced-reason";
       }
       let op: Op | undefined;
-      if (old.disposition === "priced" && reading.fact.disposition === "unsupported") {
+      if (old.disposition === "priced" && reading.fact.disposition !== "priced") {
         // A missing rendered cell may reappear. Keep the known price and
         // ask a person for evidence of withdrawal instead of proposing a deletion.
         reasons.push({

@@ -3,6 +3,8 @@
 **Prices, models and effort levels for AI APIs, read from the providers' own pages every day, cross-checked, and published as versioned JSON with dated rates.**
 
 [![CI](https://github.com/openadviser/ai-catalog/actions/workflows/ci.yml/badge.svg)](https://github.com/openadviser/ai-catalog/actions/workflows/ci.yml)
+[![Scheduled price checks](https://github.com/openadviser/ai-catalog/actions/workflows/update.yml/badge.svg?branch=main&event=schedule)](https://github.com/openadviser/ai-catalog/actions/workflows/update.yml)
+[![Catalog freshness](https://github.com/openadviser/ai-catalog/actions/workflows/freshness.yml/badge.svg?branch=main)](https://github.com/openadviser/ai-catalog/actions/workflows/freshness.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Catalog release](https://img.shields.io/github/v/release/openadviser/ai-catalog?filter=data-v*&label=catalog)](https://github.com/openadviser/ai-catalog/releases/latest)
 
@@ -232,12 +234,19 @@ flowchart LR
     release --> clients["Clients adopt<br/>when their owner says so"]
 ```
 
-A daily workflow reads each source, and a reader that cannot read its page reports it as unreadable,
-never as a zero. Every change is classed by how many independent sources agree:
+At 06:17 UTC the [daily job](https://github.com/openadviser/ai-catalog/actions/workflows/update.yml)
+checks official prices, model listings and changes to billing. Open its **Check pricing coverage and
+delivery** summary for active and upcoming rates, independent checks, missing prices and PR outcomes.
+The [freshness check](https://github.com/openadviser/ai-catalog/actions/workflows/freshness.yml)
+alerts after 36 hours without a production run. A successful delivery can still have
+[open findings](https://github.com/openadviser/ai-catalog/issues?q=is%3Aissue%20is%3Aopen).
 
-- a change the official page and an independent cross-check agree on, within ×1.5, merges by itself;
-- anything else waits for a person in a second pull request;
-- an unreadable source, or a fact the catalog holds that no source yields any more, opens an issue.
+- Only eligible, independently verified changes to an existing amount within the ×1.5 limit can merge
+  automatically. Both clients must accept the candidate.
+- New paid components, terms, units and model or lifecycle changes need a person. Complete proposals
+  appear in a draft PR. Discoveries and gaps with no applicable change appear in issues.
+- A missing row keeps its last known price. The daily report lists the last verification of each rate.
+  See [pricing operations](docs/pricing-operations.md) for what to check and how to recover.
 
 Releases are immutable and addressed by version. Each client decides for itself when to adopt a new one.
 See the [update policy](docs/update-policy.md) and [versioning](docs/versioning.md).

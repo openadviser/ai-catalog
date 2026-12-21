@@ -146,6 +146,7 @@ export async function scenario(
   const runDir = mkdtempSync(join(tmpdir(), "ai-catalog-scenario-"));
   await readAll({
     live: true,
+    discovery: false,
     runDir,
     root: ROOT,
     catalog,
