@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { ReadReport } from "@openadviser/ai-catalog-readers-kit";
+import { collectDiscovery } from "../../readers/discovery.ts";
 import {
   CROSS_CHECKS,
   type Fetcher,
@@ -52,6 +53,8 @@ export interface ReadAllOptions {
   catalog: unknown;
   env?: Record<string, string | undefined>;
   fetch?: Fetcher;
+  /** Older offline fixtures predate the public change logs. */
+  discovery?: boolean;
   /** Saved evidence directories for evidence mode, relative to `root`. */
   evidenceDirs?: string[];
   now?: () => Date;
@@ -104,6 +107,8 @@ export async function readAll(options: ReadAllOptions): Promise<Manifest> {
         ],
       };
     }
+    if (options.live && options.discovery !== false)
+      await collectDiscovery(report, storeDir, options.fetch);
     writeFileSync(
       join(options.runDir, "reports", `${id}.json`),
       `${JSON.stringify(report, null, 2)}\n`,
@@ -200,6 +205,8 @@ export function planRun(run: LoadedRun, catalogPath: string, now: string, root =
     now,
     lookup: run.lookup,
   });
+  // Baseline for reporting, even after a candidate has replaced data/catalog.json.
+  writeFileSync(join(run.runDir, "baseline.json"), bytes);
   writeFileSync(join(run.runDir, "plan.json"), `${JSON.stringify(plan, null, 2)}\n`);
   return plan;
 }

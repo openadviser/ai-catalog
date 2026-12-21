@@ -1101,8 +1101,17 @@ describe("the workflows", () => {
   const update = strip(readFileSync(join(ROOT, ".github/workflows/update.yml"), "utf8"));
   const release = strip(readFileSync(join(ROOT, ".github/workflows/release.yml"), "utf8"));
 
+  const freshness = strip(readFileSync(join(ROOT, ".github/workflows/freshness.yml"), "utf8"));
+  it("checks both clients on both candidates, the restamp and the downloaded release", () => {
+    expect(update.match(/node scripts\/check-clients\.ts data/g)).toHaveLength(2);
+    expect(release.match(/node scripts\/check-clients\.ts/g)).toHaveLength(2);
+    expect(release).toContain("sha256sum --check catalog.json.sha256");
+    expect(update).toContain("node reconcile/src/monitor.ts finish");
+    expect(freshness).toContain("node reconcile/src/monitor.ts watch");
+    expect(freshness).not.toContain("contents: write");
+  });
   it("pin every action by sha, grant nothing by default, and time out every job", () => {
-    for (const text of [update, release]) {
+    for (const text of [update, release, freshness]) {
       expect(text).toMatch(/^permissions: \{\}$/m);
       for (const m of text.matchAll(/^\s+(?:- )?uses: (\S+)/gm)) {
         const ref = m[1] as string;
@@ -1115,6 +1124,13 @@ describe("the workflows", () => {
       const timeouts = text.match(/timeout-minutes:/g)?.length ?? 0;
       // The update workflow's release job calls a reusable workflow, which sets its own.
       expect(timeouts).toBe(jobs.filter((j) => j !== "release" || text === release).length);
+    }
+  });
+
+  it("runs both writers after a skipped release, never after a failed build or on dry runs", () => {
+    const guard = "!cancelled() && needs.review-build.result == 'success' && !inputs.dry_run";
+    for (const id of ["review", "issues"]) {
+      expect(update.split(`\n  ${id}:\n`)[1]?.split("    runs-on:")[0]).toContain(guard);
     }
   });
 

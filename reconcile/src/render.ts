@@ -160,9 +160,9 @@ function officialText(ctx: RenderContext, r: Reading): string {
   return `${what}${p !== undefined ? ` — ${provenanceText(ctx, p, undefined)}` : ""}`;
 }
 
-function cap(body: string, runUrl: string): string {
+export function cap(body: string, runUrl: string, file: string): string {
   if (body.length <= LIMIT) return body;
-  return `${body.slice(0, LIMIT)}\n\n…the body is cut here. The full text is \`body.md\` in the [run's artifact](${runUrl}).\n`;
+  return `${body.slice(0, LIMIT)}\n\n…the body is cut here. The full text is \`${file}\` in the [run's artifact](${runUrl}).\n`;
 }
 
 function checkText(check: CheckResult | undefined, ctx: RenderContext): string {
@@ -172,7 +172,7 @@ function checkText(check: CheckResult | undefined, ctx: RenderContext): string {
     check.log !== undefined && !check.passed
       ? `\n\n<details><summary>Check log (tail)</summary>\n\n\`\`\`text\n${check.log.slice(-6000)}\n\`\`\`\n</details>`
       : "";
-  return `- **Check:** \`npm ci && npm run check\` **${check.passed ? "passed" : "failed"}**${where}, tree \`${check.tree}\`, in [this run](${ctx.runUrl}). Pull requests opened with \`GITHUB_TOKEN\` start no CI, so the update workflow runs the full check on the exact tree it proposes.${tail}`;
+  return `- **Check:** \`npm ci && npm run check\` **${check.passed ? "passed" : "failed"}**${where}, tree \`${check.tree}\`, in [this run](${ctx.runUrl}). The update workflow checks the proposed tree directly. It also runs the PHP suite and compares prices and replayed billing records across both clients.${tail}`;
 }
 
 function groupTitle(g: Group): string {
@@ -207,6 +207,8 @@ export function partitionBody(
   const byId = new Map(plan.items.map((i) => [i.id, i]));
   const groups = plan.groups.filter((g) => g.partition === built.partition);
   const applied = new Set(built.applied);
+  // Keep the actionable diff ahead of groups which only carry findings.
+  groups.sort((a, b) => Number(applied.has(b.id)) - Number(applied.has(a.id)));
   const lines: string[] = [];
   if (built.partition === "confirmed") {
     lines.push(
@@ -223,6 +225,18 @@ export function partitionBody(
     `- **Stamp:** provisional \`version\` \`${built.version}\`, \`publishedAt\` ${built.stamp}. The release workflow restamps both, and every bound equal to this \`publishedAt\`, when it publishes.`,
   );
   lines.push(checkText(check, ctx));
+  if (applied.size) {
+    lines.push(
+      "",
+      "### Changes in this commit",
+      "",
+      "| Class | Fact | Catalog | Read |",
+      "| --- | --- | --- | --- |",
+    );
+    for (const i of plan.items) {
+      if (i.group && applied.has(i.group) && i.op) lines.push(tableRow(i));
+    }
+  }
   lines.push("", `### Groups (${groups.length})`);
   for (const g of groups) {
     const status = applied.has(g.id)
@@ -260,7 +274,7 @@ export function partitionBody(
     }
   }
   lines.push(...footer(plan, ctx));
-  return cap(lines.join("\n"), ctx.runUrl);
+  return lines.join("\n");
 }
 
 function footer(plan: Plan, ctx: RenderContext): string[] {
@@ -337,7 +351,7 @@ export function findingsBody(
   lines.push(`### Findings (${items.length})`, "");
   for (const i of items) lines.push(itemSection(i, ctx, false), "");
   lines.push(`<sub>Run ${ctx.runUrl}</sub>`);
-  return cap(lines.join("\n"), ctx.runUrl);
+  return lines.join("\n");
 }
 
 export function unreadableTitle(source: string): string {

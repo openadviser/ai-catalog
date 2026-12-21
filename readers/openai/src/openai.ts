@@ -16,7 +16,7 @@
 // The Standard table's prices apply to prompts of at most 272K input tokens; each
 // model page states the >272K surcharge as 2x input and cache rates, 1.5x output,
 // for the full request. Whether "cache rates" covers cache writes is not stated,
-// so cache writes above 272K are `unsupported`. "272K" is read as 272,000.
+// so cache writes above 272K require explicit Long cells. "272K" is read as 272,000.
 import { isDeepStrictEqual } from "node:util";
 import {
   type Anchor,
@@ -42,7 +42,7 @@ import {
   Unreadable,
 } from "@openadviser/ai-catalog-readers-kit";
 
-export const READER: ReaderId = { name: "openai", version: "0.4.0" };
+export const READER: ReaderId = { name: "openai", version: "0.5.0" };
 
 export const OPENAI_URLS = {
   pricing: "https://developers.openai.com/api/docs/pricing",
@@ -460,7 +460,7 @@ function pricingNotes(
         });
       }
     } else if (
-      /^GPT-6\.1 Sol uses a default context window of 500K tokens in Codex and ChatGPT Work\. Usage drawn from your subscription has no long-context surcharge\. See Codex pricing\.$/.test(
+      /^GPT-6\.1 Sol uses a default context window of 500K tokens (?:in Codex and ChatGPT Work|for tasks in Codex and ChatGPT)\. Usage drawn from your subscription has no long-context surcharge\. See Codex pricing\.$/.test(
         sentence,
       )
     ) {
@@ -730,6 +730,8 @@ export function readOpenaiModelPage(ev: Evidence, modelId: string, ctx: Ctx): Mo
 
 interface SsrCell {
   text: string;
+  /** Both prices appear in the same table cell on the December page. */
+  long?: { text: string; offset: number };
   /** Byte offset of the `>` closing the opening `<span>` tag. */
   offset: number;
 }
@@ -779,6 +781,20 @@ function ssrTable(paneHtml: string, paneOffset: number, where: string): SsrRow[]
       // other element the span does not explain is a structure change.
       const span =
         /^<span style="align-items:center;display:flex;width:100%">([^<]*)<\/span>$/.exec(inner);
+      const pair =
+        /^<span style="align-items:center;display:flex;width:100%"><span data-rate-context="short"><span class="sr-only"> Short <\/span>(\$[0-9]+(?:\.[0-9]+)?)<\/span><span data-rate-context="long"><span class="sr-only"> Long <\/span>(\$[0-9]+(?:\.[0-9]+)?)<\/span><\/span>$/.exec(
+          inner,
+        );
+      if (pair?.[1] && pair[2]) {
+        const base = (c.index ?? 0) + c[0].indexOf(">") + 1;
+        const at = (index: number) =>
+          innerByteOffset + Buffer.byteLength(tr.slice(0, base + index - 1), "utf8");
+        return {
+          text: pair[1],
+          offset: at(inner.indexOf(pair[1])),
+          long: { text: pair[2], offset: at(inner.lastIndexOf(pair[2])) },
+        };
+      }
       if (span === null) {
         throw new NeedsReview(
           "structure",
@@ -891,9 +907,11 @@ function readPane(
   const re = new RegExp(`data-content-switcher-pane="true" data-value="${value}"`, "g");
   const m = re.exec(sectionHtml);
   if (m === null) return undefined;
-  const next = re.exec(sectionHtml);
+  const nextPane = /data-content-switcher-pane="true"/g;
+  nextPane.lastIndex = re.lastIndex;
+  const next = nextPane.exec(sectionHtml);
   const paneHtml = sectionHtml.slice(m.index, next !== null ? next.index : undefined);
-  const labelMatch = /<div class="hidden">([^<]+)<\/div>/.exec(paneHtml);
+  const labelMatch = /<div class="(?:hidden|sr-only)">([^<]+)<\/div>/.exec(paneHtml);
   if ((labelMatch?.[1] ?? "") !== EXPECTED_LABEL[value as keyof typeof EXPECTED_LABEL]) {
     throw new NeedsReview(
       "structure",
@@ -1174,6 +1192,12 @@ function readFlagship(ev: Evidence, ctx: Ctx): Flagship {
         `Flagship › Standard row ${i + 1}: SSR names ${JSON.stringify(ssr.name)}, props name ${JSON.stringify(row.name)}`,
       );
     }
+    const contextCells = ssr.cells.filter((c) => c.long !== undefined);
+    if (contextCells.length !== 0 && (contextCells.length !== 5 || ssr.cells[0]?.long))
+      throw new NeedsReview(
+        "structure",
+        `Flagship › Standard: partial Short/Long row for ${row.name}`,
+      );
     const pairs: [string, string | null, string | null][] = [
       [
         "Input",
@@ -1274,12 +1298,22 @@ function readFlagship(ev: Evidence, ctx: Ctx): Flagship {
       .filter(Boolean),
   );
   const KNOWN = [
+    /^For models and service tiers with Long rates, use Short for requests with up to 272,000 input tokens, including cached input$/,
+    /^Above 272,000 input tokens, Long rates apply to all input and output tokens in that request$/,
+    /^Promotional Ultrafast pricing for GPT-6\.2 Astra and Sol ends February 28, 2027 \(Pacific time\)$/,
+    /^Starting March 1, Ultrafast costs 6× the Standard rate for these models$/,
+    /^For GPT‑6\.3 Astra, GPT‑6\.2 Astra, and GPT‑6\.2 Sol, these rates apply only to the Batch API$/,
+    /^These models don’t support Flex processing$/,
+    /^Regional processing \(data residency\) adds 10% for models released on or after March 5, 2026$/,
+    /^FedRAMP adds 10%$/,
+    /^For GPT‑6\.3 Astra, the total premium is 10% when both apply$/,
+    /^Private Inference \(alpha\) adds 40% to standard token rates and uses confidential computing to help protect prompts and responses during processing$/,
     /^Regional processing \(data residency\) endpoints are charged a 10% uplift for models released on or after March 5, 2026$/,
     /^Starting Nov 1, 2026, FedRAMP endpoints are also charged a 10% uplift$/,
     // The 2026-11-23 wording of the same two notes, and the background-request discounts.
     /^FedRAMP endpoints are also charged a 10% uplift$/,
     /^GPT-5\.6 Sol’s promotional pricing is available until November 30, 2026$/,
-    /^For GPT\u20116\.2 Astra, GPT\u20116\.2 Sol, GPT\u20116\.1 Terra, and GPT\u20116 Luna, model token rates for eligible background requests are 30% below Standard for the 2\u2011hour completion window and 40% below Standard for the 8\u2011hour completion window$/,
+    /^For (?:GPT\u20116\.3 Astra, )?GPT\u20116\.2 Astra, GPT\u20116\.2 Sol, GPT\u20116\.1 Terra, and GPT\u20116 Luna, model token rates for eligible background requests are 30% below Standard for the 2\u2011hour completion window and 40% below Standard for the 8\u2011hour completion window$/,
     /^Priority processing was renamed Fast mode on July 30, 2026$/,
     /^GPT-5\.6 Sol’s promotional pricing is available at least through November 21, 2026$/,
     // Flex, which is not a schema tier: its beta is wound down (2026-11-23).
@@ -1364,6 +1398,10 @@ function emitStandardRow(
           excerpt: `data-content-switcher-pane="true" data-value="${pane.value}"`,
         };
 
+  const contextAnchor = (context: "short" | "long", at: number): Anchor => {
+    const prefix = `<span data-rate-context="${context}"><span class="sr-only"> ${context === "short" ? "Short" : "Long"} </span`;
+    return { offset: at - Buffer.byteLength(prefix), excerpt: `${prefix}>` };
+  };
   for (const { col, component, pick } of STD_COMPONENTS) {
     const amount = pick(row);
     const colIdx = STD_COLS.indexOf(col);
@@ -1374,7 +1412,12 @@ function emitStandardRow(
         `Pricing › ${rowWhere} › column '${col}'`,
         ssrCell?.offset ?? propsRow?.offset ?? pane.offset,
         ssrCell !== undefined ? `>${ssrCell.text}</span>` : (propsRow?.excerpt ?? ""),
-        [paneAnchor, headerAnchor(ev, col, pane.offset, pane.end), nameAnchor],
+        [
+          paneAnchor,
+          headerAnchor(ev, col, pane.offset, pane.end),
+          nameAnchor,
+          ...(ssrCell?.long ? [contextAnchor("short", ssrCell.offset)] : []),
+        ],
       ),
       dateRule: "undated",
     });
@@ -1496,6 +1539,64 @@ function emitStandardRow(
       });
     }
 
+    // Explicit Long cells take precedence over derivation. Check them against the
+    // model page where it unambiguously defines a multiplier. Cache writes only
+    // become priced when a distinct Long cell actually states the amount.
+    if (ssrCell?.long) {
+      const long = ssrCell.long;
+      const stated = cellAmount(long.text, `${rowWhere} › Long › ${col}`);
+      if (stated === null) throw new NeedsReview("structure", `Missing Long price for ${col}`);
+      const consistent =
+        lc &&
+        boundaryOk &&
+        !facts?.longContextConflict &&
+        (!GT_COMPONENTS.has(component) ||
+          eqDecimal(
+            stated,
+            mulDecimal(amount, component === "output" ? lc.outputMult : lc.inputMult),
+          ));
+      ctx.readings.rate({
+        modelId,
+        tier: TIER_STANDARD,
+        component,
+        condition: gt,
+        conditionInputs: CONDITION_INPUTS,
+        fact: {
+          disposition: "priced",
+          unit: "token",
+          per: PER_TOKEN,
+          amount: stated,
+          currency: "USD",
+        },
+        ...tainted,
+        ...(!consistent
+          ? {
+              outcome: "needs-review" as const,
+              reasons: [
+                {
+                  code: "structure",
+                  message: `${modelId} Long ${col} cannot be reconciled with the model page`,
+                },
+              ],
+            }
+          : {}),
+        provenance: prov("openai-pricing", ev, {
+          location: ev.cite(
+            `Pricing › ${rowWhere} › Long › column '${col}'`,
+            long.offset,
+            `>${long.text}</span>`,
+            [
+              paneAnchor,
+              headerAnchor(ev, col, pane.offset, pane.end),
+              nameAnchor,
+              contextAnchor("long", long.offset),
+            ],
+          ),
+          dateRule: "undated",
+        }),
+      });
+      continue;
+    }
     // Above the boundary: the model page's multiplier produces the derived rate.
     if (facts === undefined || lc === undefined) continue;
     const cond = boundaryOk ? gt : { inputTokens: { gt: lc.thresholdK * 1000 } };
@@ -2029,17 +2130,15 @@ function checkPageStructure(ev: Evidence, ctx: Ctx): void {
   const flagship = flagshipRange(ev);
   const start = "missing" in flagship ? -1 : flagship.start;
   const end = "missing" in flagship ? -1 : flagship.end;
-  // A model priced from its own page is read from the grouped audio table's island: that island's
-  // props are where its name is expected, and nowhere else on the page.
-  const audioSection = audioTokensSection(ev.text);
+  // The same group can appear in both the serialized props and rendered rows.
+  const sections = audioTableSections(ev.text);
   const islands: [number, number][] = [];
-  if (audioSection !== undefined) {
-    for (const m of ev.text.matchAll(
-      /<astro-island\b[^>]*component-export="GroupedPricingTable"[^>]*>/g,
-    )) {
-      const at = m.index ?? 0;
-      if (at >= audioSection.start && at < audioSection.end) islands.push([at, at + m[0].length]);
-    }
+  for (const m of ev.text.matchAll(
+    /<astro-island\b[^>]*component-export="GroupedPricingTable"[^>]*>/g,
+  )) {
+    const section = sections.find(({ start, end }) => m.index >= start && m.index < end);
+    const close = ev.text.indexOf("</astro-island>", m.index + m[0].length);
+    if (section && close > m.index && close <= section.end) islands.push([m.index, close]);
   }
   for (const id of ctx.scope.models.keys()) {
     const re = new RegExp(`(?<![-\\w])${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![-\\w])`, "g");
@@ -2379,6 +2478,7 @@ function readAudioModelPage(ev: Evidence, modelId: string, ctx: Ctx): AudioPage 
 }
 
 interface AudioGroup {
+  hasCachedColumn: boolean;
   ev: Evidence;
   /** The Text row's and Audio row's cells: input, output, cached input; `null` is "-". */
   rows: Map<string, { input: string | null; output: string | null; cached: string | null }>;
@@ -2392,27 +2492,29 @@ interface AudioGroup {
 
 const AUDIO_GROUP_HEADINGS = ["Model", "Modality", "Input", "Output", "Cached input"];
 
-/** The pricing page's "audio-tokens" section: from its heading to the next heading. */
-function audioTokensSection(text: string): { start: number; end: number } | undefined {
-  const heading = /<h[2-4][^>]*id="audio-tokens"/.exec(text);
-  if (heading === null) return undefined;
-  const next = /<h[2-4]\b/.exec(text.slice(heading.index + 1));
-  return {
-    start: heading.index,
-    end: next === null ? text.length : heading.index + 1 + next.index,
-  };
+function audioTableSections(text: string): { start: number; end: number }[] {
+  return Array.from(
+    text.matchAll(/<h[2-4][^>]*id="(?:audio-tokens|transcription-and-speech)"/g),
+    (heading) => {
+      const next = /<h[2-4]\b/.exec(text.slice(heading.index + 1));
+      return {
+        start: heading.index,
+        end: next === null ? text.length : heading.index + 1 + next.index,
+      };
+    },
+  );
 }
 
 /**
  * The pricing page's grouped audio table rows for a tracked audio model: an astro island
  * (`GroupedPricingTable`) whose props hold, per model, an Audio row and a Text row of input,
- * output and cached input prices. The page's "-" is no price.
+ * output and either cached input or estimated cost. Only an explicit cached column can establish cache support.
  */
 function readAudioGroup(ev: Evidence, modelId: string): AudioGroup | undefined {
   const text = ev.text;
   let found: AudioGroup | undefined;
-  const section = audioTokensSection(text);
-  if (section === undefined) {
+  const sections = audioTableSections(text);
+  if (sections.length === 0) {
     throw new NeedsReview("structure", "the pricing page has no 'audio-tokens' section");
   }
   for (const m of text.matchAll(
@@ -2420,7 +2522,7 @@ function readAudioGroup(ev: Evidence, modelId: string): AudioGroup | undefined {
   )) {
     const tag = m[0];
     const tagStart = m.index ?? 0;
-    if (tagStart < section.start || tagStart >= section.end) continue;
+    if (!sections.some(({ start, end }) => tagStart >= start && tagStart < end)) continue;
     const props = islandProps(tag, "the grouped pricing table");
     const headings = asArray(props.headings, "the grouped pricing table headings");
     const groups = asArray(props.groups, "the grouped pricing table groups");
@@ -2430,7 +2532,12 @@ function readAudioGroup(ev: Evidence, modelId: string): AudioGroup | undefined {
       if (found !== undefined) {
         throw new NeedsReview("structure", `${modelId} has two groups on the pricing page`);
       }
-      if (JSON.stringify(headings) !== JSON.stringify(AUDIO_GROUP_HEADINGS)) {
+      const hasCachedColumn = JSON.stringify(headings) === JSON.stringify(AUDIO_GROUP_HEADINGS);
+      if (
+        !hasCachedColumn &&
+        JSON.stringify(headings) !==
+          JSON.stringify(["Model", "Modality", "Input", "Output", "Estimated cost"])
+      ) {
         throw new NeedsReview(
           "structure",
           `the grouped pricing table headings read ${JSON.stringify(headings)}, expected ${JSON.stringify(AUDIO_GROUP_HEADINGS)}`,
@@ -2481,6 +2588,7 @@ function readAudioGroup(ev: Evidence, modelId: string): AudioGroup | undefined {
         throw new NeedsReview("structure", "the serialized headings are not where they are read");
       }
       found = {
+        hasCachedColumn,
         ev,
         rows,
         cites,
@@ -2523,7 +2631,10 @@ function emitAudioModel(
     try {
       group = readAudioGroup(pricing, modelId);
       if (group === undefined) {
-        flag("missing-model", `${modelId} is not in the pricing page's grouped audio table`);
+        flag(
+          "missing-model",
+          `${modelId} is not in the pricing page's grouped audio table (audio-tokens or transcription-and-speech)`,
+        );
       }
     } catch (error) {
       if (!(error instanceof NeedsReview)) throw error;
@@ -2617,6 +2728,7 @@ function emitAudioModel(
   const cite = group?.cites.get("Text");
   if (
     group === undefined ||
+    !group.hasCachedColumn ||
     textRow === undefined ||
     audioRow === undefined ||
     cite === undefined
@@ -2715,7 +2827,19 @@ export function readOpenai(
       const seen = new Set<string>();
       for (const row of flagship.standard.rows) {
         const id = bareName(row.name);
-        if (!scope.models.has(id)) continue;
+        if (!scope.models.has(id)) {
+          // Discovery is evidence of a listing, never a guess at billing semantics.
+          if (!row.deprecated && /^[a-z0-9][a-z0-9._-]+$/.test(id)) {
+            const at = propsNameAnchor(flagship.standard, row.name);
+            readings.model({
+              modelId: id,
+              provenance: prov("openai-pricing", ev, {
+                location: ev.cite("Flagship › Standard › model", at.offset, at.excerpt),
+              }),
+            });
+          }
+          continue;
+        }
         if (MODEL_PAGE_PRICED.has(id)) {
           // Priced from its own page. A Flagship row for it is a change of where it is priced: its
           // rates are left for a person, and no flagship condition or tool rate is read for it.

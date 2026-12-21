@@ -1,0 +1,38 @@
+name: Catalog freshness
+
+# A separate schedule can detect a disabled or missed update workflow.
+on:
+  schedule:
+    - cron: "41 2,8,14,20 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: catalog-freshness
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Check for a production report in the last 36 hours
+    if: github.repository == 'openadviser/ai-catalog' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Check the schedule and last completed delivery
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node reconcile/src/monitor.ts watch

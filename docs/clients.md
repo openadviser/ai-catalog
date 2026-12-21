@@ -65,11 +65,8 @@ Lives in [`clients/php/`](../clients/php/) and needs PHP 8.3 or newer.
 
 - **Core:** a framework-neutral client built on PSR-18, PSR-20 and brick/math: `Catalog`, `Model`,
   `Rate`, `Price`, `PricingBasis` and `CatalogLoader`.
-- **Symfony bundle** (optional, in the same package): configuration for the source URL, a schedule
-  (`off`, `daily` or `weekly`) and an adopt mode (`auto` or `approve`); a database store of adopted
-  versions; the commands `ai-catalog:fetch`, `ai-catalog:diff` and `ai-catalog:adopt <version>`; and the
-  events `CatalogFetched`, `CatalogAdopted` and `CatalogAdoptionPending`. Fetching runs only in a
-  background handler, never in a web request.
+- The optional Symfony bundle is planned. The PHP package currently ships the core and loader.
+  Applications own their refresh schedule, persistent storage, adoption policy and rollback.
 - **Installation:** Composer and Packagist need `composer.json` at a repository root, so on each tag a
   workflow splits `clients/php/` into the read-only mirror `openadviser/ai-catalog-php`. The mirror is
   never edited by hand. Issues and pull requests go to `openadviser/ai-catalog`.

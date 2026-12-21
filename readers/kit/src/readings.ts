@@ -81,7 +81,7 @@ export class Readings {
 
   /** A `needs-review` for `subject` — shorthand for the common case. */
   review(
-    subject: { modelId?: string; tier?: string; component?: string },
+    subject: { modelId?: string; tier?: string; component?: string; discoveryOnly?: boolean },
     reasons: Reason[],
     note?: string,
     provenance?: Provenance,

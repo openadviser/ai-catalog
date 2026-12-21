@@ -482,6 +482,17 @@ export interface Plan {
   notConfigured: NotConfiguredSource[];
   acknowledged: { acknowledgement: Acknowledgement; observation: Informational }[];
   informational: Informational[];
+  /** Live price observations with verified evidence and comparable conditions.
+   * Separate from the release's immutable provenance and saved outside the catalog. */
+  observations: {
+    key: string;
+    readAt: Instant;
+    source: string;
+    evidence: string;
+    matches: boolean;
+    eligible: { source: string; agrees: boolean }[];
+    note?: string;
+  }[];
   unchanged: Record<string, number>;
 }
 

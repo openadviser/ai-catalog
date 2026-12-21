@@ -40,10 +40,11 @@ import {
   undated,
 } from "@openadviser/ai-catalog-readers-kit";
 
-export const READER: ReaderId = { name: "google-gemini", version: "0.4.0" };
+export const READER: ReaderId = { name: "google-gemini", version: "0.5.0" };
 
 export const GEMINI_URLS = {
   pricing: "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+  deprecations: "https://ai.google.dev/gemini-api/docs/deprecations.md.txt",
   thinking: "https://ai.google.dev/gemini-api/docs/thinking.md.txt",
   apiModels: "https://generativelanguage.googleapis.com/v1beta/models",
 } as const;
@@ -94,6 +95,7 @@ interface GItem {
 
 interface Tab {
   title: string;
+  excerpt?: string;
   offset: number;
   table: GTable | undefined;
   /**
@@ -111,9 +113,92 @@ interface Sup {
   rest: string;
 }
 
+/** The Markdown endpoint also serves literal HTML tables. Parse just the documented
+ * shape. Keep offsets in the original UTF-8 bytes, including wrapped/dollar cells. */
+function htmlTable(start: number, raw: string): GTable {
+  const table: GTable = { offset: start, header: [], rows: [], stray: [] };
+  const offset = (i: number) => start + Buffer.byteLength(raw.slice(0, i));
+  let pos = 0;
+  const take = (re: RegExp): RegExpExecArray | undefined => {
+    re.lastIndex = pos;
+    const match = re.exec(raw);
+    if (!match) return;
+    pos = re.lastIndex;
+    return match;
+  };
+  const invalid = () => {
+    table.stray.push({ offset: offset(pos), text: raw.slice(pos, pos + 120) || raw.slice(-1) });
+    return table;
+  };
+  const row = (): GItem[] | undefined => {
+    if (!take(/\s*<tr>/y)) return;
+    const items: GItem[] = [];
+    for (;;) {
+      const cell = take(/\s*<(th|td)>([^<]*)<\/\1>/y);
+      if (!cell) break;
+      const text = (cell[2] ?? "").trim();
+      const textStart = offset(
+        cell.index + cell[0].indexOf(">") + 1 + (cell[2] ?? "").search(/\S|$/),
+      );
+      items.push({ offset: textStart, textStart, end: textStart + Buffer.byteLength(text), text });
+    }
+    if (!take(/\s*<\/tr>/y)) return;
+    return items;
+  };
+  if (!take(/<table>\s*<thead>/y)) return invalid();
+  const header = row();
+  if (!header || !take(/\s*<\/thead>\s*<tbody>/y)) return invalid();
+  table.header = header;
+  while (!take(/\s*<\/tbody>\s*<\/table>/y)) {
+    const cells = row();
+    if (!cells) return invalid();
+    table.rows.push(cells);
+  }
+  return table;
+}
+
+/** Plain tier labels now precede the HTML tables. Never infer Standard from order. */
+function htmlTabs(start: number, slice: string): Tab[] {
+  const bo = (i: number) => start + Buffer.byteLength(slice.slice(0, i));
+  const labels = [...slice.matchAll(/^([A-Za-z][A-Za-z0-9 -]*)[ \t]*\r?\n\s*(?=<table>)/gm)];
+  return labels.map((label, i) => {
+    const title = (label[1] ?? "").trim();
+    const at = label.index + label[0].length;
+    const raw = slice.slice(at, labels[i + 1]?.index ?? slice.length);
+    const table = htmlTable(bo(at), raw);
+    const close = raw.indexOf("</table>");
+    const sups: Sup[] = [];
+    if (close >= 0) {
+      const after = close + "</table>".length;
+      const tail = raw.slice(after);
+      // A note outside a cell qualifies the entire table if it isn't a known footnote.
+      const marked = tail.trim();
+      if (marked) {
+        const note = /^(\*+)[ \t]+([\s\S]+)$/.exec(marked);
+        const first = tail.indexOf(marked);
+        if (
+          note &&
+          table.rows.some((row) => row.some((cell) => cell.text.endsWith(note[1] ?? "")))
+        ) {
+          sups.push({
+            glyph: note[1] ?? "",
+            text: (note[2] ?? "").replace(/\s+/g, " "),
+            offset: bo(at + after + first),
+            rest: "",
+          });
+        } else {
+          table.stray.push({ offset: bo(at + after + first), text: marked });
+        }
+      }
+    }
+    return { title, offset: bo(label.index), excerpt: title, table, sups };
+  });
+}
+
 /** Splits the text between `{% table %}` and `{% /table %}` into item rows. */
 function parseGTable(ev: Evidence, tableStart: number): GTable {
   const tail = ev.bytes.subarray(tableStart).toString("utf8");
+  if (tail.startsWith("<table>")) return htmlTable(tableStart, tail);
   const open = /^\s*\{% table %\}\s*$/m;
   const m = open.exec(tail);
   if (m === null) throw new NeedsReview("structure", "no {% table %} block where one was expected");
@@ -312,9 +397,9 @@ const SUP_UNDERSTOOD: RegExp[] = [
 function stripSups(text: string): { text: string; glyphs: string[] } {
   const glyphs: string[] = [];
   const out = text.replace(
-    /\{% sup %\}(.*?)\{% \/sup %\}|\{% sup \/\}/gs,
-    (_m, g: string | undefined) => {
-      glyphs.push(g ?? "*");
+    /\{% sup %\}(.*?)\{% \/sup %\}|\{% sup \/\}|(\*+)(?=\s*$)/gms,
+    (_m, g: string | undefined, plain: string | undefined) => {
+      glyphs.push(g ?? plain ?? "*");
       return "";
     },
   );
@@ -333,7 +418,7 @@ interface Section {
 function sections(ev: Evidence): Section[] {
   const text = ev.text;
   const out: Section[] = [];
-  const re = /^## (.*?)\s*(?:\{% id="([^"]+)" %\})?\s*$/gm;
+  const re = /^## (.*?)[ \t]*(?:\{% id="([^"]+)" %\}|\{#([\w.-]+)\})?[ \t]*\r?$/gm;
   let m: RegExpExecArray | null;
   const marks: { name: string; anchorId: string | null; offset: number; headingLine: string }[] =
     [];
@@ -343,7 +428,7 @@ function sections(ev: Evidence): Section[] {
     const heading = text.slice(m.index, m.index + m[0].length);
     marks.push({
       name: (m[1] ?? "").trim(),
-      anchorId: m[2] ?? null,
+      anchorId: m[2] ?? m[3] ?? null,
       offset: ev.byteOffset(m.index),
       headingLine: heading,
     });
@@ -365,6 +450,7 @@ function tabsIn(ev: Evidence, start: number, end: number): Tab[] {
   const slice = ev.bytes.subarray(start, end).toString("utf8");
   const bo = (charIndex: number): number =>
     start + Buffer.byteLength(slice.slice(0, charIndex), "utf8");
+  if (slice.includes("<table>") && !slice.includes("{% tab ")) return htmlTabs(start, slice);
   const tabs: Tab[] = [];
   for (const m of slice.matchAll(/\{% tab title="([^"]+)" %\}/g)) {
     tabs.push({ title: m[1] ?? "", offset: bo(m.index), table: undefined, sups: [] });
@@ -428,7 +514,7 @@ export function readGeminiPricing(ev: Evidence, ctx: Ctx): void {
       continue;
     }
     // The model id: the `*[`id`](…)`* line is the statement; the {% id %} anchor agrees.
-    const idMatch = /\*\[`([a-z0-9-]+)`\]\([^)]*\)\*/.exec(body);
+    const idMatch = /\*\[`([a-z0-9._-]+)`\]\([^)]*\)\*/.exec(body);
     const id = idMatch?.[1] ?? section.anchorId;
     if (id === undefined || id === null) {
       if (tracked.size > 0) {
@@ -436,6 +522,12 @@ export function readGeminiPricing(ev: Evidence, ctx: Ctx): void {
           { code: "structure", message: `section "${section.name}" states no model id` },
         ]);
       }
+      continue;
+    }
+    if (id.startsWith("lyria-")) {
+      ctx.readings.review({ modelId: id }, [
+        { code: "missing-model", message: `no per-request table for ${id}` },
+      ]);
       continue;
     }
     const isTracked = tracked.has(id);
@@ -477,7 +569,10 @@ export function readGeminiPricing(ev: Evidence, ctx: Ctx): void {
       ]);
     }
     for (const tab of tabs) {
-      const tabAnchor: Anchor = { offset: tab.offset, excerpt: `{% tab title="${tab.title}" %}` };
+      const tabAnchor: Anchor = {
+        offset: tab.offset,
+        excerpt: tab.excerpt ?? `{% tab title="${tab.title}" %}`,
+      };
       if (!KNOWN_TABS.has(tab.title)) {
         ctx.readings.review(
           { modelId: id, tier: `google-gemini:${tab.title.toLowerCase()}` },
@@ -636,13 +731,13 @@ const slug = (text: string): string =>
 
 /** Where a section's first `{% table %}` starts, as a byte offset into the evidence, or -1. */
 function firstTableOffset(section: Section, body: string): number {
-  const at = body.search(/^\s*\{% table %\}\s*$/m);
+  const at = body.search(/^(?:\{% table %\}|<table>)[ \t]*\r?$/m);
   return at < 0 ? -1 : section.start + Buffer.byteLength(body.slice(0, at), "utf8");
 }
 
 /** A section with no tabs whose table prices "per request": the Lyria sections. */
 function isPerRequestSection(ev: Evidence, section: Section, body: string): boolean {
-  if (/\{% tab /.test(body)) return false;
+  if (/\{% tab |^Standard\s*$/m.test(body)) return false;
   const tableAt = firstTableOffset(section, body);
   if (tableAt < 0) return false;
   try {
@@ -698,7 +793,10 @@ function readPerRequestSection(
     const provenance = prov("gemini-pricing", ev, {
       location: ev.cite(`${where} › structure`, at, text, [headingAnchor]),
     });
-    if (trackedIds.length === 0) ctx.readings.review({}, reasons, undefined, provenance);
+    if (ids.length === 0) ctx.readings.review({}, reasons, undefined, provenance);
+    if (trackedIds.length === 0)
+      for (const { id } of ids)
+        ctx.readings.review({ modelId: id }, reasons, undefined, provenance);
     for (const id of trackedIds)
       ctx.readings.review({ modelId: id }, reasons, undefined, provenance);
   };
@@ -709,11 +807,11 @@ function readPerRequestSection(
   // The whole section is judged against the one structure this reader understands, not filtered
   // for words: heading, the id statement, a rule, a one-line description, one table, and nothing
   // after it. Any other text, anywhere, could state or change a price, so it is needs-review.
-  const tableStart = body.search(/^\s*\{% table %\}\s*$/m);
-  const tableEnd = /\{% \/table %\}/.exec(body.slice(Math.max(tableStart, 0)));
+  const tableStart = body.search(/^(?:\{% table %\}|<table>)[ \t]*\r?$/m);
+  const tableEnd = /\{% \/table %\}|<\/table>/.exec(body.slice(Math.max(tableStart, 0)));
   const idLink = String.raw`\[\`[A-Za-z0-9][A-Za-z0-9._-]*\`\]\(/docs/models/[^)\s]+\)`;
   const known = new RegExp(
-    String.raw`^## [^\n]*\n\s*\*${idLink}(?:(?:,\s*|\s+and\s+)${idLink})*\*\s*\{% hr /%\}\s*Google's (?:family of legacy )?music generation models?\.\s*$`,
+    String.raw`^## [^\n]*\n\s*\*${idLink}(?:(?:,\s*|\s+and\s+)${idLink})*\*\s*${body.startsWith("<table>", tableStart) ? "" : String.raw`\{% hr /%\}`}\s*Google's (?:family of legacy )?music generation models?\.\s*$`,
   );
   const rest =
     tableEnd === null ? "x" : body.slice(tableStart + tableEnd.index + tableEnd[0].length);
@@ -865,7 +963,9 @@ function readPerRequestSection(
     const location = (): ReturnType<Evidence["cite"]> =>
       ev.cite(`${where} › '${row.label}'`, row.paid.textStart, cellExcerpt, [
         headingAnchor,
-        ev.anchor(`* ${row.label}`, section.start),
+        row.feature.offset === row.feature.textStart
+          ? { offset: row.feature.textStart, excerpt: row.label }
+          : ev.anchor(`* ${row.label}`, section.start),
         { offset: headerAt, excerpt: headerExcerpt },
       ]);
     if (m === null || cellExcerpt !== row.paid.text.trim()) {
@@ -942,7 +1042,10 @@ function readStandardRows(
     const feature = stripSups(featureItem.text).text.trim();
     // The row's own label, taken from the parsed row. Every model's table repeats the same labels,
     // so a search from the top of the page would cite the first model's row, not this one's.
-    const labelStar = ev.bytes.indexOf(0x2a, featureItem.offset);
+    const labelStar =
+      featureItem.offset === featureItem.textStart
+        ? featureItem.offset
+        : ev.bytes.indexOf(0x2a, featureItem.offset);
     const rowAnchor: Anchor = {
       offset: labelStar,
       excerpt: ev.bytes
@@ -1619,10 +1722,71 @@ export function readGeminiApi(pages: ApiPage<unknown>[], ctx: Ctx): void {
 
 // ---------- the entry point ----------
 
+/** A missing row is not a retirement. Google explicitly routes existing Argon
+ * requests to Carbon. Check the narrow statement and both source pages on every
+ * run. A changed route, date, qualifier or token price always needs a person. */
+function readArgonRoute(pricing: Evidence, notice: Evidence, ctx: Ctx): void {
+  const id = "gemini-4-argon";
+  if (
+    !ctx.scope.models.has(id) ||
+    pricing.text.includes(id) ||
+    [pricing, notice].some((ev) => ev.retrievedAt < "2026-12-16T00:00:00Z")
+  )
+    return;
+  const quote = /^> `gemini-4-argon` is deprecated[^\n]*(?:\n> [^\n]+)*$/m.exec(notice.text);
+  const statement = quote?.[0].replace(/^> /gm, "").replace(/\s+/g, " ");
+  const expected =
+    "`gemini-4-argon` is deprecated and is no longer available to select in Google AI Studio. Effective December 15, 2026, API requests to `gemini-4-argon` from existing projects automatically route to [`gemini-4-carbon`](/docs/models/gemini-4-carbon) at [Gemini Carbon rates](/docs/pricing#gemini-4-carbon). New projects cannot call `gemini-4-argon`.";
+  if (!quote || !statement?.startsWith(`${expected} Update your model string`)) return;
+  const route = notice.cite(
+    "Gemini 4 deprecations › existing projects",
+    notice.byteOffset(quote.index),
+    quote[0],
+  );
+  ctx.readings.review(
+    { modelId: id },
+    [
+      {
+        code: "model-routing",
+        message:
+          "Google deprecated Argon. Since December 15, 2026 existing projects route to Carbon at Carbon rates. New projects cannot call Argon. Review lifecycle, effort and the effective date.",
+      },
+    ],
+    undefined,
+    prov("gemini-deprecations", notice, { location: route }),
+  );
+  for (const r of ctx.readings.all) {
+    if (
+      r.kind !== "rate" ||
+      r.modelId !== "gemini-4-carbon" ||
+      r.tier !== TIER_STANDARD ||
+      r.outcome !== "ok" ||
+      r.fact.disposition !== "priced" ||
+      r.condition ||
+      r.validUntil ||
+      r.validFrom ||
+      !["input", "input_audio", "output", "input_cached"].includes(r.component)
+    )
+      continue;
+    const loc = r.provenance.location;
+    if (!loc) continue;
+    ctx.readings.push({
+      ...r,
+      modelId: id,
+      routedVia: prov("gemini-deprecations", notice, { location: route }),
+      provenance: {
+        ...r.provenance,
+        note: "Existing Argon projects only. Google explicitly routes these requests to Carbon at Carbon rates.",
+      },
+    });
+  }
+}
+
 export interface GeminiSources {
   /** Absent only when a live fetch failed — each source is read independently. */
   pricing?: Evidence;
   thinking?: Evidence;
+  deprecations?: Evidence;
 }
 
 export interface GeminiResult {
@@ -1658,6 +1822,10 @@ export function readGemini(
         throw error;
       }
     }
+  }
+  if (sources.deprecations) {
+    src(ctx, "gemini-deprecations", sources.deprecations);
+    if (sources.pricing) readArgonRoute(sources.pricing, sources.deprecations, ctx);
   }
   checkWindowConflicts(readings);
   if (sources.thinking !== undefined) {

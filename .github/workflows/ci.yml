@@ -32,3 +32,14 @@ jobs:
         run: npm ci
       - name: Check
         run: npm run check
+      - name: Set up PHP for catalog checks
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          ini-values: memory_limit=512M
+          coverage: none
+      - name: Check both clients and rehearse a confirmed update offline
+        run: |
+          composer --working-dir=clients/php install --no-dev --prefer-dist --no-interaction --no-progress
+          node scripts/check-clients.ts data
+          node reconcile/test/rehearse.ts

@@ -211,6 +211,8 @@ export function excerptReasons(r: Reading, lookup: BodyLookup): Reason[] {
   const problems = [...checkBytes(r.provenance, lookup)];
   if (r.kind === "model" && r.statusProvenance !== undefined)
     problems.push(...checkBytes(r.statusProvenance, lookup).map((p) => `status: ${p}`));
+  if (r.kind === "rate" && r.routedVia)
+    problems.push(...checkBytes(r.routedVia, lookup).map((p) => `route: ${p}`));
   problems.push(...checkValue(r));
   return problems.map((message) => ({ code: "excerpt", message }));
 }

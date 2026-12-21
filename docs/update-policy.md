@@ -30,9 +30,13 @@ Each run:
 
    A tag whose release is missing or still a draft is a release pending. While a release is
    pending, the run reports and files issues but proposes nothing.
-4. **Runs `npm run check`** on the exact tree it proposes.
+4. **Checks each changed tree** with `npm run check`, PHP's Composer checks and both clients against
+   the proposed bytes.
 5. **Opens or refreshes the two pull requests** (see below), and merges the confirmed one when its
    check passed.
+6. **Checks delivery** against the observed changes and the actual job outcomes. The run fails on
+   incomplete publication, rejected checks, missing expected work or a coverage failure. The
+   [operations guide](pricing-operations.md) describes the thresholds and response.
 
 Releases are made by the [release workflow](versioning.md#releasing), never by hand.
 
@@ -163,18 +167,22 @@ A group is confirmed only when every change in it is `confirmed` and nothing blo
 
 **`catalog/review`** carries every other group with a change that can be applied.
 
-- It is rebuilt on `main` after the confirmed merge and its release, and checked the same way.
+- It opens as a draft on `main`, after any confirmed merge and release. It gets the same checks
+  even on a day with only review changes.
 - The workflow never merges it.
 - If a person has pushed to the branch, the workflow leaves it alone.
 
-Each body shows every change:
+Applied changes come first. The run artifact includes each partition's `full.md` before GitHub's
+body limit and a separate `findings.md`. Each change includes the following details.
 
 - its class and reason;
 - the catalog's value and the official reading, each with its evidence link;
 - every cross-check, with its revision and eligibility;
 - the ratio against the factor.
 
-A partition with nothing to propose closes its open pull request.
+The workflow closes a bot-owned proposal only when its work has been resolved. It preserves the
+branch when evidence is incomplete or a replacement omits unresolved work. A held proposal needs
+a maintainer to compare it with the latest readings before merging or closing it.
 
 ## Issues
 
@@ -183,16 +191,18 @@ A partition with nothing to propose closes its open pull request.
   source whose key is missing is `not-configured`: no issue, no finding, and a stale unreadable issue
   whose only reason was the missing key is closed with a one-line comment. A configured key that fails
   is still unreadable, never a failed run.
-- **One "Catalog review: findings without a change" issue** (label `catalog-review`). It lists every
-  finding no tree change can carry: tracked, not read; reader findings; failed excerpt checks; changes
-  inside a dated window in force; and groups that could not be applied. A pull request cannot exist
-  without a diff, so this issue keeps them in view. It is refreshed every run and closed when empty.
+- **Provider issues** (label `catalog-review`) separate unresolved prices and billing rules from
+  model and product discovery. They include the evidence and keep one queue per provider and cause.
+  Recovery closes the matching bot issue. Incomplete evidence alone cannot close a queue.
+- **Findings without a change** also records groups the builder could not apply. An unsuccessful
+  build or delivery is visible in the run conclusion even when no PR could be created.
 
 ## Acknowledged observations
 
 A reader reports some provider-level observations on every run, for things the catalog does not track:
 
-- ElevenLabs products and price rows;
+- ElevenLabs products and price rows outside tracked offerings. Distinct products with their own
+  identities are discovery leads. An ambiguous mapping still blocks the affected scope.
 - the thinking defaults of untracked Gemini models.
 
 Unacknowledged, each would block its whole provider every day.
