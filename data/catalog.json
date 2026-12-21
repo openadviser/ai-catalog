@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.2.0",
   "version": "2026.12.21.2",
-  "publishedAt": "2026-12-21T03:06:40Z",
+  "publishedAt": "2026-12-21T03:09:34Z",
   "providers": [
     {
       "id": "anthropic",
@@ -2756,7 +2756,7 @@
                       "gt": 272000
                     }
                   },
-                  "validUntil": "2026-12-21T03:06:40Z",
+                  "validUntil": "2026-12-21T03:09:34Z",
                   "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
                   "provenance": {
                     "source": "openai-model-page",
@@ -2784,7 +2784,7 @@
                       "gt": 272000
                     }
                   },
-                  "validFrom": "2026-12-21T03:06:40Z",
+                  "validFrom": "2026-12-21T03:09:34Z",
                   "provenance": {
                     "source": "openai-pricing-markdown",
                     "url": "https://developers.openai.com/api/docs/pricing.md",
@@ -2841,7 +2841,7 @@
                       "gt": 272000
                     }
                   },
-                  "validUntil": "2026-12-21T03:06:40Z",
+                  "validUntil": "2026-12-21T03:09:34Z",
                   "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
                   "provenance": {
                     "source": "openai-model-page",
@@ -2869,7 +2869,7 @@
                       "gt": 272000
                     }
                   },
-                  "validFrom": "2026-12-21T03:06:40Z",
+                  "validFrom": "2026-12-21T03:09:34Z",
                   "provenance": {
                     "source": "openai-pricing-markdown",
                     "url": "https://developers.openai.com/api/docs/pricing.md",
@@ -3587,7 +3587,7 @@
                       "gt": 272000
                     }
                   },
-                  "validUntil": "2026-12-21T03:06:40Z",
+                  "validUntil": "2026-12-21T03:09:34Z",
                   "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
                   "provenance": {
                     "source": "openai-model-page",
@@ -3615,7 +3615,7 @@
                       "gt": 272000
                     }
                   },
-                  "validFrom": "2026-12-21T03:06:40Z",
+                  "validFrom": "2026-12-21T03:09:34Z",
                   "provenance": {
                     "source": "openai-pricing-markdown",
                     "url": "https://developers.openai.com/api/docs/pricing.md",
@@ -3672,7 +3672,7 @@
                       "gt": 272000
                     }
                   },
-                  "validUntil": "2026-12-21T03:06:40Z",
+                  "validUntil": "2026-12-21T03:09:34Z",
                   "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
                   "provenance": {
                     "source": "openai-model-page",
@@ -3700,7 +3700,7 @@
                       "gt": 272000
                     }
                   },
-                  "validFrom": "2026-12-21T03:06:40Z",
+                  "validFrom": "2026-12-21T03:09:34Z",
                   "provenance": {
                     "source": "openai-pricing-markdown",
                     "url": "https://developers.openai.com/api/docs/pricing.md",
@@ -6035,7 +6035,7 @@
                       "gt": 272000
                     }
                   },
-                  "validUntil": "2026-12-21T03:06:40Z",
+                  "validUntil": "2026-12-21T03:09:34Z",
                   "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
                   "provenance": {
                     "source": "openai-model-page",
@@ -6063,7 +6063,7 @@
                       "gt": 272000
                     }
                   },
-                  "validFrom": "2026-12-21T03:06:40Z",
+                  "validFrom": "2026-12-21T03:09:34Z",
                   "provenance": {
                     "source": "openai-pricing-markdown",
                     "url": "https://developers.openai.com/api/docs/pricing.md",
@@ -6120,7 +6120,7 @@
                       "gt": 272000
                     }
                   },
-                  "validUntil": "2026-12-21T03:06:40Z",
+                  "validUntil": "2026-12-21T03:09:34Z",
                   "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
                   "provenance": {
                     "source": "openai-model-page",
@@ -6148,7 +6148,7 @@
                       "gt": 272000
                     }
                   },
-                  "validFrom": "2026-12-21T03:06:40Z",
+                  "validFrom": "2026-12-21T03:09:34Z",
                   "provenance": {
                     "source": "openai-pricing-markdown",
                     "url": "https://developers.openai.com/api/docs/pricing.md",
@@ -7363,7 +7363,7 @@
                       "lte": 272000
                     }
                   },
-                  "validUntil": "2026-12-21T03:06:40Z",
+                  "validUntil": "2026-12-21T03:09:34Z",
                   "reason": "The page's HTML states no 12-hour cache write price for gpt-6-sol: its serialized row holds the input, cached input, 30-minute write and output prices only, and the table renders its first rows alone. No price is entered.",
                   "provenance": {
                     "source": "openai-pricing",
@@ -7406,7 +7406,7 @@
                       "lte": 272000
                     }
                   },
-                  "validFrom": "2026-12-21T03:06:40Z",
+                  "validFrom": "2026-12-21T03:09:34Z",
                   "provenance": {
                     "source": "openai-pricing-markdown",
                     "url": "https://developers.openai.com/api/docs/pricing.md",
@@ -7709,7 +7709,7 @@
                       "gt": 272000
                     }
                   },
-                  "validUntil": "2026-12-21T03:06:40Z",
+                  "validUntil": "2026-12-21T03:09:34Z",
                   "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
                   "provenance": {
                     "source": "openai-model-page",
@@ -7737,7 +7737,7 @@
                       "gt": 272000
                     }
                   },
-                  "validFrom": "2026-12-21T03:06:40Z",
+                  "validFrom": "2026-12-21T03:09:34Z",
                   "provenance": {
                     "source": "openai-pricing-markdown",
                     "url": "https://developers.openai.com/api/docs/pricing.md",
@@ -7794,7 +7794,7 @@
                       "gt": 272000
                     }
                   },
-                  "validUntil": "2026-12-21T03:06:40Z",
+                  "validUntil": "2026-12-21T03:09:34Z",
                   "reason": "Above 272K input tokens the model page prices \"input and cache rates\" at 2x; whether that covers the 30-minute and 12-hour cache-write rates is not stated, so no price is entered.",
                   "provenance": {
                     "source": "openai-model-page",
@@ -7822,7 +7822,7 @@
                       "gt": 272000
                     }
                   },
-                  "validFrom": "2026-12-21T03:06:40Z",
+                  "validFrom": "2026-12-21T03:09:34Z",
                   "provenance": {
                     "source": "openai-pricing-markdown",
                     "url": "https://developers.openai.com/api/docs/pricing.md",
