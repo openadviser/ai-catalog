@@ -9,7 +9,7 @@ To say how the schema, the data and the clients are versioned, and how they fit 
 ## The schema
 
 The schema follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Its version is the
-catalog's `schemaVersion`, currently `1.2.0`.
+catalog's `schemaVersion`, currently `1.3.0`.
 
 - **Patch:** text, descriptions and examples only.
 - **Minor:** additions to the closed vocabularies (components, units, tiers, currencies, condition inputs)
@@ -20,6 +20,8 @@ The vocabularies are closed, so a client cannot accept a newer **minor** version
 may name a component the client cannot price. A client reads every earlier minor version of its major
 version, because a minor version only adds. So:
 
+- a 1.3.0 client accepts `1.0.x` through `1.3.x`. Live session durations, visual input and separate
+  audio and visual cache components require `1.3.x`. Upgrade clients before adopting this catalog.
 - a 1.2.0 client accepts `1.0.x`, `1.1.x` and `1.2.x`, and rejects everything else (rule VAL-3 of the
   [specification](specification.md));
 - a 1.1.0 client accepts `1.0.x` and `1.1.x` only. It rejects a `1.2.x` catalog and keeps its last good

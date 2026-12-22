@@ -1,6 +1,6 @@
 # Data format
 
-> **Status: schema 1.2.0.** This page describes the shape of `catalog.json` for people. The definition
+> **Status: schema 1.3.0.** This page describes the shape of `catalog.json` for people. The definition
 > is the JSON Schema in [`schema/`](../schema/), and the rules no schema can express are in the
 > [specification](specification.md). Where this page and those differ, they win.
 
@@ -15,7 +15,7 @@ A catalog is published as `catalog.json` plus `catalog.json.sha256`, under a git
 
 | Object              | Contents                                                                                                                                                                                                                                                                                                                                 |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **catalog**         | `schemaVersion` (`1.0.0`, `1.1.0` or `1.2.0`), `version` (`YYYY.MM.DD.N`), `publishedAt`, `providers[]`                                                                                                                                                                                                                                  |
+| **catalog**         | `schemaVersion` (`1.0.0`, `1.1.0`, `1.2.0` or `1.3.0`), `version` (`YYYY.MM.DD.N`), `publishedAt`, `providers[]`                                                                                                                                                                                                                         |
 | **provider**        | `id` (`anthropic`, `openai`, `google-gemini`, `elevenlabs`), `name`, `pricingUrls[]`, `models[]`                                                                                                                                                                                                                                         |
 | **model**           | `id` (the provider's API model id), `name`, `aliases[]`, `status`, optional `retiresOn`, `capabilities[]`, optional `effort`, optional `inputModalities`, optional `audioTokensPerSecond`, optional `structuredOutputWithAudio`, `offerings[]`, `provenance`, and `statusProvenance` when the status is not `available` or a date is set |
 | **alias**           | `{ id, status }`, where `status` is `active` or `retired`                                                                                                                                                                                                                                                                                |
@@ -50,6 +50,13 @@ A model with `offerings: []` is listed for its identity, effort levels and input
 - **Nothing is priced from it.** No pricing arithmetic depends on it, though loading checks the audio
   rules of the next section against it. A model that bills audio input says so with the components of
   that section.
+
+## Live usage
+
+Schema 1.3.0 adds separate visual input, audio and visual cache reads and writes, and three
+session durations. Each token or billable second goes in a single component. Report tokens
+as counts and billable durations as milliseconds. The [Gemini mapping](specification.md#google-gemini-google-gemini)
+explains the split, including the minimum on an empty WebRTC session.
 
 ## Audio input
 

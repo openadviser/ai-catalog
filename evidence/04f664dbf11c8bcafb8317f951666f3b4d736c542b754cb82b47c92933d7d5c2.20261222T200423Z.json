@@ -1,0 +1,98 @@
+{
+  "sha256": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+  "size": 40962,
+  "requestedUrl": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+  "finalUrl": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+  "retrievedAt": "2026-12-22T20:04:23Z",
+  "status": 200,
+  "client": "ai-catalog readers/run.ts",
+  "note": "Body stored exactly as received. Set-Cookie values are not kept; their names are.",
+  "hops": [
+    {
+      "protocol": "HTTP/1.1",
+      "status": 200,
+      "headers": [
+        [
+          "date",
+          "Tue, 22 Dec 2026 20:04:23 GMT"
+        ],
+        [
+          "content-type",
+          "text/markdown; charset=utf-8"
+        ],
+        [
+          "transfer-encoding",
+          "chunked"
+        ],
+        [
+          "connection",
+          "close"
+        ],
+        [
+          "strict-transport-security",
+          "max-age=31536000; includeSubDomains; preload"
+        ],
+        [
+          "x-xss-protection",
+          "1; mode=block"
+        ],
+        [
+          "x-frame-options",
+          "SAMEORIGIN"
+        ],
+        [
+          "x-content-type-options",
+          "nosniff"
+        ],
+        [
+          "referrer-policy",
+          "strict-origin"
+        ],
+        [
+          "x-middleware-rewrite",
+          "/docs/as-markdown/en/about-claude/pricing"
+        ],
+        [
+          "vary",
+          "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch,Cookie, Accept"
+        ],
+        [
+          "cache-control",
+          "private, no-store"
+        ],
+        [
+          "link",
+          "<https://platform.claude.com/docs/en/about-claude/pricing>; rel=\"canonical\""
+        ],
+        [
+          "expires",
+          "Tue, 22 Dec 2026 20:04:23 GMT"
+        ],
+        [
+          "server",
+          "cloudflare"
+        ],
+        [
+          "set-cookie",
+          "GAESA=[value not kept]"
+        ],
+        [
+          "set-cookie",
+          "__cf_bm=[value not kept]"
+        ],
+        [
+          "cf-cache-status",
+          "BYPASS"
+        ],
+        [
+          "cf-ray",
+          "a6e1bc3ffb3c1edd-BRU"
+        ],
+        [
+          "alt-svc",
+          "h3=\":443\"; ma=86400"
+        ]
+      ]
+    }
+  ]
+}

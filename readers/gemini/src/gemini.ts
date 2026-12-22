@@ -21,9 +21,11 @@ import {
   asObject,
   type EffortLevel,
   type Evidence,
+  eqDecimal,
   type FactValue,
   type Instant,
   jsonArraySpans,
+  mulDecimal,
   NeedsReview,
   type Provenance,
   provenance,
@@ -40,12 +42,15 @@ import {
   undated,
 } from "@openadviser/ai-catalog-readers-kit";
 
-export const READER: ReaderId = { name: "google-gemini", version: "0.5.0" };
+import { LIVE_MODELS, liveRates } from "./live.ts";
+
+export const READER: ReaderId = { name: "google-gemini", version: "0.6.0" };
 
 export const GEMINI_URLS = {
   pricing: "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
   deprecations: "https://ai.google.dev/gemini-api/docs/deprecations.md.txt",
   thinking: "https://ai.google.dev/gemini-api/docs/thinking.md.txt",
+  liveThinking: "https://aistudio.google.com/docs/live-api/thinking.md",
   apiModels: "https://generativelanguage.googleapis.com/v1beta/models",
 } as const;
 
@@ -69,7 +74,7 @@ function prov(source: string, ev: Evidence, extra: Parameters<typeof provenance>
 
 // ---------- the {% tab %}/{% table %} structure ----------
 
-interface GTable {
+export interface GTable {
   /** Byte offset of `{% table %}`. */
   offset: number;
   /** The header items (usually [Feature, Free Tier, Paid Tier…]). */
@@ -562,6 +567,46 @@ export function readGeminiPricing(ev: Evidence, ctx: Ctx): void {
       }),
     });
 
+    if (LIVE_MODELS.has(id)) {
+      if (!isTracked) continue;
+      const start = body.indexOf("<table>");
+      const end = body.indexOf("</table>");
+      try {
+        if (
+          section.anchorId !== id ||
+          !idMatch ||
+          start < 0 ||
+          end < start ||
+          all.filter((s) => s.anchorId === id).length !== 1
+        )
+          throw new NeedsReview("structure", `${id} needs one matching Live section, ID and table`);
+        const table = htmlTable(
+          section.start + Buffer.byteLength(body.slice(0, start)),
+          body.slice(start, end + 8),
+        );
+        const rates = liveRates(
+          ev,
+          id,
+          table,
+          headingAnchor,
+          body.slice(0, start),
+          body.slice(end + 8),
+        );
+        for (const { component, fact, location } of rates) {
+          ctx.readings.rate({
+            modelId: id,
+            tier: TIER_STANDARD,
+            component,
+            fact,
+            provenance: prov("gemini-pricing", ev, { dateRule: "undated", location }),
+          });
+        }
+      } catch (error) {
+        if (!(error instanceof NeedsReview)) throw error;
+        ctx.readings.review({ modelId: id }, [{ code: error.code, message: error.message }]);
+      }
+      continue;
+    }
     const tabs = tabsIn(ev, section.start, section.end);
     if (isTracked && !tabs.some((t) => t.title === "Standard")) {
       ctx.readings.review({ modelId: id }, [
@@ -703,6 +748,7 @@ export function readGeminiPricing(ev: Evidence, ctx: Ctx): void {
   }
 
   for (const id of tracked.keys()) {
+    if (id === "gemini-4-argon" && tracked.get(id)?.status === "deprecated") continue;
     if (!seen.has(id)) {
       ctx.readings.review({ modelId: id }, [
         {
@@ -1487,6 +1533,8 @@ function readStandardRows(
   const trackedComponents = ctx.scope.models.get(modelId)?.components.get(TIER_STANDARD);
   if (trackedComponents !== undefined) {
     for (const component of trackedComponents) {
+      // Checked separately against the page-wide notice and the base rate below.
+      if (component === "cache_write_5m" && CACHE_MODELS.has(modelId)) continue;
       const covered = ctx.readings.all.some((r) => {
         const c = r as { modelId?: string; component?: string; tier?: string };
         if (c.modelId !== modelId || (c.tier !== undefined && c.tier !== TIER_STANDARD))
@@ -1649,7 +1697,7 @@ export function readGeminiThinking(ev: Evidence, ctx: Ctx): void {
     });
   }
   for (const [id, model] of ctx.scope.models) {
-    if (model.hasEffort && !seen.has(id)) {
+    if (model.hasEffort && !seen.has(id) && !LIVE_THINKING_MODELS.has(id)) {
       ctx.readings.review({ modelId: id }, [
         {
           code: "missing-model",
@@ -1657,6 +1705,43 @@ export function readGeminiThinking(ev: Evidence, ctx: Ctx): void {
         },
       ]);
     }
+  }
+}
+
+// Live thinking is documented separately from the generateContent table.
+// Only the two conversational models accept minimal. Duplex rejects it.
+const LIVE_THINKING_MODELS = new Set(["gemini-live-1", "gemini-4-live", "gemini-live-duplex-1"]);
+export function tracksLiveThinking(scope: TrackedScope): boolean {
+  return [...scope.models.keys()].some((id) => LIVE_THINKING_MODELS.has(id));
+}
+function readLiveThinking(ev: Evidence, ctx: Ctx): void {
+  const voice =
+    /On both `gemini-live-1` and\s+`gemini-4-live`, the `thinking_level` parameter selects the mode on a single\s+unified endpoint:\s+-\s+\*\*Fast default mode\*\* \(omit `thinking_level` or set `MINIMAL`\): Lowest\s+latency for immediate back-and-forth dialogue\.\s+-\s+\*\*Background reasoning mode\*\* \(`thinking_level` set to `LOW`, `MEDIUM`, or\s+`HIGH`\)/g;
+  const duplex =
+    /\[`gemini-live-duplex-1`\]\(\/docs\/models\/gemini-live-duplex-1\) runs an asynchronous\n> background reasoning model alongside its continuous full-duplex audio stream\.\n> Pass `generation_config.thinking_level` as `"low"`, `"medium"` \(default\), or\n> `"high"` \(`"minimal"` is rejected\)\./g;
+  for (const modelId of LIVE_THINKING_MODELS) {
+    if (!ctx.scope.models.has(modelId)) continue;
+    const isDuplex = modelId === "gemini-live-duplex-1";
+    const matches = [...ev.text.matchAll(isDuplex ? duplex : voice)];
+    const statement = matches[0];
+    if (!statement || matches.length !== 1) {
+      ctx.readings.review({ modelId, component: "effort" }, [
+        { code: "structure", message: "Missing or changed Live API thinking levels or default." },
+      ]);
+      continue;
+    }
+    ctx.readings.effort({
+      modelId,
+      levels: isDuplex ? ["low", "medium", "high"] : ["minimal", "low", "medium", "high"],
+      default: isDuplex ? "medium" : "minimal",
+      provenance: prov("gemini-live-thinking", ev, {
+        location: ev.cite(
+          `Thinking in the Live API › ${modelId}`,
+          ev.byteOffset(statement.index),
+          statement[0],
+        ),
+      }),
+    });
   }
 }
 
@@ -1720,6 +1805,108 @@ export function readGeminiApi(pages: ApiPage<unknown>[], ctx: Ctx): void {
   }
 }
 
+// Cache writes replace ordinary input for those tokens. Only derive the
+// reviewed schedules, and only from a single unqualified Standard input and
+// its matching 95% read discount. Older catalogs need explicit adoption.
+const CACHE_NOTICE =
+  "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes).";
+const CACHE_MODELS = new Set([
+  "gemini-4-carbon",
+  "gemini-4-neon",
+  "gemini-4-hydrogen",
+  "gemini-helium",
+  "gemini-live-1",
+  "gemini-live-duplex-1",
+]);
+function readCacheWrites(ev: Evidence, ctx: Ctx): void {
+  const notices = ev.text.split("\n").filter((line) => /cache writes?/i.test(line));
+  const rates = ctx.readings.all.filter(
+    (r): r is RateReading => r.kind === "rate" && r.tier === TIER_STANDARD,
+  );
+  for (const [modelId, m] of ctx.scope.models) {
+    if (!CACHE_MODELS.has(modelId)) continue;
+    const tracked = m.components.get(TIER_STANDARD);
+    const pairs = [
+      ["input", "input_cached", "cache_write_5m"],
+      ["input_audio", "input_audio_cached", "cache_write_5m_audio"],
+      ["input_visual", "input_visual_cached", "cache_write_5m_visual"],
+    ] as const;
+    for (const [base, read, component] of pairs) {
+      if (!tracked?.has(component)) continue;
+      const find = (key: string) => {
+        const matches = rates.filter((r) => r.modelId === modelId && r.component === key);
+        const first = matches[0];
+        return matches.length === 1 &&
+          first?.outcome === "ok" &&
+          !first.validFrom &&
+          !first.validUntil &&
+          !first.condition &&
+          first.fact.disposition === "priced" &&
+          first.fact.unit === "token" &&
+          first.fact.per === 1_000_000 &&
+          first.fact.currency === "USD" &&
+          first.provenance.location
+          ? { amount: first.fact.amount, loc: first.provenance.location }
+          : undefined;
+      };
+      const input = find(base);
+      const hit = find(read);
+      if (
+        notices.length !== 1 ||
+        notices[0] !== CACHE_NOTICE ||
+        !input ||
+        !hit ||
+        !eqDecimal(mulDecimal(input.amount, "0.05"), hit.amount)
+      ) {
+        ctx.readings.review({ modelId, component }, [
+          {
+            code: "cache-pricing",
+            message:
+              "Cannot verify the Gemini 4 cache-write notice, input and read discount together.",
+          },
+        ]);
+        continue;
+      }
+      const when = startingDate("January 12, 2027");
+      if (!when.instant) throw new ReaderBug("Missing Gemini cache-write start");
+      const notice = ev.cite(
+        "Gemini 4 cache-write change",
+        ev.offsetOf(CACHE_NOTICE),
+        CACHE_NOTICE,
+      );
+      const amount = mulDecimal(input.amount, "1.25");
+      const key = { modelId, component, tier: TIER_STANDARD };
+      ctx.readings.rate({
+        ...key,
+        validUntil: when.instant,
+        fact: {
+          disposition: "inapplicable",
+          reason: "Before paid cache writes, report these tokens as ordinary input.",
+        },
+        provenance: prov("gemini-pricing", ev, { dateRule: when.rule, location: notice }),
+      });
+      ctx.readings.rate({
+        ...key,
+        validFrom: when.instant,
+        fact: { disposition: "priced", amount, per: 1_000_000, currency: "USD", unit: "token" },
+        provenance: prov("gemini-pricing", ev, {
+          dateRule: when.rule,
+          derivation: {
+            formula: `1.25 × $${input.amount} (Standard ${base}) = $${amount} per million tokens`,
+            inputs: [notice, input.loc].map(({ path, excerpt, offset }) => ({
+              evidence: ev.sha256,
+              url: ev.url,
+              path,
+              excerpt,
+              offset,
+            })),
+          },
+        }),
+      });
+    }
+  }
+}
+
 // ---------- the entry point ----------
 
 /** A missing row is not a retirement. Google explicitly routes existing Argon
@@ -1741,39 +1928,53 @@ function readArgonRoute(pricing: Evidence, notice: Evidence, ctx: Ctx): void {
   const route = notice.cite(
     "Gemini 4 deprecations › existing projects",
     notice.byteOffset(quote.index),
-    quote[0],
+    quote[0].split(" Update your model string")[0] ?? quote[0],
   );
-  ctx.readings.review(
-    { modelId: id },
-    [
-      {
-        code: "model-routing",
-        message:
-          "Google deprecated Argon. Since December 15, 2026 existing projects route to Carbon at Carbon rates. New projects cannot call Argon. Review lifecycle, effort and the effective date.",
-      },
-    ],
-    undefined,
-    prov("gemini-deprecations", notice, { location: route }),
-  );
+  const routeSource = prov("gemini-deprecations", notice, { location: route });
+  const adopted = ctx.scope.models.get(id)?.status === "deprecated";
+  if (adopted) {
+    ctx.readings.model({
+      modelId: id,
+      status: "deprecated",
+      provenance: routeSource,
+      statusProvenance: routeSource,
+    });
+  } else {
+    ctx.readings.review(
+      { modelId: id },
+      [
+        {
+          code: "model-routing",
+          message:
+            "Google deprecated Argon. Since December 15, 2026 existing projects route to Carbon at Carbon rates. New projects cannot call Argon. Review lifecycle, effort and the effective date.",
+        },
+      ],
+      undefined,
+      prov("gemini-deprecations", notice, { location: route }),
+    );
+  }
+  const direct = new Set(["input", "input_audio", "output", "input_cached"]);
   for (const r of ctx.readings.all) {
     if (
       r.kind !== "rate" ||
       r.modelId !== "gemini-4-carbon" ||
       r.tier !== TIER_STANDARD ||
       r.outcome !== "ok" ||
-      r.fact.disposition !== "priced" ||
-      r.condition ||
-      r.validUntil ||
-      r.validFrom ||
-      !["input", "input_audio", "output", "input_cached"].includes(r.component)
+      r.condition
     )
       continue;
-    const loc = r.provenance.location;
-    if (!loc) continue;
+    // The only dated pass-through is the separately verified cache notice.
+    const writes = adopted && r.component === "cache_write_5m";
+    const grounding =
+      adopted &&
+      ["grounding_search", "grounding_maps"].includes(r.component) &&
+      r.fact.disposition === "unsupported";
+    const token = direct.has(r.component) && r.fact.disposition === "priced";
+    if (!writes && (r.validUntil || r.validFrom || !(grounding || token))) continue;
     ctx.readings.push({
       ...r,
       modelId: id,
-      routedVia: prov("gemini-deprecations", notice, { location: route }),
+      routedVia: routeSource,
       provenance: {
         ...r.provenance,
         note: "Existing Argon projects only. Google explicitly routes these requests to Carbon at Carbon rates.",
@@ -1786,6 +1987,7 @@ export interface GeminiSources {
   /** Absent only when a live fetch failed — each source is read independently. */
   pricing?: Evidence;
   thinking?: Evidence;
+  liveThinking?: Evidence;
   deprecations?: Evidence;
 }
 
@@ -1823,9 +2025,25 @@ export function readGemini(
       }
     }
   }
+  if (sources.pricing) readCacheWrites(sources.pricing, ctx);
   if (sources.deprecations) {
     src(ctx, "gemini-deprecations", sources.deprecations);
-    if (sources.pricing) readArgonRoute(sources.pricing, sources.deprecations, ctx);
+    if (sources.pricing) {
+      readArgonRoute(sources.pricing, sources.deprecations, ctx);
+      const argon = "gemini-4-argon";
+      if (
+        scope.models.get(argon)?.status === "deprecated" &&
+        !readings.all.some(
+          (r) => r.kind === "model" && r.modelId === argon && r.status === "deprecated",
+        )
+      )
+        readings.review({ modelId: argon }, [
+          {
+            code: "model-routing",
+            message: "Google no longer confirms the reviewed Argon route to Carbon.",
+          },
+        ]);
+    }
   }
   checkWindowConflicts(readings);
   if (sources.thinking !== undefined) {
@@ -1849,6 +2067,10 @@ export function readGemini(
         throw error;
       }
     }
+  }
+  if (sources.liveThinking) {
+    src(ctx, "gemini-live-thinking", sources.liveThinking);
+    readLiveThinking(sources.liveThinking, ctx);
   }
   if (apiPages.length > 0) {
     try {

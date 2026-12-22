@@ -46,6 +46,14 @@ export const UNIT_DIMENSION: Record<string, string> = {
 export const COMPONENT_DIMENSION: Record<string, string> = {
   input: "tokens",
   input_audio: "tokens",
+  input_visual: "tokens",
+  input_audio_cached: "tokens",
+  input_visual_cached: "tokens",
+  cache_write_5m_audio: "tokens",
+  cache_write_5m_visual: "tokens",
+  session_audio: "duration",
+  session_audio_video: "duration",
+  session_standby: "duration",
   input_cached: "tokens",
   cache_write_5m: "tokens",
   cache_write_1h: "tokens",
@@ -67,12 +75,23 @@ export const COMPONENT_DIMENSION: Record<string, string> = {
   file_search_storage: "storage",
 };
 
-/** The components added after 1.0.0 (COMP-1): a document that declares 1.0.x does not know them. */
-export const ADDED_AFTER_1_0 = new Set(["generation", "input_audio", "input_audio_duration"]);
+/** The components added in 1.1.0 (COMP-1): a document that declares 1.0.x does not know them. */
+export const ADDED_IN_1_1 = new Set(["generation"]);
 /** The components added in 1.2.0 (COMP-1): a document that declares 1.0.x or 1.1.x does not know them. */
 export const ADDED_IN_1_2 = new Set(["input_audio", "input_audio_duration"]);
+/** COMP-1: the additional Live components require a 1.3.x catalog. */
+export const ADDED_IN_1_3 = new Set([
+  "input_visual",
+  "input_audio_cached",
+  "input_visual_cached",
+  "cache_write_5m_audio",
+  "cache_write_5m_visual",
+  "session_audio",
+  "session_audio_video",
+  "session_standby",
+]);
 /** VAL-3: the schema versions this validator accepts. */
-const SCHEMA_VERSION = /^1\.[012]\.(0|[1-9][0-9]*)$/;
+const SCHEMA_VERSION = /^1\.[0123]\.(0|[1-9][0-9]*)$/;
 /** MOD-1: the input modalities, in the order a list states them. New in 1.2.0. */
 export const INPUT_MODALITIES = ["text", "image", "audio", "video", "pdf"];
 /** AUD-1: what a source says about structured output together with audio input. New in 1.2.0. */
@@ -273,9 +292,12 @@ function checkFields(catalog: Obj): void {
   // `input_audio` and `input_audio_duration`, are new in 1.2.0, so a document that declares 1.0.x or 1.1.x has none.
   const beforeModalities =
     typeof catalog.schemaVersion === "string" && /^1\.[01]\./.test(catalog.schemaVersion);
+  const liveUnknown =
+    typeof catalog.schemaVersion === "string" && /^1\.[012]\./.test(catalog.schemaVersion);
   const known = (component: string): boolean =>
+    !(liveUnknown && ADDED_IN_1_3.has(component)) &&
     Object.hasOwn(COMPONENT_DIMENSION, component) &&
-    !(legacy && ADDED_AFTER_1_0.has(component)) &&
+    !(legacy && ADDED_IN_1_1.has(component)) &&
     !(beforeModalities && ADDED_IN_1_2.has(component));
   list(catalog.providers).forEach((provider, p) => {
     if (!isObj(provider)) return;
@@ -660,7 +682,7 @@ export function validateCatalog(
       reject(
         "unsupported-schema-version",
         "/schemaVersion",
-        `"${catalog.schemaVersion}" is not 1.0.x, 1.1.x or 1.2.x`,
+        `"${catalog.schemaVersion}" is not 1.0.x, 1.1.x, 1.2.x or 1.3.x`,
       );
     }
     checkFields(catalog);

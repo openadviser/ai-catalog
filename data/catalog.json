@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "1.2.0",
-  "version": "2026.12.21.2",
-  "publishedAt": "2026-12-21T03:09:34Z",
+  "schemaVersion": "1.3.0",
+  "version": "2026.12.22.1",
+  "publishedAt": "2026-12-22T20:16:00Z",
   "providers": [
     {
       "id": "anthropic",
@@ -2216,6 +2216,1186 @@
                   "excerpt": "| Feature | Claude Fable 5.2 | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 |"
                 }
               ]
+            }
+          }
+        },
+        {
+          "id": "claude-opus-5-6",
+          "name": "Claude Opus 5.6",
+          "aliases": [],
+          "status": "available",
+          "capabilities": [
+            "text-generation"
+          ],
+          "offerings": [
+            {
+              "tier": "anthropic:standard",
+              "rates": [
+                {
+                  "component": "input",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "4",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "## Model pricing › row 'Claude Opus 5.6' › column 'Base input tokens'",
+                      "offset": 1405,
+                      "excerpt": "| Claude Opus 5.6 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |",
+                      "anchors": [
+                        {
+                          "offset": 378,
+                          "excerpt": "## Model pricing"
+                        },
+                        {
+                          "offset": 454,
+                          "excerpt": "| Model | Base input tokens | 5m cache writes | 1h cache writes | Cache hits and refreshes | Output tokens |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "5",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "## Model pricing › row 'Claude Opus 5.6' › column '5m cache writes'",
+                      "offset": 1405,
+                      "excerpt": "| Claude Opus 5.6 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |",
+                      "anchors": [
+                        {
+                          "offset": 378,
+                          "excerpt": "## Model pricing"
+                        },
+                        {
+                          "offset": 454,
+                          "excerpt": "| Model | Base input tokens | 5m cache writes | 1h cache writes | Cache hits and refreshes | Output tokens |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_1h",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "8",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "## Model pricing › row 'Claude Opus 5.6' › column '1h cache writes'",
+                      "offset": 1405,
+                      "excerpt": "| Claude Opus 5.6 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |",
+                      "anchors": [
+                        {
+                          "offset": 378,
+                          "excerpt": "## Model pricing"
+                        },
+                        {
+                          "offset": 454,
+                          "excerpt": "| Model | Base input tokens | 5m cache writes | 1h cache writes | Cache hits and refreshes | Output tokens |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_cached",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.20",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "## Model pricing › row 'Claude Opus 5.6' › column 'Cache hits and refreshes'",
+                      "offset": 1405,
+                      "excerpt": "| Claude Opus 5.6 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |",
+                      "anchors": [
+                        {
+                          "offset": 378,
+                          "excerpt": "## Model pricing"
+                        },
+                        {
+                          "offset": 454,
+                          "excerpt": "| Model | Base input tokens | 5m cache writes | 1h cache writes | Cache hits and refreshes | Output tokens |"
+                        },
+                        {
+                          "offset": 3857,
+                          "excerpt": "*<sup>2 Cache hits and refreshes on Claude Opus 5.6, Claude Opus 5.5, Claude Sonnet 5.6, and Claude Sonnet 5.5 are priced at 0.05x the base input price.</sup>*"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "output",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "20",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "## Model pricing › row 'Claude Opus 5.6' › column 'Output tokens'",
+                      "offset": 1405,
+                      "excerpt": "| Claude Opus 5.6 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |",
+                      "anchors": [
+                        {
+                          "offset": 378,
+                          "excerpt": "## Model pricing"
+                        },
+                        {
+                          "offset": 454,
+                          "excerpt": "| Model | Base input tokens | 5m cache writes | 1h cache writes | Cache hits and refreshes | Output tokens |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "web_search",
+                  "disposition": "priced",
+                  "unit": "request",
+                  "per": 1000,
+                  "amount": "10",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "### Specific tool pricing › #### Web search tool",
+                      "offset": 27950,
+                      "excerpt": "On the Claude API, web search costs **$10 USD per 1,000 searches**, plus standard token costs for search-generated content.",
+                      "anchors": [
+                        {
+                          "offset": 27645,
+                          "excerpt": "#### Web search tool"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "code_execution",
+                  "disposition": "unsupported",
+                  "reason": "Billed by container time at $0.05 per hour after 1,550 free hours per organization per month, with a 5-minute minimum, and free when used with web search or web fetch. Free allowances are not modelled.",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "### Specific tool pricing › #### Code execution tool",
+                      "offset": 26542,
+                      "excerpt": "* Additional usage beyond 1,550 hours is billed at **$0.05 USD per hour, per container**.",
+                      "anchors": [
+                        {
+                          "offset": 26002,
+                          "excerpt": "#### Code execution tool"
+                        },
+                        {
+                          "offset": 26472,
+                          "excerpt": "* Each organization receives **1,550 free hours** of usage per month."
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                }
+              ]
+            },
+            {
+              "tier": "anthropic:batch",
+              "rates": [
+                {
+                  "component": "input",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "2",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "### Batch processing › table › row 'Claude Opus 5.6' › column 'Batch input'",
+                      "offset": 18625,
+                      "excerpt": "| Claude Opus 5.6 | $2 / MTok | $10 / MTok |",
+                      "anchors": [
+                        {
+                          "offset": 17915,
+                          "excerpt": "### Batch processing"
+                        },
+                        {
+                          "offset": 18072,
+                          "excerpt": "| Model | Batch input | Batch output |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "output",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "10",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "### Batch processing › table › row 'Claude Opus 5.6' › column 'Batch output'",
+                      "offset": 18625,
+                      "excerpt": "| Claude Opus 5.6 | $2 / MTok | $10 / MTok |",
+                      "anchors": [
+                        {
+                          "offset": 17915,
+                          "excerpt": "### Batch processing"
+                        },
+                        {
+                          "offset": 18072,
+                          "excerpt": "| Model | Batch input | Batch output |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "2.5",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "derivation": {
+                      "formula": "1.25 × $4 (Claude Opus 5.6 base input) × 0.5 (Batch API discount) = $2.5 per MTok",
+                      "inputs": [
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "## Model pricing › row 'Claude Opus 5.6' › column 'Base input tokens' ($4 / MTok)",
+                          "offset": 1405,
+                          "excerpt": "| Claude Opus 5.6 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |"
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Prompt caching › multiplier table › row for this operation",
+                          "offset": 13715,
+                          "excerpt": "| 5-minute cache write | 1.25x base input price | Cache valid for 5 minutes |"
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Prompt caching › the multipliers stack with the Batch API discount",
+                          "offset": 14554,
+                          "excerpt": "Cache multipliers stack with other pricing modifiers, including the Batch API discount and data residency."
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Batch processing › the 50 percent discount",
+                          "offset": 17937,
+                          "excerpt": "The Batch API allows asynchronous processing of large volumes of requests with a 50 percent discount on both input and output tokens."
+                        }
+                      ]
+                    },
+                    "dateRule": "undated",
+                    "note": "The Batch table states input and output only; this 5-minute cache write price is derived from the page's own multipliers."
+                  }
+                },
+                {
+                  "component": "cache_write_1h",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "4",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "derivation": {
+                      "formula": "2 × $4 (Claude Opus 5.6 base input) × 0.5 (Batch API discount) = $4 per MTok",
+                      "inputs": [
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "## Model pricing › row 'Claude Opus 5.6' › column 'Base input tokens' ($4 / MTok)",
+                          "offset": 1405,
+                          "excerpt": "| Claude Opus 5.6 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |"
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Prompt caching › multiplier table › row for this operation",
+                          "offset": 13793,
+                          "excerpt": "| 1-hour cache write | 2x base input price | Cache valid for 1 hour |"
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Prompt caching › the multipliers stack with the Batch API discount",
+                          "offset": 14554,
+                          "excerpt": "Cache multipliers stack with other pricing modifiers, including the Batch API discount and data residency."
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Batch processing › the 50 percent discount",
+                          "offset": 17937,
+                          "excerpt": "The Batch API allows asynchronous processing of large volumes of requests with a 50 percent discount on both input and output tokens."
+                        }
+                      ]
+                    },
+                    "dateRule": "undated",
+                    "note": "The Batch table states input and output only; this 1-hour cache write price is derived from the page's own multipliers."
+                  }
+                },
+                {
+                  "component": "input_cached",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.1",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "derivation": {
+                      "formula": "0.05 × $4 (Claude Opus 5.6 base input) × 0.5 (Batch API discount) = $0.1 per MTok",
+                      "inputs": [
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "## Model pricing › row 'Claude Opus 5.6' › column 'Base input tokens' ($4 / MTok)",
+                          "offset": 1405,
+                          "excerpt": "| Claude Opus 5.6 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |"
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Prompt caching › multiplier table › row for this operation",
+                          "offset": 13863,
+                          "excerpt": "| Cache read (hit) | 0.025x to 0.1x base input price | Same duration as the preceding write |"
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Prompt caching › the multipliers stack with the Batch API discount",
+                          "offset": 14554,
+                          "excerpt": "Cache multipliers stack with other pricing modifiers, including the Batch API discount and data residency."
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Batch processing › the 50 percent discount",
+                          "offset": 17937,
+                          "excerpt": "The Batch API allows asynchronous processing of large volumes of requests with a 50 percent discount on both input and output tokens."
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "## Model pricing › cache hit footnote 2",
+                          "offset": 3857,
+                          "excerpt": "*<sup>2 Cache hits and refreshes on Claude Opus 5.6, Claude Opus 5.5, Claude Sonnet 5.6, and Claude Sonnet 5.5 are priced at 0.05x the base input price.</sup>*"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated",
+                    "note": "The Batch table states input and output only; this cache hit price is derived from the page's own multipliers."
+                  }
+                },
+                {
+                  "component": "web_search",
+                  "disposition": "unsupported",
+                  "reason": "The page states web search at $10 per 1,000 searches on the Claude API and no Batch price for it.",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "### Specific tool pricing › #### Web search tool",
+                      "offset": 27950,
+                      "excerpt": "On the Claude API, web search costs **$10 USD per 1,000 searches**, plus standard token costs for search-generated content.",
+                      "anchors": [
+                        {
+                          "offset": 27645,
+                          "excerpt": "#### Web search tool"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "code_execution",
+                  "disposition": "unsupported",
+                  "reason": "Billed by container time at $0.05 per hour after 1,550 free hours per organization per month, with a 5-minute minimum, and free when used with web search or web fetch. Free allowances are not modelled.",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "### Specific tool pricing › #### Code execution tool",
+                      "offset": 26542,
+                      "excerpt": "* Additional usage beyond 1,550 hours is billed at **$0.05 USD per hour, per container**.",
+                      "anchors": [
+                        {
+                          "offset": 26002,
+                          "excerpt": "#### Code execution tool"
+                        },
+                        {
+                          "offset": 26472,
+                          "excerpt": "* Each organization receives **1,550 free hours** of usage per month."
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                }
+              ]
+            }
+          ],
+          "provenance": {
+            "source": "anthropic-models",
+            "url": "https://platform.claude.com/docs/en/about-claude/models/overview.md",
+            "readAt": "2026-12-22T20:04:23Z",
+            "reader": "anthropic@0.4.0",
+            "evidence": "1eb4d520c2aee253ca3a435bf01e12d55302697659980238385c2e110e6e439b",
+            "location": {
+              "path": "Latest models comparison › row 'Claude API ID' › column 'Claude Opus 5.6'",
+              "offset": 2710,
+              "excerpt": "| Claude API ID | `claude-fable-5-2` | `claude-opus-5-6` | `claude-sonnet-5-6` | `claude-haiku-5-5` |",
+              "anchors": [
+                {
+                  "offset": 1666,
+                  "excerpt": "| Feature | Claude Fable 5.2 | Claude Opus 5.6 | Claude Sonnet 5.6 | Claude Haiku 5.5 |"
+                }
+              ]
+            }
+          },
+          "effort": {
+            "levels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "default": "medium",
+            "provenance": {
+              "source": "anthropic-effort",
+              "url": "https://platform.claude.com/docs/en/build-with-claude/effort.md",
+              "readAt": "2026-12-22T20:04:24Z",
+              "reader": "anthropic@0.4.0",
+              "evidence": "e26fd27126cd8d93f82949d991bc7ff6ae5a84983332cc127affe37e43a9dc09",
+              "location": {
+                "path": "Effort levels for this model: Claude Opus 5.6",
+                "offset": 12188,
+                "excerpt": "Claude Opus 5.6 supports all five effort levels. **Start with `medium`, the default.**",
+                "anchors": [
+                  {
+                    "offset": 8324,
+                    "excerpt": "| `max` | Absolute maximum capability with no constraints on token spending other than the output token limit. Available"
+                  },
+                  {
+                    "offset": 8637,
+                    "excerpt": "| `xhigh` | Extended capability for long-horizon work. Available on [most models](https://platform.claude.com/docs/en/bu"
+                  },
+                  {
+                    "offset": 8911,
+                    "excerpt": "| `high` | Spends as many tokens as the task needs for excellent results. | Complex reasoning, difficult coding problems"
+                  },
+                  {
+                    "offset": 9049,
+                    "excerpt": "| `medium` | Balanced approach with moderate token savings. | Agentic tasks that require a balance of speed, cost, and p"
+                  },
+                  {
+                    "offset": 9182,
+                    "excerpt": "| `low` | Most efficient. Significant token savings with some capability reduction. | Simpler tasks that need the best s"
+                  },
+                  {
+                    "offset": 9959,
+                    "excerpt": "Claude 4.7 and later models support both levels. The only other models that support `max` are Claude Mythos Preview, Claude Opus 4.6, and Claude Sonnet 4.6. They don’t support `xhigh`."
+                  }
+                ]
+              }
+            }
+          },
+          "inputModalities": {
+            "values": [
+              "text",
+              "image"
+            ],
+            "provenance": {
+              "source": "anthropic-model-page",
+              "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview.md",
+              "readAt": "2026-12-22T20:04:23Z",
+              "reader": "manual",
+              "evidence": "76acdbbd91bc87ec704cdba392267d2806073eed8c437a8fade1d7b2d773bfec",
+              "location": {
+                "path": "Capabilities › Input → output",
+                "offset": 4757,
+                "excerpt": "| Input → output | Text and images → text |"
+              }
+            }
+          }
+        },
+        {
+          "id": "claude-sonnet-5-6",
+          "name": "Claude Sonnet 5.6",
+          "aliases": [],
+          "status": "available",
+          "capabilities": [
+            "text-generation"
+          ],
+          "offerings": [
+            {
+              "tier": "anthropic:standard",
+              "rates": [
+                {
+                  "component": "input",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "2",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "## Model pricing › row 'Claude Sonnet 5.6' › column 'Base input tokens'",
+                      "offset": 2503,
+                      "excerpt": "| Claude Sonnet 5.6 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |",
+                      "anchors": [
+                        {
+                          "offset": 378,
+                          "excerpt": "## Model pricing"
+                        },
+                        {
+                          "offset": 454,
+                          "excerpt": "| Model | Base input tokens | 5m cache writes | 1h cache writes | Cache hits and refreshes | Output tokens |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "2.50",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "## Model pricing › row 'Claude Sonnet 5.6' › column '5m cache writes'",
+                      "offset": 2503,
+                      "excerpt": "| Claude Sonnet 5.6 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |",
+                      "anchors": [
+                        {
+                          "offset": 378,
+                          "excerpt": "## Model pricing"
+                        },
+                        {
+                          "offset": 454,
+                          "excerpt": "| Model | Base input tokens | 5m cache writes | 1h cache writes | Cache hits and refreshes | Output tokens |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_1h",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "4",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "## Model pricing › row 'Claude Sonnet 5.6' › column '1h cache writes'",
+                      "offset": 2503,
+                      "excerpt": "| Claude Sonnet 5.6 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |",
+                      "anchors": [
+                        {
+                          "offset": 378,
+                          "excerpt": "## Model pricing"
+                        },
+                        {
+                          "offset": 454,
+                          "excerpt": "| Model | Base input tokens | 5m cache writes | 1h cache writes | Cache hits and refreshes | Output tokens |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_cached",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.10",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "## Model pricing › row 'Claude Sonnet 5.6' › column 'Cache hits and refreshes'",
+                      "offset": 2503,
+                      "excerpt": "| Claude Sonnet 5.6 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |",
+                      "anchors": [
+                        {
+                          "offset": 378,
+                          "excerpt": "## Model pricing"
+                        },
+                        {
+                          "offset": 454,
+                          "excerpt": "| Model | Base input tokens | 5m cache writes | 1h cache writes | Cache hits and refreshes | Output tokens |"
+                        },
+                        {
+                          "offset": 3857,
+                          "excerpt": "*<sup>2 Cache hits and refreshes on Claude Opus 5.6, Claude Opus 5.5, Claude Sonnet 5.6, and Claude Sonnet 5.5 are priced at 0.05x the base input price.</sup>*"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "output",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "10",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "## Model pricing › row 'Claude Sonnet 5.6' › column 'Output tokens'",
+                      "offset": 2503,
+                      "excerpt": "| Claude Sonnet 5.6 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |",
+                      "anchors": [
+                        {
+                          "offset": 378,
+                          "excerpt": "## Model pricing"
+                        },
+                        {
+                          "offset": 454,
+                          "excerpt": "| Model | Base input tokens | 5m cache writes | 1h cache writes | Cache hits and refreshes | Output tokens |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "web_search",
+                  "disposition": "priced",
+                  "unit": "request",
+                  "per": 1000,
+                  "amount": "10",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "### Specific tool pricing › #### Web search tool",
+                      "offset": 27950,
+                      "excerpt": "On the Claude API, web search costs **$10 USD per 1,000 searches**, plus standard token costs for search-generated content.",
+                      "anchors": [
+                        {
+                          "offset": 27645,
+                          "excerpt": "#### Web search tool"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "code_execution",
+                  "disposition": "unsupported",
+                  "reason": "Billed by container time at $0.05 per hour after 1,550 free hours per organization per month, with a 5-minute minimum, and free when used with web search or web fetch. Free allowances are not modelled.",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "### Specific tool pricing › #### Code execution tool",
+                      "offset": 26542,
+                      "excerpt": "* Additional usage beyond 1,550 hours is billed at **$0.05 USD per hour, per container**.",
+                      "anchors": [
+                        {
+                          "offset": 26002,
+                          "excerpt": "#### Code execution tool"
+                        },
+                        {
+                          "offset": 26472,
+                          "excerpt": "* Each organization receives **1,550 free hours** of usage per month."
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                }
+              ]
+            },
+            {
+              "tier": "anthropic:batch",
+              "rates": [
+                {
+                  "component": "input",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "1",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "### Batch processing › table › row 'Claude Sonnet 5.6' › column 'Batch input'",
+                      "offset": 19358,
+                      "excerpt": "| Claude Sonnet 5.6 | $1 / MTok | $5 / MTok |",
+                      "anchors": [
+                        {
+                          "offset": 17915,
+                          "excerpt": "### Batch processing"
+                        },
+                        {
+                          "offset": 18072,
+                          "excerpt": "| Model | Batch input | Batch output |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "output",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "5",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "### Batch processing › table › row 'Claude Sonnet 5.6' › column 'Batch output'",
+                      "offset": 19358,
+                      "excerpt": "| Claude Sonnet 5.6 | $1 / MTok | $5 / MTok |",
+                      "anchors": [
+                        {
+                          "offset": 17915,
+                          "excerpt": "### Batch processing"
+                        },
+                        {
+                          "offset": 18072,
+                          "excerpt": "| Model | Batch input | Batch output |"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "1.25",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "derivation": {
+                      "formula": "1.25 × $2 (Claude Sonnet 5.6 base input) × 0.5 (Batch API discount) = $1.25 per MTok",
+                      "inputs": [
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "## Model pricing › row 'Claude Sonnet 5.6' › column 'Base input tokens' ($2 / MTok)",
+                          "offset": 2503,
+                          "excerpt": "| Claude Sonnet 5.6 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |"
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Prompt caching › multiplier table › row for this operation",
+                          "offset": 13715,
+                          "excerpt": "| 5-minute cache write | 1.25x base input price | Cache valid for 5 minutes |"
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Prompt caching › the multipliers stack with the Batch API discount",
+                          "offset": 14554,
+                          "excerpt": "Cache multipliers stack with other pricing modifiers, including the Batch API discount and data residency."
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Batch processing › the 50 percent discount",
+                          "offset": 17937,
+                          "excerpt": "The Batch API allows asynchronous processing of large volumes of requests with a 50 percent discount on both input and output tokens."
+                        }
+                      ]
+                    },
+                    "dateRule": "undated",
+                    "note": "The Batch table states input and output only; this 5-minute cache write price is derived from the page's own multipliers."
+                  }
+                },
+                {
+                  "component": "cache_write_1h",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "2",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "derivation": {
+                      "formula": "2 × $2 (Claude Sonnet 5.6 base input) × 0.5 (Batch API discount) = $2 per MTok",
+                      "inputs": [
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "## Model pricing › row 'Claude Sonnet 5.6' › column 'Base input tokens' ($2 / MTok)",
+                          "offset": 2503,
+                          "excerpt": "| Claude Sonnet 5.6 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |"
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Prompt caching › multiplier table › row for this operation",
+                          "offset": 13793,
+                          "excerpt": "| 1-hour cache write | 2x base input price | Cache valid for 1 hour |"
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Prompt caching › the multipliers stack with the Batch API discount",
+                          "offset": 14554,
+                          "excerpt": "Cache multipliers stack with other pricing modifiers, including the Batch API discount and data residency."
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Batch processing › the 50 percent discount",
+                          "offset": 17937,
+                          "excerpt": "The Batch API allows asynchronous processing of large volumes of requests with a 50 percent discount on both input and output tokens."
+                        }
+                      ]
+                    },
+                    "dateRule": "undated",
+                    "note": "The Batch table states input and output only; this 1-hour cache write price is derived from the page's own multipliers."
+                  }
+                },
+                {
+                  "component": "input_cached",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.05",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "derivation": {
+                      "formula": "0.05 × $2 (Claude Sonnet 5.6 base input) × 0.5 (Batch API discount) = $0.05 per MTok",
+                      "inputs": [
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "## Model pricing › row 'Claude Sonnet 5.6' › column 'Base input tokens' ($2 / MTok)",
+                          "offset": 2503,
+                          "excerpt": "| Claude Sonnet 5.6 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |"
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Prompt caching › multiplier table › row for this operation",
+                          "offset": 13863,
+                          "excerpt": "| Cache read (hit) | 0.025x to 0.1x base input price | Same duration as the preceding write |"
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Prompt caching › the multipliers stack with the Batch API discount",
+                          "offset": 14554,
+                          "excerpt": "Cache multipliers stack with other pricing modifiers, including the Batch API discount and data residency."
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "### Batch processing › the 50 percent discount",
+                          "offset": 17937,
+                          "excerpt": "The Batch API allows asynchronous processing of large volumes of requests with a 50 percent discount on both input and output tokens."
+                        },
+                        {
+                          "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                          "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                          "path": "## Model pricing › cache hit footnote 2",
+                          "offset": 3857,
+                          "excerpt": "*<sup>2 Cache hits and refreshes on Claude Opus 5.6, Claude Opus 5.5, Claude Sonnet 5.6, and Claude Sonnet 5.5 are priced at 0.05x the base input price.</sup>*"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated",
+                    "note": "The Batch table states input and output only; this cache hit price is derived from the page's own multipliers."
+                  }
+                },
+                {
+                  "component": "web_search",
+                  "disposition": "unsupported",
+                  "reason": "The page states web search at $10 per 1,000 searches on the Claude API and no Batch price for it.",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "### Specific tool pricing › #### Web search tool",
+                      "offset": 27950,
+                      "excerpt": "On the Claude API, web search costs **$10 USD per 1,000 searches**, plus standard token costs for search-generated content.",
+                      "anchors": [
+                        {
+                          "offset": 27645,
+                          "excerpt": "#### Web search tool"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "code_execution",
+                  "disposition": "unsupported",
+                  "reason": "Billed by container time at $0.05 per hour after 1,550 free hours per organization per month, with a 5-minute minimum, and free when used with web search or web fetch. Free allowances are not modelled.",
+                  "provenance": {
+                    "source": "anthropic-pricing",
+                    "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+                    "readAt": "2026-12-22T20:04:23Z",
+                    "reader": "anthropic@0.4.0",
+                    "evidence": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+                    "location": {
+                      "path": "### Specific tool pricing › #### Code execution tool",
+                      "offset": 26542,
+                      "excerpt": "* Additional usage beyond 1,550 hours is billed at **$0.05 USD per hour, per container**.",
+                      "anchors": [
+                        {
+                          "offset": 26002,
+                          "excerpt": "#### Code execution tool"
+                        },
+                        {
+                          "offset": 26472,
+                          "excerpt": "* Each organization receives **1,550 free hours** of usage per month."
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                }
+              ]
+            }
+          ],
+          "provenance": {
+            "source": "anthropic-models",
+            "url": "https://platform.claude.com/docs/en/about-claude/models/overview.md",
+            "readAt": "2026-12-22T20:04:23Z",
+            "reader": "anthropic@0.4.0",
+            "evidence": "1eb4d520c2aee253ca3a435bf01e12d55302697659980238385c2e110e6e439b",
+            "location": {
+              "path": "Latest models comparison › row 'Claude API ID' › column 'Claude Sonnet 5.6'",
+              "offset": 2710,
+              "excerpt": "| Claude API ID | `claude-fable-5-2` | `claude-opus-5-6` | `claude-sonnet-5-6` | `claude-haiku-5-5` |",
+              "anchors": [
+                {
+                  "offset": 1666,
+                  "excerpt": "| Feature | Claude Fable 5.2 | Claude Opus 5.6 | Claude Sonnet 5.6 | Claude Haiku 5.5 |"
+                }
+              ]
+            }
+          },
+          "effort": {
+            "levels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "default": "medium",
+            "provenance": {
+              "source": "anthropic-effort",
+              "url": "https://platform.claude.com/docs/en/build-with-claude/effort.md",
+              "readAt": "2026-12-22T20:04:24Z",
+              "reader": "anthropic@0.4.0",
+              "evidence": "e26fd27126cd8d93f82949d991bc7ff6ae5a84983332cc127affe37e43a9dc09",
+              "location": {
+                "path": "Effort levels for this model: Claude Sonnet 5.6",
+                "offset": 14179,
+                "excerpt": "Claude Sonnet 5.6 supports all five effort levels. **Start with `medium`, the default.**",
+                "anchors": [
+                  {
+                    "offset": 8324,
+                    "excerpt": "| `max` | Absolute maximum capability with no constraints on token spending other than the output token limit. Available"
+                  },
+                  {
+                    "offset": 8637,
+                    "excerpt": "| `xhigh` | Extended capability for long-horizon work. Available on [most models](https://platform.claude.com/docs/en/bu"
+                  },
+                  {
+                    "offset": 8911,
+                    "excerpt": "| `high` | Spends as many tokens as the task needs for excellent results. | Complex reasoning, difficult coding problems"
+                  },
+                  {
+                    "offset": 9049,
+                    "excerpt": "| `medium` | Balanced approach with moderate token savings. | Agentic tasks that require a balance of speed, cost, and p"
+                  },
+                  {
+                    "offset": 9182,
+                    "excerpt": "| `low` | Most efficient. Significant token savings with some capability reduction. | Simpler tasks that need the best s"
+                  },
+                  {
+                    "offset": 9959,
+                    "excerpt": "Claude 4.7 and later models support both levels. The only other models that support `max` are Claude Mythos Preview, Claude Opus 4.6, and Claude Sonnet 4.6. They don’t support `xhigh`."
+                  }
+                ]
+              }
+            }
+          },
+          "inputModalities": {
+            "values": [
+              "text",
+              "image"
+            ],
+            "provenance": {
+              "source": "anthropic-model-page",
+              "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview.md",
+              "readAt": "2026-12-22T20:04:23Z",
+              "reader": "manual",
+              "evidence": "5a1f37fe6344862cdd1f6f95e363fe399aa0cacedbfcdcad0fd9164c56841995",
+              "location": {
+                "path": "Capabilities › Input → output",
+                "offset": 4303,
+                "excerpt": "| Input → output | Text and images → text |"
+              }
             }
           }
         }
@@ -8748,6 +9928,61 @@
                     },
                     "dateRule": "undated"
                   }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "inapplicable",
+                  "reason": "Before paid cache writes, report these tokens as ordinary input.",
+                  "validUntil": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "Gemini 4 cache-write change",
+                      "offset": 1733,
+                      "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes)."
+                    },
+                    "dateRule": "date-only-utc"
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "priced",
+                  "amount": "5",
+                  "per": 1000000,
+                  "currency": "USD",
+                  "unit": "token",
+                  "validFrom": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "derivation": {
+                      "formula": "1.25 × $4.00 (Standard input) = $5 per million tokens",
+                      "inputs": [
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "Gemini 4 cache-write change",
+                          "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes).",
+                          "offset": 1733
+                        },
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "## Gemini Carbon {#gemini-4-carbon} › Standard tab › Paid Tier › 'Input price'",
+                          "excerpt": "$4.00",
+                          "offset": 2969
+                        }
+                      ]
+                    },
+                    "dateRule": "date-only-utc"
+                  }
                 }
               ]
             }
@@ -8775,36 +10010,10 @@
           "id": "gemini-4-argon",
           "name": "Gemini 4 Argon",
           "aliases": [],
-          "status": "available",
+          "status": "deprecated",
           "capabilities": [
             "text-generation"
           ],
-          "effort": {
-            "levels": [
-              "low",
-              "medium",
-              "high"
-            ],
-            "default": "medium",
-            "provenance": {
-              "source": "gemini-thinking",
-              "url": "https://ai.google.dev/gemini-api/docs/thinking.md.txt",
-              "readAt": "2026-11-22T02:04:15Z",
-              "reader": "google-gemini@0.3.0",
-              "evidence": "a964d5cf09c78e857929495388c4b425bfe1901f83f415b2c6239fd8130d2588",
-              "location": {
-                "path": "Thinking levels table › row 'gemini-4-argon'",
-                "offset": 23181,
-                "excerpt": "| gemini-4-argon | On (medium) | low, medium, high |",
-                "anchors": [
-                  {
-                    "offset": 23059,
-                    "excerpt": "| Model | Default Thinking | Levels Supported |"
-                  }
-                ]
-              }
-            }
-          },
           "inputModalities": {
             "values": [
               "text",
@@ -9243,6 +10452,70 @@
                     },
                     "dateRule": "undated"
                   }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "inapplicable",
+                  "reason": "Before paid cache writes, report these tokens as ordinary input.",
+                  "validUntil": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "Gemini 4 cache-write change",
+                      "offset": 1733,
+                      "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes)."
+                    },
+                    "dateRule": "date-only-utc",
+                    "note": "Existing Argon projects only. Google explicitly routes these requests to Carbon at Carbon rates."
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "priced",
+                  "amount": "5",
+                  "per": 1000000,
+                  "currency": "USD",
+                  "unit": "token",
+                  "validFrom": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "derivation": {
+                      "formula": "1.25 × $4.00 (Standard input) = $5 per million tokens",
+                      "inputs": [
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "Gemini 4 cache-write change",
+                          "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes).",
+                          "offset": 1733
+                        },
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "## Gemini Carbon {#gemini-4-carbon} › Standard tab › Paid Tier › 'Input price'",
+                          "excerpt": "$4.00",
+                          "offset": 2969
+                        },
+                        {
+                          "url": "https://ai.google.dev/gemini-api/docs/deprecations.md.txt",
+                          "evidence": "0732d1dec76fa5ab8d81f130d71249c8fe61ac6932c09becc1700a19944f1d17",
+                          "path": "Gemini 4 deprecations › existing projects",
+                          "offset": 1488,
+                          "excerpt": "> `gemini-4-argon` is deprecated and is no longer available to select in Google AI\n> Studio. Effective December 15, 2026, API requests to `gemini-4-argon` from\n> existing projects automatically route to\n> [`gemini-4-carbon`](/docs/models/gemini-4-carbon) at\n> [Gemini Carbon rates](/docs/pricing#gemini-4-carbon). New projects cannot\n> call `gemini-4-argon`."
+                        }
+                      ]
+                    },
+                    "dateRule": "date-only-utc",
+                    "note": "Existing Argon projects only. Google explicitly routes these requests to Carbon at Carbon rates."
+                  }
                 }
               ]
             }
@@ -9263,6 +10536,18 @@
                   "excerpt": "## Gemini 4 Argon  {% id=\"gemini-4-argon\" %}\n"
                 }
               ]
+            }
+          },
+          "statusProvenance": {
+            "source": "gemini-deprecations",
+            "url": "https://ai.google.dev/gemini-api/docs/deprecations.md.txt",
+            "readAt": "2026-12-22T20:04:25Z",
+            "reader": "google-gemini@0.6.0",
+            "evidence": "0732d1dec76fa5ab8d81f130d71249c8fe61ac6932c09becc1700a19944f1d17",
+            "location": {
+              "path": "Gemini 4 deprecations › existing projects",
+              "offset": 1488,
+              "excerpt": "> `gemini-4-argon` is deprecated and is no longer available to select in Google AI\n> Studio. Effective December 15, 2026, API requests to `gemini-4-argon` from\n> existing projects automatically route to\n> [`gemini-4-carbon`](/docs/models/gemini-4-carbon) at\n> [Gemini Carbon rates](/docs/pricing#gemini-4-carbon). New projects cannot\n> call `gemini-4-argon`."
             }
           }
         },
@@ -9583,6 +10868,61 @@
                       ]
                     },
                     "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "inapplicable",
+                  "reason": "Before paid cache writes, report these tokens as ordinary input.",
+                  "validUntil": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "Gemini 4 cache-write change",
+                      "offset": 1733,
+                      "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes)."
+                    },
+                    "dateRule": "date-only-utc"
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "priced",
+                  "amount": "3.75",
+                  "per": 1000000,
+                  "currency": "USD",
+                  "unit": "token",
+                  "validFrom": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "derivation": {
+                      "formula": "1.25 × $3.00 (Standard input) = $3.75 per million tokens",
+                      "inputs": [
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "Gemini 4 cache-write change",
+                          "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes).",
+                          "offset": 1733
+                        },
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "## Gemini Neon {#gemini-4-neon} › Standard tab › Paid Tier › 'Input price'",
+                          "excerpt": "$3.00",
+                          "offset": 8495
+                        }
+                      ]
+                    },
+                    "dateRule": "date-only-utc"
                   }
                 }
               ]
@@ -9924,6 +11264,61 @@
                       ]
                     },
                     "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "inapplicable",
+                  "reason": "Before paid cache writes, report these tokens as ordinary input.",
+                  "validUntil": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "Gemini 4 cache-write change",
+                      "offset": 1733,
+                      "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes)."
+                    },
+                    "dateRule": "date-only-utc"
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "priced",
+                  "amount": "1.875",
+                  "per": 1000000,
+                  "currency": "USD",
+                  "unit": "token",
+                  "validFrom": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "derivation": {
+                      "formula": "1.25 × $1.50 (Standard input) = $1.875 per million tokens",
+                      "inputs": [
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "Gemini 4 cache-write change",
+                          "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes).",
+                          "offset": 1733
+                        },
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "## Gemini Hydrogen {#gemini-4-hydrogen} › Standard tab › Paid Tier › 'Input price'",
+                          "excerpt": "$1.50",
+                          "offset": 18393
+                        }
+                      ]
+                    },
+                    "dateRule": "date-only-utc"
                   }
                 }
               ]
@@ -11402,6 +12797,1739 @@
                   "excerpt": "## Lyria 3  {% id=\"lyria-3\" %}"
                 }
               ]
+            }
+          }
+        },
+        {
+          "id": "gemini-helium",
+          "name": "Gemini Helium",
+          "aliases": [],
+          "status": "available",
+          "capabilities": [
+            "text-generation"
+          ],
+          "offerings": [
+            {
+              "tier": "google-gemini:standard",
+              "rates": [
+                {
+                  "component": "input",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "1.50",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Helium {#gemini-helium} › Standard tab › Paid Tier › 'Input price'",
+                      "offset": 13992,
+                      "excerpt": "$1.50",
+                      "anchors": [
+                        {
+                          "offset": 13168,
+                          "excerpt": "## Gemini Helium {#gemini-helium}"
+                        },
+                        {
+                          "offset": 13785,
+                          "excerpt": "Standard"
+                        },
+                        {
+                          "offset": 13939,
+                          "excerpt": "Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "1.50",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Helium {#gemini-helium} › Standard tab › Paid Tier › 'Input price'",
+                      "offset": 13992,
+                      "excerpt": "$1.50",
+                      "anchors": [
+                        {
+                          "offset": 13168,
+                          "excerpt": "## Gemini Helium {#gemini-helium}"
+                        },
+                        {
+                          "offset": 13785,
+                          "excerpt": "Standard"
+                        },
+                        {
+                          "offset": 13939,
+                          "excerpt": "Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated",
+                    "note": "The Gemini Helium Standard tab states one input price, with no price per modality, so audio input is charged at this price."
+                  }
+                },
+                {
+                  "component": "output",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "7.50",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Helium {#gemini-helium} › Standard tab › Paid Tier › 'Output price (including thinking tokens)'",
+                      "offset": 14104,
+                      "excerpt": "$7.50",
+                      "anchors": [
+                        {
+                          "offset": 13168,
+                          "excerpt": "## Gemini Helium {#gemini-helium}"
+                        },
+                        {
+                          "offset": 13785,
+                          "excerpt": "Standard"
+                        },
+                        {
+                          "offset": 14022,
+                          "excerpt": "Output price (including thinking tokens)"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_cached",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.075",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Helium {#gemini-helium} › Standard tab › Paid Tier › 'Context caching price'",
+                      "offset": 14197,
+                      "excerpt": "$0.075",
+                      "anchors": [
+                        {
+                          "offset": 13168,
+                          "excerpt": "## Gemini Helium {#gemini-helium}"
+                        },
+                        {
+                          "offset": 13785,
+                          "excerpt": "Standard"
+                        },
+                        {
+                          "offset": 14134,
+                          "excerpt": "Context caching price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "grounding_search",
+                  "disposition": "unsupported",
+                  "reason": "5,000 free search requests per month shared across Gemini 3 and newer models, then $14 per 1,000 requests, with a daily cap; free allowances are not modelled.",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Helium {#gemini-helium} › Standard tab › Paid Tier › 'Grounding with Google Search'",
+                      "offset": 14360,
+                      "excerpt": "5,000 free search requests per month (shared across all Gemini 3 and newer models),\nthen $14 per 1,000 requests (subject to a [daily cap](/docs/pricing#pricing-for-tools) of 1,500 requests per day).",
+                      "anchors": [
+                        {
+                          "offset": 13168,
+                          "excerpt": "## Gemini Helium {#gemini-helium}"
+                        },
+                        {
+                          "offset": 13785,
+                          "excerpt": "Standard"
+                        },
+                        {
+                          "offset": 14290,
+                          "excerpt": "Grounding with Google Search*"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "grounding_maps",
+                  "disposition": "unsupported",
+                  "reason": "5,000 requests per month free, shared across Gemini 3 and newer models, then $14 per 1,000 search queries; free allowances are not modelled.",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Helium {#gemini-helium} › Standard tab › Paid Tier › 'Grounding with Google Maps'",
+                      "offset": 14650,
+                      "excerpt": "5,000 requests per month (free, shared across all Gemini 3 and newer models), then $14 / 1,000\nsearch queries.",
+                      "anchors": [
+                        {
+                          "offset": 13168,
+                          "excerpt": "## Gemini Helium {#gemini-helium}"
+                        },
+                        {
+                          "offset": 13785,
+                          "excerpt": "Standard"
+                        },
+                        {
+                          "offset": 14583,
+                          "excerpt": "Grounding with Google Maps"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "inapplicable",
+                  "reason": "Before paid cache writes, report these tokens as ordinary input.",
+                  "validUntil": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "Gemini 4 cache-write change",
+                      "offset": 1733,
+                      "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes)."
+                    },
+                    "dateRule": "date-only-utc"
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "priced",
+                  "amount": "1.875",
+                  "per": 1000000,
+                  "currency": "USD",
+                  "unit": "token",
+                  "validFrom": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "derivation": {
+                      "formula": "1.25 × $1.50 (Standard input) = $1.875 per million tokens",
+                      "inputs": [
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "Gemini 4 cache-write change",
+                          "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes).",
+                          "offset": 1733
+                        },
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "## Gemini Helium {#gemini-helium} › Standard tab › Paid Tier › 'Input price'",
+                          "excerpt": "$1.50",
+                          "offset": 13992
+                        }
+                      ]
+                    },
+                    "dateRule": "date-only-utc"
+                  }
+                }
+              ]
+            }
+          ],
+          "provenance": {
+            "source": "gemini-pricing",
+            "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+            "readAt": "2026-12-22T20:04:24Z",
+            "reader": "google-gemini@0.6.0",
+            "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+            "location": {
+              "path": "## Gemini Helium {#gemini-helium} › model id",
+              "offset": 13203,
+              "excerpt": "*[`gemini-helium`](/docs/models/gemini-helium)*",
+              "anchors": [
+                {
+                  "offset": 13168,
+                  "excerpt": "## Gemini Helium {#gemini-helium}"
+                }
+              ]
+            }
+          },
+          "effort": {
+            "levels": [
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh"
+            ],
+            "default": "high",
+            "provenance": {
+              "source": "gemini-thinking",
+              "url": "https://ai.google.dev/gemini-api/docs/thinking.md.txt",
+              "readAt": "2026-12-22T20:04:25Z",
+              "reader": "google-gemini@0.6.0",
+              "evidence": "87ef0341b014dd7ab808cee3cad89daf6c34850ad08c8ff79e23b8ec132df745",
+              "location": {
+                "path": "Thinking levels table › row 'gemini-helium'",
+                "offset": 25140,
+                "excerpt": "| gemini-helium | On (high) | minimal, low, medium, high, xhigh |",
+                "anchors": [
+                  {
+                    "offset": 24961,
+                    "excerpt": "| Model | Default Thinking | Levels Supported |"
+                  }
+                ]
+              }
+            }
+          },
+          "inputModalities": {
+            "values": [
+              "text",
+              "image",
+              "audio",
+              "video",
+              "pdf"
+            ],
+            "provenance": {
+              "source": "gemini-model-page",
+              "url": "https://aistudio.google.com/docs/models/gemini-helium.md",
+              "readAt": "2026-12-22T20:05:03Z",
+              "reader": "manual",
+              "evidence": "c06109707b5ccd3b556a6a8fb660c8afd6259cb9e96c37b5df78c4cdc91393b1",
+              "location": {
+                "path": "Supported data types › Inputs",
+                "offset": 1694,
+                "excerpt": "**Inputs**\nText, Image, Video, Audio, and [Documents](/docs/document-processing) (PDF, Office, OpenDocument)"
+              }
+            }
+          },
+          "audioTokensPerSecond": {
+            "value": "32",
+            "provenance": {
+              "source": "gemini-audio-guide",
+              "url": "https://aistudio.google.com/docs/audio.md",
+              "readAt": "2026-12-22T20:08:50Z",
+              "reader": "manual",
+              "evidence": "a75d0cd3b6708c87bf1358926b08fb72615b8c0edb7047fdd52770128cee5ff7",
+              "location": {
+                "path": "Audio understanding › Technical details › Tokens",
+                "offset": 50623,
+                "excerpt": "* **Tokens**: 32 tokens per second of audio (1 minute = 1,920 tokens)"
+              }
+            }
+          }
+        },
+        {
+          "id": "gemini-live-1",
+          "name": "Gemini Live 1",
+          "aliases": [],
+          "status": "available",
+          "capabilities": [
+            "text-generation",
+            "speech-synthesis"
+          ],
+          "offerings": [
+            {
+              "tier": "google-gemini:standard",
+              "rates": [
+                {
+                  "component": "input",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.75",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live 1 {#gemini-live-1} › Paid Tier › Input price",
+                      "offset": 22619,
+                      "excerpt": "$0.75 (text)    \n$3.00 or $0.005/min (audio)    \n$1.00 or ~$0.015/min (image/video at 1 FPS)",
+                      "anchors": [
+                        {
+                          "offset": 22000,
+                          "excerpt": "## Gemini Live 1 {#gemini-live-1}"
+                        },
+                        {
+                          "offset": 22493,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 22566,
+                          "excerpt": "Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "3.00",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live 1 {#gemini-live-1} › Paid Tier › Input price",
+                      "offset": 22619,
+                      "excerpt": "$0.75 (text)    \n$3.00 or $0.005/min (audio)    \n$1.00 or ~$0.015/min (image/video at 1 FPS)",
+                      "anchors": [
+                        {
+                          "offset": 22000,
+                          "excerpt": "## Gemini Live 1 {#gemini-live-1}"
+                        },
+                        {
+                          "offset": 22493,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 22566,
+                          "excerpt": "Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_visual",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "1.00",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live 1 {#gemini-live-1} › Paid Tier › Input price",
+                      "offset": 22619,
+                      "excerpt": "$0.75 (text)    \n$3.00 or $0.005/min (audio)    \n$1.00 or ~$0.015/min (image/video at 1 FPS)",
+                      "anchors": [
+                        {
+                          "offset": 22000,
+                          "excerpt": "## Gemini Live 1 {#gemini-live-1}"
+                        },
+                        {
+                          "offset": 22493,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 22566,
+                          "excerpt": "Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "output",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "4.50",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live 1 {#gemini-live-1} › Paid Tier › Output price (including thinking tokens)",
+                      "offset": 22818,
+                      "excerpt": "$4.50 (text)    \n$12.00 or $0.018/min (audio)",
+                      "anchors": [
+                        {
+                          "offset": 22000,
+                          "excerpt": "## Gemini Live 1 {#gemini-live-1}"
+                        },
+                        {
+                          "offset": 22493,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 22736,
+                          "excerpt": "Output price (including thinking tokens)"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "output_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "12.00",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live 1 {#gemini-live-1} › Paid Tier › Output price (including thinking tokens)",
+                      "offset": 22818,
+                      "excerpt": "$4.50 (text)    \n$12.00 or $0.018/min (audio)",
+                      "anchors": [
+                        {
+                          "offset": 22000,
+                          "excerpt": "## Gemini Live 1 {#gemini-live-1}"
+                        },
+                        {
+                          "offset": 22493,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 22736,
+                          "excerpt": "Output price (including thinking tokens)"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_cached",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.0375",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live 1 {#gemini-live-1} › Paid Tier › Context caching price",
+                      "offset": 22951,
+                      "excerpt": "$0.0375 (text)    \n$0.15 (audio)    \n$0.05 (image/video)    \nImplicit caching only (95% discount; explicit caching is not supported).",
+                      "anchors": [
+                        {
+                          "offset": 22000,
+                          "excerpt": "## Gemini Live 1 {#gemini-live-1}"
+                        },
+                        {
+                          "offset": 22493,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 22888,
+                          "excerpt": "Context caching price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_audio_cached",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.15",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live 1 {#gemini-live-1} › Paid Tier › Context caching price",
+                      "offset": 22951,
+                      "excerpt": "$0.0375 (text)    \n$0.15 (audio)    \n$0.05 (image/video)    \nImplicit caching only (95% discount; explicit caching is not supported).",
+                      "anchors": [
+                        {
+                          "offset": 22000,
+                          "excerpt": "## Gemini Live 1 {#gemini-live-1}"
+                        },
+                        {
+                          "offset": 22493,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 22888,
+                          "excerpt": "Context caching price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_visual_cached",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.05",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live 1 {#gemini-live-1} › Paid Tier › Context caching price",
+                      "offset": 22951,
+                      "excerpt": "$0.0375 (text)    \n$0.15 (audio)    \n$0.05 (image/video)    \nImplicit caching only (95% discount; explicit caching is not supported).",
+                      "anchors": [
+                        {
+                          "offset": 22000,
+                          "excerpt": "## Gemini Live 1 {#gemini-live-1}"
+                        },
+                        {
+                          "offset": 22493,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 22888,
+                          "excerpt": "Context caching price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "grounding_search",
+                  "disposition": "unsupported",
+                  "reason": "5,000 free search requests per month shared across Gemini 3 and newer models, then $14 per 1,000 requests, with a daily cap; free allowances are not modelled.",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live 1 {#gemini-live-1} › Paid Tier › Grounding with Google Search*",
+                      "offset": 23175,
+                      "excerpt": "5,000 free search requests per month (shared across all Gemini 3 and newer models),\nthen $14 per 1,000 requests (subject to a [daily cap](/docs/pricing#pricing-for-tools) of 1,500 requests per day).",
+                      "anchors": [
+                        {
+                          "offset": 22000,
+                          "excerpt": "## Gemini Live 1 {#gemini-live-1}"
+                        },
+                        {
+                          "offset": 22493,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 23109,
+                          "excerpt": "Grounding with Google Search*"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "inapplicable",
+                  "reason": "Before paid cache writes, report these tokens as ordinary input.",
+                  "validUntil": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "Gemini 4 cache-write change",
+                      "offset": 1733,
+                      "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes)."
+                    },
+                    "dateRule": "date-only-utc"
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "priced",
+                  "amount": "0.9375",
+                  "per": 1000000,
+                  "currency": "USD",
+                  "unit": "token",
+                  "validFrom": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "derivation": {
+                      "formula": "1.25 × $0.75 (Standard input) = $0.9375 per million tokens",
+                      "inputs": [
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "Gemini 4 cache-write change",
+                          "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes).",
+                          "offset": 1733
+                        },
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "## Gemini Live 1 {#gemini-live-1} › Paid Tier › Input price",
+                          "excerpt": "$0.75 (text)    \n$3.00 or $0.005/min (audio)    \n$1.00 or ~$0.015/min (image/video at 1 FPS)",
+                          "offset": 22619
+                        }
+                      ]
+                    },
+                    "dateRule": "date-only-utc"
+                  }
+                },
+                {
+                  "component": "cache_write_5m_audio",
+                  "disposition": "inapplicable",
+                  "reason": "Before paid cache writes, report these tokens as ordinary input.",
+                  "validUntil": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "Gemini 4 cache-write change",
+                      "offset": 1733,
+                      "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes)."
+                    },
+                    "dateRule": "date-only-utc"
+                  }
+                },
+                {
+                  "component": "cache_write_5m_audio",
+                  "disposition": "priced",
+                  "amount": "3.75",
+                  "per": 1000000,
+                  "currency": "USD",
+                  "unit": "token",
+                  "validFrom": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "derivation": {
+                      "formula": "1.25 × $3.00 (Standard input_audio) = $3.75 per million tokens",
+                      "inputs": [
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "Gemini 4 cache-write change",
+                          "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes).",
+                          "offset": 1733
+                        },
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "## Gemini Live 1 {#gemini-live-1} › Paid Tier › Input price",
+                          "excerpt": "$0.75 (text)    \n$3.00 or $0.005/min (audio)    \n$1.00 or ~$0.015/min (image/video at 1 FPS)",
+                          "offset": 22619
+                        }
+                      ]
+                    },
+                    "dateRule": "date-only-utc"
+                  }
+                },
+                {
+                  "component": "cache_write_5m_visual",
+                  "disposition": "inapplicable",
+                  "reason": "Before paid cache writes, report these tokens as ordinary input.",
+                  "validUntil": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "Gemini 4 cache-write change",
+                      "offset": 1733,
+                      "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes)."
+                    },
+                    "dateRule": "date-only-utc"
+                  }
+                },
+                {
+                  "component": "cache_write_5m_visual",
+                  "disposition": "priced",
+                  "amount": "1.25",
+                  "per": 1000000,
+                  "currency": "USD",
+                  "unit": "token",
+                  "validFrom": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "derivation": {
+                      "formula": "1.25 × $1.00 (Standard input_visual) = $1.25 per million tokens",
+                      "inputs": [
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "Gemini 4 cache-write change",
+                          "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes).",
+                          "offset": 1733
+                        },
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "## Gemini Live 1 {#gemini-live-1} › Paid Tier › Input price",
+                          "excerpt": "$0.75 (text)    \n$3.00 or $0.005/min (audio)    \n$1.00 or ~$0.015/min (image/video at 1 FPS)",
+                          "offset": 22619
+                        }
+                      ]
+                    },
+                    "dateRule": "date-only-utc"
+                  }
+                }
+              ]
+            }
+          ],
+          "provenance": {
+            "source": "gemini-pricing",
+            "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+            "readAt": "2026-12-22T20:04:24Z",
+            "reader": "google-gemini@0.6.0",
+            "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+            "location": {
+              "path": "## Gemini Live 1 {#gemini-live-1} › model id",
+              "offset": 22035,
+              "excerpt": "*[`gemini-live-1`](/docs/models/gemini-live-1)*",
+              "anchors": [
+                {
+                  "offset": 22000,
+                  "excerpt": "## Gemini Live 1 {#gemini-live-1}"
+                }
+              ]
+            }
+          },
+          "effort": {
+            "levels": [
+              "minimal",
+              "low",
+              "medium",
+              "high"
+            ],
+            "default": "minimal",
+            "provenance": {
+              "source": "gemini-live-thinking",
+              "url": "https://aistudio.google.com/docs/live-api/thinking.md",
+              "readAt": "2026-12-22T20:15:48Z",
+              "reader": "google-gemini@0.6.0",
+              "evidence": "8a79575da534f02c9399f2209a65253607977e2cac33cbb7d464b2a2dc20cf36",
+              "location": {
+                "path": "Thinking in the Live API › gemini-live-1",
+                "offset": 1146,
+                "excerpt": "On both `gemini-live-1` and\n`gemini-4-live`, the `thinking_level` parameter selects the mode on a single\nunified endpoint:\n\n-   **Fast default mode** (omit `thinking_level` or set `MINIMAL`): Lowest\n    latency for immediate back-and-forth dialogue.\n-   **Background reasoning mode** (`thinking_level` set to `LOW`, `MEDIUM`, or\n    `HIGH`)"
+              }
+            }
+          },
+          "inputModalities": {
+            "values": [
+              "text",
+              "image",
+              "audio",
+              "video"
+            ],
+            "provenance": {
+              "source": "gemini-model-page",
+              "url": "https://aistudio.google.com/docs/models/gemini-live-1.md",
+              "readAt": "2026-12-22T20:05:03Z",
+              "reader": "manual",
+              "evidence": "b83e8ff28d262226b8be5d9fb9ffc21473c377b8e6390c9eeccde25ababd2cd9",
+              "location": {
+                "path": "Supported data types › Inputs",
+                "offset": 2428,
+                "excerpt": "**Inputs**\nText, images, audio, video"
+              }
+            }
+          },
+          "audioTokensPerSecond": {
+            "value": "unstated",
+            "provenance": {
+              "source": "gemini-model-page",
+              "url": "https://aistudio.google.com/docs/models/gemini-live-1.md",
+              "readAt": "2026-12-22T20:05:03Z",
+              "reader": "manual",
+              "evidence": "b83e8ff28d262226b8be5d9fb9ffc21473c377b8e6390c9eeccde25ababd2cd9",
+              "location": {
+                "path": "Supported data types › Inputs",
+                "offset": 2428,
+                "excerpt": "**Inputs**\nText, images, audio, video"
+              },
+              "note": "This model page does not specify a token count per second of audio. Use reported token counts."
+            }
+          }
+        },
+        {
+          "id": "gemini-live-duplex-1",
+          "name": "Gemini Live Duplex 1",
+          "aliases": [],
+          "status": "available",
+          "capabilities": [
+            "text-generation",
+            "speech-synthesis"
+          ],
+          "offerings": [
+            {
+              "tier": "google-gemini:standard",
+              "rates": [
+                {
+                  "component": "session_audio",
+                  "disposition": "priced",
+                  "unit": "minute",
+                  "per": 1,
+                  "amount": "0.09",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live Duplex 1 {#gemini-live-duplex-1} › Paid Tier › Session time: audio",
+                      "offset": 24229,
+                      "excerpt": "$0.09 per minute, billed per second*",
+                      "anchors": [
+                        {
+                          "offset": 23680,
+                          "excerpt": "## Gemini Live Duplex 1 {#gemini-live-duplex-1}"
+                        },
+                        {
+                          "offset": 24109,
+                          "excerpt": "Paid Tier, in USD"
+                        },
+                        {
+                          "offset": 24168,
+                          "excerpt": "Session time: audio"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "session_audio_video",
+                  "disposition": "priced",
+                  "unit": "minute",
+                  "per": 1,
+                  "amount": "0.105",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live Duplex 1 {#gemini-live-duplex-1} › Paid Tier › Session time: audio + video (1 FPS)",
+                      "offset": 24367,
+                      "excerpt": "$0.105 per minute, billed per second ($0.09 audio + $0.015 video)*",
+                      "anchors": [
+                        {
+                          "offset": 23680,
+                          "excerpt": "## Gemini Live Duplex 1 {#gemini-live-duplex-1}"
+                        },
+                        {
+                          "offset": 24109,
+                          "excerpt": "Paid Tier, in USD"
+                        },
+                        {
+                          "offset": 24290,
+                          "excerpt": "Session time: audio + video (1 FPS)"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "session_standby",
+                  "disposition": "priced",
+                  "unit": "minute",
+                  "per": 1,
+                  "amount": "0.02",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live Duplex 1 {#gemini-live-duplex-1} › Paid Tier › Session time: standby",
+                      "offset": 24520,
+                      "excerpt": "$0.02 per minute (see [Standby billing](/docs/models/gemini-live-duplex-1#standby-billing))",
+                      "anchors": [
+                        {
+                          "offset": 23680,
+                          "excerpt": "## Gemini Live Duplex 1 {#gemini-live-duplex-1}"
+                        },
+                        {
+                          "offset": 24109,
+                          "excerpt": "Paid Tier, in USD"
+                        },
+                        {
+                          "offset": 24458,
+                          "excerpt": "Session time: standby"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "1.50",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live Duplex 1 {#gemini-live-duplex-1} › Paid Tier › Thinking input (text)",
+                      "offset": 24699,
+                      "excerpt": "$1.50 per 1M tokens",
+                      "anchors": [
+                        {
+                          "offset": 23680,
+                          "excerpt": "## Gemini Live Duplex 1 {#gemini-live-duplex-1}"
+                        },
+                        {
+                          "offset": 24109,
+                          "excerpt": "Paid Tier, in USD"
+                        },
+                        {
+                          "offset": 24636,
+                          "excerpt": "Thinking input (text)"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "output",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "7.50",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live Duplex 1 {#gemini-live-duplex-1} › Paid Tier › Thinking output (including thoughts and function calls)",
+                      "offset": 24840,
+                      "excerpt": "$7.50 per 1M tokens",
+                      "anchors": [
+                        {
+                          "offset": 23680,
+                          "excerpt": "## Gemini Live Duplex 1 {#gemini-live-duplex-1}"
+                        },
+                        {
+                          "offset": 24109,
+                          "excerpt": "Paid Tier, in USD"
+                        },
+                        {
+                          "offset": 24743,
+                          "excerpt": "Thinking output (including thoughts and function calls)"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_cached",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.075",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live Duplex 1 {#gemini-live-duplex-1} › Paid Tier › Context caching (thinking input)",
+                      "offset": 24958,
+                      "excerpt": "$0.075 per 1M tokens (implicit caching only, 95% discount)",
+                      "anchors": [
+                        {
+                          "offset": 23680,
+                          "excerpt": "## Gemini Live Duplex 1 {#gemini-live-duplex-1}"
+                        },
+                        {
+                          "offset": 24109,
+                          "excerpt": "Paid Tier, in USD"
+                        },
+                        {
+                          "offset": 24884,
+                          "excerpt": "Context caching (thinking input)"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "grounding_search",
+                  "disposition": "unsupported",
+                  "reason": "5,000 free search requests per month shared across Gemini 3 and newer models, then $14 per 1,000 requests, with a daily cap; free allowances are not modelled.",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini Live Duplex 1 {#gemini-live-duplex-1} › Paid Tier › Grounding with Google Search",
+                      "offset": 25106,
+                      "excerpt": "5,000 free search requests per month (shared across all Gemini 3 and newer models),\nthen $14 per 1,000 requests (subject to a [daily cap](/docs/pricing#pricing-for-tools) of 1,500 requests per day).",
+                      "anchors": [
+                        {
+                          "offset": 23680,
+                          "excerpt": "## Gemini Live Duplex 1 {#gemini-live-duplex-1}"
+                        },
+                        {
+                          "offset": 24109,
+                          "excerpt": "Paid Tier, in USD"
+                        },
+                        {
+                          "offset": 25041,
+                          "excerpt": "Grounding with Google Search"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "inapplicable",
+                  "reason": "Before paid cache writes, report these tokens as ordinary input.",
+                  "validUntil": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "Gemini 4 cache-write change",
+                      "offset": 1733,
+                      "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes)."
+                    },
+                    "dateRule": "date-only-utc"
+                  }
+                },
+                {
+                  "component": "cache_write_5m",
+                  "disposition": "priced",
+                  "amount": "1.875",
+                  "per": 1000000,
+                  "currency": "USD",
+                  "unit": "token",
+                  "validFrom": "2027-01-12T00:00:00Z",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "derivation": {
+                      "formula": "1.25 × $1.50 (Standard input) = $1.875 per million tokens",
+                      "inputs": [
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "Gemini 4 cache-write change",
+                          "excerpt": "> Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes).",
+                          "offset": 1733
+                        },
+                        {
+                          "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                          "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                          "path": "## Gemini Live Duplex 1 {#gemini-live-duplex-1} › Paid Tier › Thinking input (text)",
+                          "excerpt": "$1.50 per 1M tokens",
+                          "offset": 24699
+                        }
+                      ]
+                    },
+                    "dateRule": "date-only-utc"
+                  }
+                }
+              ]
+            }
+          ],
+          "provenance": {
+            "source": "gemini-pricing",
+            "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+            "readAt": "2026-12-22T20:04:24Z",
+            "reader": "google-gemini@0.6.0",
+            "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+            "location": {
+              "path": "## Gemini Live Duplex 1 {#gemini-live-duplex-1} › model id",
+              "offset": 23729,
+              "excerpt": "*[`gemini-live-duplex-1`](/docs/models/gemini-live-duplex-1)*",
+              "anchors": [
+                {
+                  "offset": 23680,
+                  "excerpt": "## Gemini Live Duplex 1 {#gemini-live-duplex-1}"
+                }
+              ]
+            }
+          },
+          "effort": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "default": "medium",
+            "provenance": {
+              "source": "gemini-live-thinking",
+              "url": "https://aistudio.google.com/docs/live-api/thinking.md",
+              "readAt": "2026-12-22T20:15:48Z",
+              "reader": "google-gemini@0.6.0",
+              "evidence": "8a79575da534f02c9399f2209a65253607977e2cac33cbb7d464b2a2dc20cf36",
+              "location": {
+                "path": "Thinking in the Live API › gemini-live-duplex-1",
+                "offset": 1770,
+                "excerpt": "[`gemini-live-duplex-1`](/docs/models/gemini-live-duplex-1) runs an asynchronous\n> background reasoning model alongside its continuous full-duplex audio stream.\n> Pass `generation_config.thinking_level` as `\"low\"`, `\"medium\"` (default), or\n> `\"high\"` (`\"minimal\"` is rejected)."
+              }
+            }
+          },
+          "inputModalities": {
+            "values": [
+              "audio",
+              "video"
+            ],
+            "provenance": {
+              "source": "gemini-model-page",
+              "url": "https://aistudio.google.com/docs/models/gemini-live-duplex-1.md",
+              "readAt": "2026-12-22T20:05:03Z",
+              "reader": "manual",
+              "evidence": "bd0c264cba4515d803a7bd6fd9b2d5176e85f6def5c6aac670bf75a54796c3c4",
+              "location": {
+                "path": "Supported data types › Inputs",
+                "offset": 2377,
+                "excerpt": "**Inputs**\nStreaming 16 kHz PCM audio (or WebRTC Opus RTP) and 1 FPS JPEG video (or WebRTC video track); optional create-time silent history seeding via `input` with `input_mode: \"silent\"`. Mid-session discrete text turns, static files, and URIs are not supported."
+              }
+            }
+          }
+        },
+        {
+          "id": "gemini-4-live",
+          "name": "Gemini 4 Live",
+          "aliases": [],
+          "status": "available",
+          "capabilities": [
+            "text-generation",
+            "speech-synthesis"
+          ],
+          "offerings": [
+            {
+              "tier": "google-gemini:standard",
+              "rates": [
+                {
+                  "component": "input",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "0.75",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini 4 Live {#gemini-4-live} › Paid Tier › Input price",
+                      "offset": 28737,
+                      "excerpt": "$0.75 (text)    \n$3.00 or $0.005/min (audio)    \n$1.00 or $0.002/min (image/video)",
+                      "anchors": [
+                        {
+                          "offset": 28223,
+                          "excerpt": "## Gemini 4 Live {#gemini-4-live}"
+                        },
+                        {
+                          "offset": 28611,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 28684,
+                          "excerpt": "Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "3.00",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini 4 Live {#gemini-4-live} › Paid Tier › Input price",
+                      "offset": 28737,
+                      "excerpt": "$0.75 (text)    \n$3.00 or $0.005/min (audio)    \n$1.00 or $0.002/min (image/video)",
+                      "anchors": [
+                        {
+                          "offset": 28223,
+                          "excerpt": "## Gemini 4 Live {#gemini-4-live}"
+                        },
+                        {
+                          "offset": 28611,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 28684,
+                          "excerpt": "Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "input_visual",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "1.00",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini 4 Live {#gemini-4-live} › Paid Tier › Input price",
+                      "offset": 28737,
+                      "excerpt": "$0.75 (text)    \n$3.00 or $0.005/min (audio)    \n$1.00 or $0.002/min (image/video)",
+                      "anchors": [
+                        {
+                          "offset": 28223,
+                          "excerpt": "## Gemini 4 Live {#gemini-4-live}"
+                        },
+                        {
+                          "offset": 28611,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 28684,
+                          "excerpt": "Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "output",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "4.50",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini 4 Live {#gemini-4-live} › Paid Tier › Output price (including thinking tokens)",
+                      "offset": 28926,
+                      "excerpt": "$4.50 (text)    \n$12.00 or $0.018/min (audio)",
+                      "anchors": [
+                        {
+                          "offset": 28223,
+                          "excerpt": "## Gemini 4 Live {#gemini-4-live}"
+                        },
+                        {
+                          "offset": 28611,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 28844,
+                          "excerpt": "Output price (including thinking tokens)"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "output_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "12.00",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini 4 Live {#gemini-4-live} › Paid Tier › Output price (including thinking tokens)",
+                      "offset": 28926,
+                      "excerpt": "$4.50 (text)    \n$12.00 or $0.018/min (audio)",
+                      "anchors": [
+                        {
+                          "offset": 28223,
+                          "excerpt": "## Gemini 4 Live {#gemini-4-live}"
+                        },
+                        {
+                          "offset": 28611,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 28844,
+                          "excerpt": "Output price (including thinking tokens)"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "grounding_search",
+                  "disposition": "unsupported",
+                  "reason": "5,000 free search requests per month shared across Gemini 3 and newer models, then $14 per 1,000 requests, with a daily cap; free allowances are not modelled.",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini 4 Live {#gemini-4-live} › Paid Tier › Grounding with Google Search*",
+                      "offset": 29062,
+                      "excerpt": "5,000 free search requests per month (shared across all Gemini 3 and newer models),\nthen $14 per 1,000 requests (subject to a [daily cap](/docs/pricing#pricing-for-tools) of 1,500 requests per day).",
+                      "anchors": [
+                        {
+                          "offset": 28223,
+                          "excerpt": "## Gemini 4 Live {#gemini-4-live}"
+                        },
+                        {
+                          "offset": 28611,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 28996,
+                          "excerpt": "Grounding with Google Search*"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                }
+              ]
+            }
+          ],
+          "provenance": {
+            "source": "gemini-pricing",
+            "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+            "readAt": "2026-12-22T20:04:24Z",
+            "reader": "google-gemini@0.6.0",
+            "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+            "location": {
+              "path": "## Gemini 4 Live {#gemini-4-live} › model id",
+              "offset": 28258,
+              "excerpt": "*[`gemini-4-live`](/docs/models/gemini-4-live)*",
+              "anchors": [
+                {
+                  "offset": 28223,
+                  "excerpt": "## Gemini 4 Live {#gemini-4-live}"
+                }
+              ]
+            }
+          },
+          "effort": {
+            "levels": [
+              "minimal",
+              "low",
+              "medium",
+              "high"
+            ],
+            "default": "minimal",
+            "provenance": {
+              "source": "gemini-live-thinking",
+              "url": "https://aistudio.google.com/docs/live-api/thinking.md",
+              "readAt": "2026-12-22T20:15:48Z",
+              "reader": "google-gemini@0.6.0",
+              "evidence": "8a79575da534f02c9399f2209a65253607977e2cac33cbb7d464b2a2dc20cf36",
+              "location": {
+                "path": "Thinking in the Live API › gemini-4-live",
+                "offset": 1146,
+                "excerpt": "On both `gemini-live-1` and\n`gemini-4-live`, the `thinking_level` parameter selects the mode on a single\nunified endpoint:\n\n-   **Fast default mode** (omit `thinking_level` or set `MINIMAL`): Lowest\n    latency for immediate back-and-forth dialogue.\n-   **Background reasoning mode** (`thinking_level` set to `LOW`, `MEDIUM`, or\n    `HIGH`)"
+              }
+            }
+          },
+          "inputModalities": {
+            "values": [
+              "text",
+              "image",
+              "audio",
+              "video"
+            ],
+            "provenance": {
+              "source": "gemini-model-page",
+              "url": "https://aistudio.google.com/docs/models/gemini-4-live.md",
+              "readAt": "2026-12-22T20:05:02Z",
+              "reader": "manual",
+              "evidence": "e6ccca7e4fe21b27d7a6b79b0dd0dc1489c7c6613125c82f87f5ccb640c2cd0e",
+              "location": {
+                "path": "Supported data types › Inputs",
+                "offset": 2497,
+                "excerpt": "**Inputs**\nText, images, audio, video"
+              }
+            }
+          },
+          "audioTokensPerSecond": {
+            "value": "unstated",
+            "provenance": {
+              "source": "gemini-model-page",
+              "url": "https://aistudio.google.com/docs/models/gemini-4-live.md",
+              "readAt": "2026-12-22T20:05:02Z",
+              "reader": "manual",
+              "evidence": "e6ccca7e4fe21b27d7a6b79b0dd0dc1489c7c6613125c82f87f5ccb640c2cd0e",
+              "location": {
+                "path": "Supported data types › Inputs",
+                "offset": 2497,
+                "excerpt": "**Inputs**\nText, images, audio, video"
+              },
+              "note": "This model page does not specify a token count per second of audio. Use reported token counts."
+            }
+          }
+        },
+        {
+          "id": "gemini-4-live-translate",
+          "name": "Gemini 4 Live Translate",
+          "aliases": [],
+          "status": "available",
+          "capabilities": [
+            "text-generation",
+            "speech-synthesis"
+          ],
+          "offerings": [
+            {
+              "tier": "google-gemini:standard",
+              "rates": [
+                {
+                  "component": "input_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "3.50",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini 4 Live Translate {#gemini-4-live-translate} › Paid Tier › Input price",
+                      "offset": 30140,
+                      "excerpt": "$3.50 or $0.0053/min* (audio)",
+                      "anchors": [
+                        {
+                          "offset": 29567,
+                          "excerpt": "## Gemini 4 Live Translate {#gemini-4-live-translate}"
+                        },
+                        {
+                          "offset": 30014,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 30087,
+                          "excerpt": "Input price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                },
+                {
+                  "component": "output_audio",
+                  "disposition": "priced",
+                  "unit": "token",
+                  "per": 1000000,
+                  "amount": "21.00",
+                  "currency": "USD",
+                  "provenance": {
+                    "source": "gemini-pricing",
+                    "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+                    "readAt": "2026-12-22T20:04:24Z",
+                    "reader": "google-gemini@0.6.0",
+                    "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+                    "location": {
+                      "path": "## Gemini 4 Live Translate {#gemini-4-live-translate} › Paid Tier › Output price",
+                      "offset": 30248,
+                      "excerpt": "$21.00 or $0.0315/min* (audio)",
+                      "anchors": [
+                        {
+                          "offset": 29567,
+                          "excerpt": "## Gemini 4 Live Translate {#gemini-4-live-translate}"
+                        },
+                        {
+                          "offset": 30014,
+                          "excerpt": "Paid Tier, per 1M tokens in USD"
+                        },
+                        {
+                          "offset": 30194,
+                          "excerpt": "Output price"
+                        }
+                      ]
+                    },
+                    "dateRule": "undated"
+                  }
+                }
+              ]
+            }
+          ],
+          "provenance": {
+            "source": "gemini-pricing",
+            "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+            "readAt": "2026-12-22T20:04:24Z",
+            "reader": "google-gemini@0.6.0",
+            "evidence": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+            "location": {
+              "path": "## Gemini 4 Live Translate {#gemini-4-live-translate} › model id",
+              "offset": 29622,
+              "excerpt": "*[`gemini-4-live-translate`](/docs/models/gemini-4-live-translate)*",
+              "anchors": [
+                {
+                  "offset": 29567,
+                  "excerpt": "## Gemini 4 Live Translate {#gemini-4-live-translate}"
+                }
+              ]
+            }
+          },
+          "inputModalities": {
+            "values": [
+              "audio"
+            ],
+            "provenance": {
+              "source": "gemini-model-page",
+              "url": "https://aistudio.google.com/docs/models/gemini-4-live-translate.md",
+              "readAt": "2026-12-22T20:05:03Z",
+              "reader": "manual",
+              "evidence": "1dfa01f760cdaf66d016350b53d0d6a6a87c494446e340026ce4cb50504b8a0e",
+              "location": {
+                "path": "Supported data types › Inputs",
+                "offset": 2085,
+                "excerpt": "**Inputs**\nAudio (speech)"
+              }
+            }
+          },
+          "audioTokensPerSecond": {
+            "value": "25",
+            "provenance": {
+              "source": "gemini-model-page",
+              "url": "https://aistudio.google.com/docs/models/gemini-4-live-translate.md",
+              "readAt": "2026-12-22T20:05:03Z",
+              "reader": "manual",
+              "evidence": "1dfa01f760cdaf66d016350b53d0d6a6a87c494446e340026ce4cb50504b8a0e",
+              "location": {
+                "path": "Live Translate › Billing",
+                "offset": 4871,
+                "excerpt": "25 tokens per second of audio"
+              }
             }
           }
         }

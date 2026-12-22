@@ -48,6 +48,8 @@ final class CatalogValidator
      */
     private bool $modalitiesUnknown = false;
 
+    private bool $liveUnknown;
+
     private function __construct()
     {
         $this->shape = new Shape(LoadException::class, ErrorCode::InvalidStructure);
@@ -74,9 +76,10 @@ final class CatalogValidator
             $this->shape->bad('$', 'must be an object with a schemaVersion');
         }
         $schemaVersion = $this->shape->string($document->schemaVersion, '$.schemaVersion');
-        if (preg_match('/\A1\.[012]\.(0|[1-9][0-9]*)\z/', $schemaVersion) !== 1) {
-            $this->shape->fail(ErrorCode::UnsupportedSchemaVersion, '$.schemaVersion', 'this client reads schema 1.0.x, 1.1.x and 1.2.x');
+        if (preg_match('/\A1\.[0123]\.(0|[1-9][0-9]*)\z/', $schemaVersion) !== 1) {
+            $this->shape->fail(ErrorCode::UnsupportedSchemaVersion, '$.schemaVersion', 'this client reads schema 1.0.x, 1.1.x, 1.2.x and 1.3.x');
         }
+        $this->liveUnknown = preg_match('/\A1\.[012]\./', $schemaVersion) === 1;
         $this->legacyVocabulary = str_starts_with($schemaVersion, '1.0.');
         $this->modalitiesUnknown = preg_match('/\A1\.[01]\./', $schemaVersion) === 1;
         $root = $this->shape->object($document, '$', ['schemaVersion', 'version', 'publishedAt', 'providers']);
@@ -441,7 +444,8 @@ final class CatalogValidator
         $component = $this->shape->string($value, $path);
         if (
             !Vocab::isComponent($component)
-            || ($this->legacyVocabulary && in_array($component, Vocab::ADDED_AFTER_1_0, true))
+            || ($this->liveUnknown && in_array($component, Vocab::ADDED_IN_1_3, true))
+            || ($this->legacyVocabulary && in_array($component, Vocab::ADDED_IN_1_1, true))
             || ($this->modalitiesUnknown && in_array($component, Vocab::ADDED_IN_1_2, true))
         ) {
             $this->shape->fail(ErrorCode::UnknownComponent, $path, '"' . $component . '" is not a component of the declared schema');

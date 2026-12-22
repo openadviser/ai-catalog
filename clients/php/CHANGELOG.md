@@ -6,6 +6,11 @@ All notable changes to this package are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Read schema 1.3.x and earlier 1.x catalogs. Price separate visual input, cached media,
+  five-minute media writes and billable Live session durations. Basis version 1 is unchanged.
+
 ## [0.3.0] - 2026-11-29
 
 ### Added

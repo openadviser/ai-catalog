@@ -47,7 +47,7 @@ import {
   Unreadable,
 } from "@openadviser/ai-catalog-readers-kit";
 
-export const READER: ReaderId = { name: "anthropic", version: "0.3.0" };
+export const READER: ReaderId = { name: "anthropic", version: "0.4.0" };
 
 export const ANTHROPIC_URLS = {
   pricing: "https://platform.claude.com/docs/en/about-claude/pricing.md",
@@ -227,6 +227,12 @@ const FOOTNOTE_SPECS: { n: number; text: RegExp; mult?: string; ids?: string[] }
     ids: ["claude-opus-5-5", "claude-sonnet-5-5"],
   },
   {
+    n: 2,
+    text: /^Cache hits and refreshes on Claude Opus 5\.6, Claude Opus 5\.5, Claude Sonnet 5\.6, and Claude Sonnet 5\.5 are priced at 0\.05x the base input price\.$/,
+    mult: "0.05",
+    ids: ["claude-opus-5-6", "claude-opus-5-5", "claude-sonnet-5-6", "claude-sonnet-5-5"],
+  },
+  {
     n: 3,
     text: /^The \$2\/\$10 per million input\/output token pricing for Claude Sonnet 5, announced at launch as introductory pricing through August 31, 2026, is now the standard price\. The previously scheduled increase to \$3\/\$15 per million input\/output tokens on September 1, 2026 will not occur\.$/,
   },
@@ -302,7 +308,7 @@ export function readAnthropicPricing(ev: Evidence, ctx: Ctx): void {
   const unknownDefs: FootnoteDef[] = [];
   // The cache-read multipliers the footnotes state. Default 0.1x; footnotes 1 and 2
   // name the models they change it for.
-  const cacheReadMult = new Map<string, string>();
+  const cacheReadMult = new Map<string, { mult: string; def: FootnoteDef }>();
   for (const def of defs) {
     const spec = FOOTNOTE_SPECS.find((s) => s.n === def.n && s.text.test(def.text));
     if (spec === undefined) {
@@ -316,7 +322,8 @@ export function readAnthropicPricing(ev: Evidence, ctx: Ctx): void {
       continue;
     }
     understood.set(def.n, def);
-    for (const id of spec.ids ?? []) if (spec.mult !== undefined) cacheReadMult.set(id, spec.mult);
+    for (const id of spec.ids ?? [])
+      if (spec.mult !== undefined) cacheReadMult.set(id, { mult: spec.mult, def });
   }
 
   const rows: RowFacts[] = [];
@@ -505,7 +512,7 @@ export function readAnthropicPricing(ev: Evidence, ctx: Ctx): void {
       );
     const same =
       stated.size === cacheReadMult.size &&
-      [...stated].every(([id, mult]) => cacheReadMult.get(id) === mult);
+      [...stated].every(([id, mult]) => cacheReadMult.get(id)?.mult === mult);
     if (!same)
       throw new NeedsReview(
         "structure",
@@ -693,7 +700,7 @@ export function readAnthropicPricing(ev: Evidence, ctx: Ctx): void {
       const cacheMult = multipliers.get("Cache read (hit)");
       if (cacheMult === undefined)
         throw new ReaderBug("no Cache read (hit) multiplier after the table check");
-      const read = cacheMult.overrides.get(id) ?? cacheReadMult.get(id) ?? cacheMult.mult;
+      const read = cacheMult.overrides.get(id) ?? cacheReadMult.get(id)?.mult ?? cacheMult.mult;
       for (const [col, op] of [
         ["5m cache writes", "5-minute cache write"],
         ["1h cache writes", "1-hour cache write"],
@@ -884,7 +891,7 @@ export function readAnthropicPricing(ev: Evidence, ctx: Ctx): void {
         if (spec === undefined) continue;
         const mult =
           spec.overrides.get(id) ??
-          (multOf === "model" ? cacheReadMult.get(id) : undefined) ??
+          (multOf === "model" ? cacheReadMult.get(id)?.mult : undefined) ??
           spec.mult;
         // The derived amount at its natural scale — exact, never rounded. An
         // unresolved footnote on the base input propagates: a derivation from an
@@ -923,6 +930,17 @@ export function readAnthropicPricing(ev: Evidence, ctx: Ctx): void {
             excerpt: discountAnchor.excerpt,
           },
         ];
+        // The general cache row only gives a range. Cite the model-specific
+        // footnote that selects a multiplier inside that range.
+        const override = multOf === "model" ? cacheReadMult.get(id) : undefined;
+        if (override)
+          di.push({
+            evidence: ev.sha256,
+            url: ev.url,
+            path: `## Model pricing › cache hit footnote ${override.def.n}`,
+            offset: override.def.offset,
+            excerpt: override.def.line,
+          });
         ctx.readings.rate({
           modelId: id,
           tier: TIER_BATCH,
@@ -1720,7 +1738,10 @@ function parseEffortBlock(block: EffortBlock, ev: Evidence): ParsedEffort {
         ? at + Buffer.byteLength(text.slice(key.index, key.index + endMatch.index + 1), "utf8")
         : at + 120;
     // The levels and the default in two neighbouring sentences: cite both.
-    const apiDefault = /\. The API default is `[a-z]+`\./.exec(text.slice(key.index));
+    const apiDefault =
+      /\. (?:The API default is `[a-z]+`\.|\*\*Start with `[a-z]+`, the default\.\*\*)/.exec(
+        text.slice(key.index),
+      );
     if (apiDefault !== null && endMatch !== null && apiDefault.index === endMatch.index) {
       end =
         at +
