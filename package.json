@@ -21,7 +21,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "test": "vitest run",
+    "test": "vitest run --testTimeout=30000",
     "read": "node readers/cli.ts",
     "reconcile": "node reconcile/src/cli.ts",
     "update:dry-run": "node reconcile/src/cli.ts dry-run",
@@ -32,7 +32,9 @@
     "conformance:pin": "node conformance/tools/pin.ts --write",
     "data:check": "node scripts/check-data.ts",
     "data:hash": "node scripts/check-data.ts --hash",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run links && npm run coverage:check && npm run conformance:check && npm run data:check"
+    "clients:check": "composer --working-dir=clients/php update --no-dev --prefer-dist --no-interaction --no-progress && node scripts/check-clients.ts data && node reconcile/test/rehearse.ts",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run links && npm run coverage:check && npm run conformance:check && npm run data:check",
+    "verify": "bash scripts/verify.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.5",

@@ -1,6 +1,7 @@
 name: PHP
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths:
@@ -24,7 +25,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: php-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # The event name keeps a manual run and a push run on the same branch from cancelling each other.
+  group: php-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:

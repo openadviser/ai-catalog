@@ -14,18 +14,31 @@ You need the Node.js version in [`.nvmrc`](.nvmrc) (the current LTS, Node 26) an
 git clone https://github.com/openadviser/ai-catalog.git
 cd ai-catalog
 npm ci
-npm run check
+npm run check    # everything except PHP
+npm run verify   # the full local gate; needs PHP and Composer, see below
 ```
 
-| Command                  | What it does                                                                |
-| ------------------------ | --------------------------------------------------------------------------- |
-| `npm run check`          | Everything CI runs: typecheck, lint, test, link check, coverage-table check |
-| `npm run typecheck`      | TypeScript in strict mode, no output                                        |
-| `npm run lint`           | Biome lint and format check                                                 |
-| `npm run format`         | Biome: fix formatting and import order                                      |
-| `npm test`               | Vitest                                                                      |
-| `npm run links`          | Checks relative links and anchors in the Markdown files, offline            |
-| `npm run coverage:table` | Regenerates the coverage table in the README from `data/`                   |
+| Command                  | What it does                                                                        |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| `npm run verify`         | The full local gate: `check`, `clients:check` and the PHP client's `composer check` |
+| `npm run check`          | Typecheck, lint, tests, links, coverage table, conformance and data. No PHP needed  |
+| `npm run clients:check`  | Compares both clients on `data/` and rehearses an update offline. Needs PHP         |
+| `npm run typecheck`      | TypeScript in strict mode, no output                                                |
+| `npm run lint`           | Biome lint and format check                                                         |
+| `npm run format`         | Biome: fix formatting and import order                                              |
+| `npm test`               | Vitest                                                                              |
+| `npm run links`          | Checks relative links and anchors in the Markdown files, offline                    |
+| `npm run coverage:table` | Regenerates the coverage table in the README from `data/`                           |
+
+`npm run verify` stops at once if Node, PHP or Composer is missing or too old, or if a local override
+of the PHP tools' settings exists. It resolves the newest PHP dependencies into `clients/php/vendor/`.
+`npm run clients:check` alone installs that directory without the development tools, as CI does; run
+`composer install` there to get them back.
+
+On every pull request CI runs `check` and `clients:check`. It runs the PHP client's `composer check`
+only when files that can affect the client change (the paths in
+[`php.yml`](.github/workflows/php.yml)), on PHP 8.3 with the lowest dependencies and on 8.4 and 8.5
+with the highest.
 
 ## PHP client
 
@@ -38,9 +51,10 @@ composer install
 composer check
 ```
 
-`composer check` runs everything CI runs: PHPUnit, PHPStan at level max with the strict rules, and
-PHP-CS-Fixer (`@PER-CS` plus the risky rules its config opts into). `composer cs-fix` fixes the
-style. `composer test`, `composer phpstan` and `composer cs-check` run each one alone.
+`composer check` runs the checks CI runs on each PHP version: PHPUnit, PHPStan at level max with the
+strict rules, and PHP-CS-Fixer (`@PER-CS` plus the risky rules its config opts into).
+`composer cs-fix` fixes the style. `composer test`, `composer phpstan` and `composer cs-check` run
+each one alone.
 
 `composer.lock` is not committed. This package is a library: every consumer resolves its own
 dependency set, and CI checks the lowest and the highest sets instead of pinning one here.
@@ -67,7 +81,8 @@ every price must carry its provenance, and a reader must fail closed.
 ## Pull requests
 
 - Keep a pull request to one change.
-- Run `npm run check` before you push.
+- Run `npm run verify` before you push, or `npm run check` if you have no PHP, and
+  say so in the pull request.
 - Fill in the pull request template: sources linked, fixtures updated, conformance vectors pass, and a
   [CHANGELOG](CHANGELOG.md) entry.
 - A data change must link the provider page it comes from and say when you read it.

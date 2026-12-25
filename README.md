@@ -234,9 +234,10 @@ flowchart LR
     release --> clients["Clients adopt<br/>when their owner says so"]
 ```
 
-At 06:17 UTC the [daily job](https://github.com/openadviser/ai-catalog/actions/workflows/update.yml)
-checks official prices, model listings and changes to billing. Open its **Check pricing coverage and
-delivery** summary for active and upcoming rates, independent checks, missing prices and PR outcomes.
+The [daily job](https://github.com/openadviser/ai-catalog/actions/workflows/update.yml)
+checks official prices, model listings and changes to billing. It is scheduled for 06:17 UTC, and
+GitHub often starts it hours later. Open its **Check pricing coverage and delivery** summary for
+active and upcoming rates, independent checks, missing prices and PR outcomes.
 The [freshness check](https://github.com/openadviser/ai-catalog/actions/workflows/freshness.yml)
 alerts after 36 hours without a production run. A successful delivery can still have
 [open findings](https://github.com/openadviser/ai-catalog/issues?q=is%3Aissue%20is%3Aopen).

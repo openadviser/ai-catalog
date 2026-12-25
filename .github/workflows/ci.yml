@@ -39,7 +39,4 @@ jobs:
           ini-values: memory_limit=512M
           coverage: none
       - name: Check both clients and rehearse a confirmed update offline
-        run: |
-          composer --working-dir=clients/php install --no-dev --prefer-dist --no-interaction --no-progress
-          node scripts/check-clients.ts data
-          node reconcile/test/rehearse.ts
+        run: npm run clients:check
