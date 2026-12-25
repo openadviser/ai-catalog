@@ -31,8 +31,9 @@ done
 
 # Vitest then refuses a leftover `.only` and never writes a missing snapshot, as in CI.
 export CI=true
-# Settings a shell may carry that make Composer skip scripts or pick other packages.
-unset COMPOSER_SKIP_SCRIPTS COMPOSER_NO_DEV COMPOSER_PREFER_LOWEST
+# Settings a shell may carry that make Composer read another manifest, skip scripts or pick other
+# packages.
+unset COMPOSER COMPOSER_SKIP_SCRIPTS COMPOSER_NO_DEV COMPOSER_PREFER_LOWEST
 
 npm run check
 # The lock file is ignored by Git and refreshed below, so an old one says nothing about composer.json.

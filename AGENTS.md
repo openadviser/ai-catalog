@@ -19,7 +19,10 @@
   follow step 4 of [Triage and recovery](docs/pricing-operations.md#triage-and-recovery) before you
   approve them, then wait for the result. If none started, close and reopen the pull request.
 - `php.yml` runs only when its paths change. Start it by hand for another change that can affect the
-  PHP client: `gh workflow run php.yml --ref <branch>`.
+  PHP client: `gh workflow run php.yml --ref <branch>`. The branch is looked up in this repository, so
+  for a pull request from a fork its author starts it there, with `-R <owner>/<fork>`. Either way the
+  run counts only if its head SHA (`gh run view <run-id> --json headSha,conclusion`, with the same
+  `-R`) is the pull request's current head.
 - Do not merge onto a red `ci.yml` or `php.yml` run on `main`, except to fix it. Do not use `[skip ci]`.
 
 ## Release evidence
