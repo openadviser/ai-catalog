@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OpenAdviser\AiCatalog\Internal;
 
 /**
- * The closed 1.2.0 vocabularies of the specification: components (COMP-1), units (UNIT-1), tiers
+ * The closed 1.3.0 vocabularies of the specification: components (COMP-1), units (UNIT-1), tiers
  * (TIER-1), currencies (ROUND-1) and effort levels (EFF-1).
  *
  * @internal
@@ -14,6 +14,14 @@ final class Vocab
 {
     /** Component => [dimension, per call]. */
     private const array COMPONENTS = [
+        'input_visual' => ['tokens', true],
+        'input_audio_cached' => ['tokens', true],
+        'input_visual_cached' => ['tokens', true],
+        'cache_write_5m_audio' => ['tokens', true],
+        'cache_write_5m_visual' => ['tokens', true],
+        'session_audio' => ['duration', true],
+        'session_audio_video' => ['duration', true],
+        'session_standby' => ['duration', true],
         'input' => ['tokens', true],
         'input_audio' => ['tokens', true],
         'input_cached' => ['tokens', true],
@@ -37,11 +45,22 @@ final class Vocab
         'file_search_storage' => ['storage', false],
     ];
 
-    /** The components added after 1.0.0 (COMP-1): a document that declares 1.0.x does not know them. */
-    public const array ADDED_AFTER_1_0 = ['generation', 'input_audio', 'input_audio_duration'];
+    /** The components added in 1.1.0 (COMP-1): a document that declares 1.0.x does not know them. */
+    public const array ADDED_IN_1_1 = ['generation'];
 
     /** The components added in 1.2.0 (COMP-1): a document that declares 1.0.x or 1.1.x does not know them. */
     public const array ADDED_IN_1_2 = ['input_audio', 'input_audio_duration'];
+
+    public const array ADDED_IN_1_3 = [
+        'input_visual',
+        'input_audio_cached',
+        'input_visual_cached',
+        'cache_write_5m_audio',
+        'cache_write_5m_visual',
+        'session_audio',
+        'session_audio_video',
+        'session_standby',
+    ];
 
     /** Unit => [dimension, meter, factor]; a compound unit has no meter and no factor. */
     private const array UNITS = [

@@ -131,17 +131,21 @@ for (const provider of catalog.providers) {
         }
         const newlyPriced =
           rate.validFrom &&
-          offering.rates.some(
+          offering.rates.find(
             (old) =>
               old.component === rate.component &&
-              old.disposition === "unsupported" &&
+              old.disposition !== "priced" &&
               old.validUntil === rate.validFrom &&
               isDeepStrictEqual(old.condition, rate.condition),
           );
         if (newlyPriced && rate.validFrom) {
           const prior = { ...request, at: new Date(Date.parse(rate.validFrom) - 1).toISOString() };
-          assert.throws(() => price(held, prior), { code: "unsupported-component" });
-          cases.push({ request: prior, error: "unsupported-component" });
+          const error =
+            newlyPriced.disposition === "inapplicable"
+              ? "inapplicable-component-used"
+              : "unsupported-component";
+          assert.throws(() => price(held, prior), { code: error });
+          cases.push({ request: prior, error });
           boundaries++;
         }
         const result = price(held, request);
@@ -164,5 +168,5 @@ execFileSync("php", [join(import.meta.dirname, "check-clients.php"), directory],
   stdio: ["pipe", "inherit", "inherit"],
 });
 console.log(
-  `TypeScript and PHP verified data-v${held.version} (${held.sha256}). ${verified} matching prices and basis replays with independent charge checks, ${boundaries} prior unsupported windows and ${compound} compound-unit rejections. Both clients kept the last good version on a digest failure.`,
+  `TypeScript and PHP verified data-v${held.version} (${held.sha256}). ${verified} matching prices and basis replays with independent charge checks, ${boundaries} prior unpriced windows and ${compound} compound-unit rejections. Both clients kept the last good version on a digest failure.`,
 );

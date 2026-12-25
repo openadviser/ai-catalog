@@ -161,7 +161,7 @@
       "id": "load-unsupported-schema-version",
       "rule": "VAL-3",
       "kind": "load",
-      "title": "schemaVersion 1.3.0, a newer minor version than this client reads",
+      "title": "schemaVersion 1.4.0, a newer minor version than this client reads",
       "catalog": {
         "fixture": "invalid/unsupported-schema-version.json"
       },
@@ -743,6 +743,30 @@
       },
       "expectedError": {
         "code": "invalid-structure"
+      }
+    },
+    {
+      "id": "load-accept-live",
+      "rule": "VAL-3",
+      "kind": "load",
+      "title": "Live token and duration components load in schema 1.3",
+      "catalog": {
+        "fixture": "live.json"
+      },
+      "expected": {
+        "loads": true
+      }
+    },
+    {
+      "id": "load-live-in-1-2",
+      "rule": "COMP-1",
+      "kind": "load",
+      "title": "A 1.2 catalog cannot declare a visual token rate",
+      "catalog": {
+        "fixture": "invalid/live-in-1-2.json"
+      },
+      "expectedError": {
+        "code": "unknown-component"
       }
     }
   ]

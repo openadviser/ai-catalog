@@ -11,6 +11,10 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
 
 ### Schema
 
+- **1.3.0** adds visual input tokens, separate audio and visual cache reads and five-minute
+  writes, and billable audio, audio/video and standby session durations. Update TypeScript
+  and PHP clients before adopting the new catalog. Both retain support for 1.0–1.2 and basis v1.
+
 - **1.2.0** (a minor version: it only adds).
   - **New optional model member `inputModalities`** (MOD-1): `{ "values": [...], "provenance": {...} }`,
     what the model accepts as input. `values` is a nonempty list of distinct values from the closed set
@@ -94,6 +98,11 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
 - 110 conformance vectors over byte-exact fixtures, with hand derivations and pinned basis bytes.
 
 ### Data
+
+- Add Claude Opus 5.6 and Sonnet 5.6 on Standard and Batch. Add Gemini Helium, Live 1,
+  Live Duplex 1, Gemini 4 Live and Live Translate. Mark Argon deprecated, retain its
+  historical prices and account for its Carbon route. Schedule Gemini 4 cache writes for
+  January 12, 2027 at 1.25 times the corresponding Standard input price.
 
 - The next data release (schema `1.2.0`), the first to carry `inputModalities` and the audio input
   statements. Each value is read from the provider's own documentation (the model's page, the pricing page,
@@ -217,6 +226,10 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
   `music_v1` and `eleven_text_to_sound_v2`). Released as `data-v2026.11.04.1`.
 
 ### Repository
+
+- Verify Anthropic's revised cache footnote and cite it for Batch derivations. Read Live
+  billing tables and check dated cache writes against the input rate and read discount.
+  Test the new components and both sides of the write boundary in both clients.
 
 - Save coverage history only after verifying the complete report belongs to this run.
   Keep confirmed changes in the counts after the automatic release.

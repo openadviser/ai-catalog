@@ -18,8 +18,9 @@ import type {
 } from "./model.ts";
 import { isCalendarDate, parseDate, parseInstant } from "./time.ts";
 import {
-  ADDED_AFTER_1_0,
+  ADDED_IN_1_1,
   ADDED_IN_1_2,
+  ADDED_IN_1_3,
   AUDIO_STRUCTURED_OUTPUT,
   type AudioStructuredOutput,
   CAPABILITIES,
@@ -44,8 +45,8 @@ import {
 const MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const VERSION = /^([0-9]{4})\.([0-9]{2})\.([0-9]{2})\.[1-9][0-9]*$/;
-/** VAL-3: this client reads schema 1.0.x, 1.1.x and 1.2.x. */
-const SCHEMA_VERSION = /^1\.[012]\.(0|[1-9][0-9]*)$/;
+/** VAL-3: this client reads schema 1.0.x, 1.1.x, 1.2.x and 1.3.x. */
+const SCHEMA_VERSION = /^1\.[0123]\.(0|[1-9][0-9]*)$/;
 /** Whether a document declares 1.0.x, and so uses the 1.0.0 component vocabulary (COMP-1). */
 const LEGACY_VERSION = /^1\.0\./;
 /** Set by `validateCatalog` for the document it is reading: whether it declares 1.0.x. */
@@ -58,12 +59,14 @@ let legacyVocabulary = false;
 const BEFORE_MODALITIES = /^1\.[01]\./;
 /** Set by `validateCatalog` for the document it is reading: whether it declares 1.0.x or 1.1.x. */
 let modalitiesUnknown = false;
+let liveUnknown = false;
 /** COMP-1: whether the document being read knows this component. */
 function knowsComponent(value: unknown): value is Component {
   return (
     isComponent(value) &&
-    !(legacyVocabulary && ADDED_AFTER_1_0.includes(value)) &&
-    !(modalitiesUnknown && ADDED_IN_1_2.includes(value))
+    !(legacyVocabulary && ADDED_IN_1_1.includes(value)) &&
+    !(modalitiesUnknown && ADDED_IN_1_2.includes(value)) &&
+    !(liveUnknown && ADDED_IN_1_3.includes(value))
   );
 }
 const SOURCE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -873,12 +876,14 @@ function version(value: JsonValue | undefined): string {
 export function validateCatalog(document: JsonValue, digest: string): CatalogData {
   const declared = isObject(document) ? document.schemaVersion : undefined;
   legacyVocabulary = typeof declared === "string" && LEGACY_VERSION.test(declared);
+  liveUnknown = typeof declared === "string" && /^1\.[012]\./.test(declared);
   modalitiesUnknown = typeof declared === "string" && BEFORE_MODALITIES.test(declared);
   try {
     return validateDocument(document, digest);
   } finally {
     legacyVocabulary = false;
     modalitiesUnknown = false;
+    liveUnknown = false;
   }
 }
 
@@ -889,7 +894,7 @@ function validateDocument(document: JsonValue, digest: string): CatalogData {
   if (typeof schemaVersion === "string" && !SCHEMA_VERSION.test(schemaVersion)) {
     fail(
       "unsupported-schema-version",
-      `/schemaVersion: "${schemaVersion}" is not 1.0.x, 1.1.x or 1.2.x`,
+      `/schemaVersion: "${schemaVersion}" is not 1.0.x, 1.1.x, 1.2.x or 1.3.x`,
     );
   }
   const o = object(document, "", ["schemaVersion", "version", "publishedAt", "providers"]);

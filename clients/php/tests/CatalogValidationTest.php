@@ -125,8 +125,8 @@ final class CatalogValidationTest extends TestCase
         yield 'evidence not a digest' => ['invalid-structure', static function (array &$c): void {
             $c['providers'][0]['models'][0]['provenance']['evidence'] = str_repeat('A', 64);
         }];
-        yield 'schema 1.3.0' => ['unsupported-schema-version', static function (array &$c): void {
-            $c['schemaVersion'] = '1.3.0';
+        yield 'schema 1.4.0' => ['unsupported-schema-version', static function (array &$c): void {
+            $c['schemaVersion'] = '1.4.0';
         }];
         yield 'generation in a catalog that declares 1.0.x' => ['unknown-component', self::generation('1.0.0')];
         yield 'generation priced per minute' => ['unit-mismatch', self::generation('1.1.0', 'minute')];

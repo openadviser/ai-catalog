@@ -1,0 +1,126 @@
+{
+  "sha256": "a75d0cd3b6708c87bf1358926b08fb72615b8c0edb7047fdd52770128cee5ff7",
+  "size": 51204,
+  "requestedUrl": "https://aistudio.google.com/docs/audio.md",
+  "finalUrl": "https://aistudio.google.com/docs/audio.md",
+  "retrievedAt": "2026-12-22T20:08:50Z",
+  "status": 200,
+  "client": "ai-catalog Gemini audio metadata",
+  "note": "Body stored exactly as received. Set-Cookie values are not kept; their names are.",
+  "hops": [
+    {
+      "protocol": "HTTP/1.1",
+      "status": 200,
+      "headers": [
+        [
+          "content-type",
+          "text/markdown; charset=utf-8"
+        ],
+        [
+          "x-frame-options",
+          "DENY"
+        ],
+        [
+          "x-llms-txt",
+          "/llms.txt"
+        ],
+        [
+          "link",
+          "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+        ],
+        [
+          "vary",
+          "Accept"
+        ],
+        [
+          "vary",
+          "User-Agent"
+        ],
+        [
+          "x-robots-tag",
+          "noindex"
+        ],
+        [
+          "cache-control",
+          "no-cache, no-store, max-age=0, must-revalidate"
+        ],
+        [
+          "pragma",
+          "no-cache"
+        ],
+        [
+          "expires",
+          "Mon, 01 Jan 1990 00:00:00 GMT"
+        ],
+        [
+          "date",
+          "Tue, 22 Dec 2026 20:08:50 GMT"
+        ],
+        [
+          "p3p",
+          "CP=\"This is not a P3P policy! See g.co/p3phelp for more info.\""
+        ],
+        [
+          "accept-ch",
+          "Sec-CH-UA-Arch, Sec-CH-UA-Bitness, Sec-CH-UA-Full-Version, Sec-CH-UA-Full-Version-List, Sec-CH-UA-Model, Sec-CH-UA-WoW64, Sec-CH-UA-Form-Factors, Sec-CH-UA-Platform, Sec-CH-UA-Platform-Version"
+        ],
+        [
+          "content-security-policy",
+          "script-src 'report-sample' 'nonce-CkQxkJVoR-Z7iUYRntMkKw' 'unsafe-inline' 'unsafe-eval';object-src 'none';base-uri 'self';report-uri /_/MakerSuite/cspreport;worker-src 'self'"
+        ],
+        [
+          "content-security-policy",
+          "require-trusted-types-for 'script';report-uri /_/MakerSuite/cspreport"
+        ],
+        [
+          "cross-origin-opener-policy",
+          "same-origin-allow-popups"
+        ],
+        [
+          "cross-origin-resource-policy",
+          "same-site"
+        ],
+        [
+          "permissions-policy",
+          "ch-ua-arch=*, ch-ua-bitness=*, ch-ua-full-version=*, ch-ua-full-version-list=*, ch-ua-model=*, ch-ua-wow64=*, ch-ua-form-factors=*, ch-ua-platform=*, ch-ua-platform-version=*"
+        ],
+        [
+          "server",
+          "ESF"
+        ],
+        [
+          "x-xss-protection",
+          "0"
+        ],
+        [
+          "x-content-type-options",
+          "nosniff"
+        ],
+        [
+          "set-cookie",
+          "NID=[value not kept]"
+        ],
+        [
+          "alt-svc",
+          "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000"
+        ],
+        [
+          "accept-ranges",
+          "none"
+        ],
+        [
+          "vary",
+          "Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site,Accept-Encoding"
+        ],
+        [
+          "connection",
+          "close"
+        ],
+        [
+          "transfer-encoding",
+          "chunked"
+        ]
+      ]
+    }
+  ]
+}

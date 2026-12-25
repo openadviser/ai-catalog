@@ -19,6 +19,11 @@ is built from the [specification](https://github.com/openadviser/ai-catalog/blob
 alone: two clients that pass the [conformance vectors](#the-conformance-promise) cannot price the same
 call differently.
 
+## Catalog compatibility
+
+This client accepts schema 1.0.x through 1.3.x and basis version 1. Upgrade the client before
+loading a catalog with Live session and media cache rates. Pass billable durations in milliseconds.
+
 ## Requirements
 
 - PHP 8.3 or newer, on a 64-bit platform (quantities and condition bounds go up to 2^53, and Composer

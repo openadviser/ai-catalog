@@ -1,4 +1,4 @@
-// The closed vocabularies of schema 1.2.0 (specification Sections 4 to 8).
+// The closed vocabularies of schema 1.3.0 (specification Sections 4 to 8).
 
 export const COMPONENTS = [
   "input",
@@ -22,6 +22,14 @@ export const COMPONENTS = [
   "containers",
   "cache_storage",
   "file_search_storage",
+  "input_visual",
+  "input_audio_cached",
+  "input_visual_cached",
+  "cache_write_5m_audio",
+  "cache_write_5m_visual",
+  "session_audio",
+  "session_audio_video",
+  "session_standby",
 ] as const;
 export type Component = (typeof COMPONENTS)[number];
 
@@ -35,6 +43,14 @@ export type Dimension =
 
 /** COMP-1: each component's dimension, and whether a single call reports it. */
 const COMPONENT_TABLE: Record<Component, { dimension: Dimension; perCall: boolean }> = {
+  input_visual: { dimension: "tokens", perCall: true },
+  input_audio_cached: { dimension: "tokens", perCall: true },
+  input_visual_cached: { dimension: "tokens", perCall: true },
+  cache_write_5m_audio: { dimension: "tokens", perCall: true },
+  cache_write_5m_visual: { dimension: "tokens", perCall: true },
+  session_audio: { dimension: "duration", perCall: true },
+  session_audio_video: { dimension: "duration", perCall: true },
+  session_standby: { dimension: "duration", perCall: true },
   input: { dimension: "tokens", perCall: true },
   input_audio: { dimension: "tokens", perCall: true },
   input_cached: { dimension: "tokens", perCall: true },
@@ -58,15 +74,22 @@ const COMPONENT_TABLE: Record<Component, { dimension: Dimension; perCall: boolea
   file_search_storage: { dimension: "storage", perCall: false },
 };
 
-/** COMP-1: the components added after 1.0.0, which a document declaring 1.0.x does not know. */
-export const ADDED_AFTER_1_0: readonly Component[] = [
-  "generation",
-  "input_audio",
-  "input_audio_duration",
-];
+/** COMP-1: the components added in 1.1.0, which a document declaring 1.0.x does not know. */
+export const ADDED_IN_1_1: readonly Component[] = ["generation"];
 
 /** COMP-1: the components added in 1.2.0, which a document declaring 1.0.x or 1.1.x does not know. */
 export const ADDED_IN_1_2: readonly Component[] = ["input_audio", "input_audio_duration"];
+
+export const ADDED_IN_1_3: readonly Component[] = [
+  "input_visual",
+  "input_audio_cached",
+  "input_visual_cached",
+  "cache_write_5m_audio",
+  "cache_write_5m_visual",
+  "session_audio",
+  "session_audio_video",
+  "session_standby",
+];
 
 export function isComponent(value: unknown): value is Component {
   return typeof value === "string" && Object.hasOwn(COMPONENT_TABLE, value);

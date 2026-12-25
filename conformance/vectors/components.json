@@ -234,6 +234,89 @@
         "basis": "{\"basisVersion\":1,\"conditionInputs\":{},\"currency\":\"USD\",\"model\":{\"id\":\"vector-by-minute\",\"requested\":\"vector-by-minute\"},\"origin\":{\"kind\":\"catalog\",\"sha256\":\"3a73360313783d23da61708269864cbe7b769939e29ac7c4f6820dee8a0a6b83\",\"version\":\"2026.11.04.1\"},\"provider\":\"openai\",\"rounding\":{\"exponent\":2,\"rule\":\"half-up-once-on-total\",\"settlement\":\"booked\"},\"schedules\":[{\"components\":[{\"amount\":\"0.1\",\"component\":\"input\",\"disposition\":\"priced\",\"factor\":1,\"meter\":\"token\",\"per\":1000000,\"unit\":\"token\",\"validFrom\":null,\"validUntil\":null},{\"amount\":\"0.006\",\"component\":\"input_audio_duration\",\"disposition\":\"priced\",\"factor\":60000,\"meter\":\"millisecond\",\"per\":1,\"unit\":\"minute\",\"validFrom\":null,\"validUntil\":null},{\"amount\":\"0.3\",\"component\":\"output\",\"disposition\":\"priced\",\"factor\":1,\"meter\":\"token\",\"per\":1000000,\"unit\":\"token\",\"validFrom\":null,\"validUntil\":null}],\"condition\":null}],\"tier\":\"openai:standard\"}",
         "basisSha256": "dc410f3d9d92fd9b065ddac245247b46d8565eaf1cb290022edb2dc9bce29147"
       }
+    },
+    {
+      "id": "price-vector-live",
+      "rule": "COMP-1",
+      "kind": "price",
+      "title": "Price visual input, cache reads and five-minute writes separately",
+      "catalog": {
+        "fixture": "live.json"
+      },
+      "request": {
+        "provider": "google-gemini",
+        "modelId": "vector-live",
+        "tier": "google-gemini:standard",
+        "at": "2026-12-22T00:00:00Z",
+        "settlement": "booked",
+        "usage": {
+          "completeness": "complete",
+          "quantities": {
+            "input_visual": 10000,
+            "input_audio_cached": 10000,
+            "input_visual_cached": 10000,
+            "cache_write_5m_audio": 10000,
+            "cache_write_5m_visual": 10000
+          }
+        }
+      },
+      "derivation": [
+        "Price visual input, cache reads and five-minute writes separately",
+        "10000 × (1 + 0.15 + 0.05 + 3.75 + 1.25) / 1000000 = 0.062 = 31/500. Rounding once gives 0.06."
+      ],
+      "expected": {
+        "provider": "google-gemini",
+        "modelId": "vector-live",
+        "tier": "google-gemini:standard",
+        "currency": "USD",
+        "schedule": 0,
+        "exact": "31/500",
+        "estimate": "0.06",
+        "booked": "0.06",
+        "basis": "{\"basisVersion\":1,\"conditionInputs\":{},\"currency\":\"USD\",\"model\":{\"id\":\"vector-live\",\"requested\":\"vector-live\"},\"origin\":{\"kind\":\"catalog\",\"sha256\":\"16bef5e8fcee352861592d70ea94b36d569dc5503e399da72a6e587514c65af5\",\"version\":\"2026.11.04.1\"},\"provider\":\"google-gemini\",\"rounding\":{\"exponent\":2,\"rule\":\"half-up-once-on-total\",\"settlement\":\"booked\"},\"schedules\":[{\"components\":[{\"amount\":\"3.75\",\"component\":\"cache_write_5m_audio\",\"disposition\":\"priced\",\"factor\":1,\"meter\":\"token\",\"per\":1000000,\"unit\":\"token\",\"validFrom\":null,\"validUntil\":null},{\"amount\":\"1.25\",\"component\":\"cache_write_5m_visual\",\"disposition\":\"priced\",\"factor\":1,\"meter\":\"token\",\"per\":1000000,\"unit\":\"token\",\"validFrom\":null,\"validUntil\":null},{\"amount\":\"0.15\",\"component\":\"input_audio_cached\",\"disposition\":\"priced\",\"factor\":1,\"meter\":\"token\",\"per\":1000000,\"unit\":\"token\",\"validFrom\":null,\"validUntil\":null},{\"amount\":\"1\",\"component\":\"input_visual\",\"disposition\":\"priced\",\"factor\":1,\"meter\":\"token\",\"per\":1000000,\"unit\":\"token\",\"validFrom\":null,\"validUntil\":null},{\"amount\":\"0.05\",\"component\":\"input_visual_cached\",\"disposition\":\"priced\",\"factor\":1,\"meter\":\"token\",\"per\":1000000,\"unit\":\"token\",\"validFrom\":null,\"validUntil\":null}],\"condition\":null}],\"tier\":\"google-gemini:standard\"}",
+        "basisSha256": "521ff5b58706a4f22710e005c2e9bcb4de69fe72c2e5dbc71a9d01976de5a833"
+      }
+    },
+    {
+      "id": "price-vector-duplex",
+      "rule": "COMP-1",
+      "kind": "price",
+      "title": "Combine three disjoint session durations with thinking output",
+      "catalog": {
+        "fixture": "live.json"
+      },
+      "request": {
+        "provider": "google-gemini",
+        "modelId": "vector-duplex",
+        "tier": "google-gemini:standard",
+        "at": "2026-12-22T00:00:00Z",
+        "settlement": "booked",
+        "usage": {
+          "completeness": "complete",
+          "quantities": {
+            "session_audio": 60000,
+            "session_audio_video": 30000,
+            "session_standby": 15000,
+            "output": 1000
+          }
+        }
+      },
+      "derivation": [
+        "Combine three disjoint session durations with thinking output",
+        "0.09 + 0.105 / 2 + 0.02 / 4 + 1000 × 7.50 / 1000000 = 0.155 = 31/200. Rounding once gives 0.16."
+      ],
+      "expected": {
+        "provider": "google-gemini",
+        "modelId": "vector-duplex",
+        "tier": "google-gemini:standard",
+        "currency": "USD",
+        "schedule": 0,
+        "exact": "31/200",
+        "estimate": "0.16",
+        "booked": "0.16",
+        "basis": "{\"basisVersion\":1,\"conditionInputs\":{},\"currency\":\"USD\",\"model\":{\"id\":\"vector-duplex\",\"requested\":\"vector-duplex\"},\"origin\":{\"kind\":\"catalog\",\"sha256\":\"16bef5e8fcee352861592d70ea94b36d569dc5503e399da72a6e587514c65af5\",\"version\":\"2026.11.04.1\"},\"provider\":\"google-gemini\",\"rounding\":{\"exponent\":2,\"rule\":\"half-up-once-on-total\",\"settlement\":\"booked\"},\"schedules\":[{\"components\":[{\"amount\":\"7.5\",\"component\":\"output\",\"disposition\":\"priced\",\"factor\":1,\"meter\":\"token\",\"per\":1000000,\"unit\":\"token\",\"validFrom\":null,\"validUntil\":null},{\"amount\":\"0.09\",\"component\":\"session_audio\",\"disposition\":\"priced\",\"factor\":60000,\"meter\":\"millisecond\",\"per\":1,\"unit\":\"minute\",\"validFrom\":null,\"validUntil\":null},{\"amount\":\"0.105\",\"component\":\"session_audio_video\",\"disposition\":\"priced\",\"factor\":60000,\"meter\":\"millisecond\",\"per\":1,\"unit\":\"minute\",\"validFrom\":null,\"validUntil\":null},{\"amount\":\"0.02\",\"component\":\"session_standby\",\"disposition\":\"priced\",\"factor\":60000,\"meter\":\"millisecond\",\"per\":1,\"unit\":\"minute\",\"validFrom\":null,\"validUntil\":null}],\"condition\":null}],\"tier\":\"google-gemini:standard\"}",
+        "basisSha256": "17111a20080140cbd78e89b47f22e9bab3196f7ff0e9c89f3adab965ab880de5"
+      }
     }
   ]
 }

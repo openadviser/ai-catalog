@@ -14,7 +14,7 @@ import {
   readAnthropic,
 } from "@openadviser/ai-catalog-reader-anthropic";
 import { ELEVENLABS_URLS, readElevenlabs } from "@openadviser/ai-catalog-reader-elevenlabs";
-import { GEMINI_URLS, readGemini } from "@openadviser/ai-catalog-reader-gemini";
+import { GEMINI_URLS, readGemini, tracksLiveThinking } from "@openadviser/ai-catalog-reader-gemini";
 import {
   GENAI_PRICES_LINEAGE,
   GENAI_PRICES_URLS,
@@ -223,6 +223,9 @@ export async function readSource(id: SourceId, options: RunOptions): Promise<Rea
     const scope = trackedScope(options.catalog, id);
     const pricing = await page(GEMINI_URLS.pricing, "gemini-pricing");
     const thinking = await page(GEMINI_URLS.thinking, "gemini-thinking");
+    const liveThinking = tracksLiveThinking(scope)
+      ? await page(GEMINI_URLS.liveThinking, "gemini-live-thinking")
+      : undefined;
     const deprecations = live
       ? await page(GEMINI_URLS.deprecations, "gemini-deprecations")
       : saved.latest(GEMINI_URLS.deprecations);
@@ -248,6 +251,7 @@ export async function readSource(id: SourceId, options: RunOptions): Promise<Rea
         ...(pricing !== undefined ? { pricing } : {}),
         ...(thinking !== undefined ? { thinking } : {}),
         ...(deprecations ? { deprecations } : {}),
+        ...(liveThinking ? { liveThinking } : {}),
       },
       scope,
       apiPages,

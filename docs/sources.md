@@ -56,12 +56,34 @@ a new amount. The notices below explain the reader rules and remain subject to c
   the short-input 12-hour rates for `gpt-6-astra` and `gpt-6.1-sol`. Use it to fill missing cache
   writes only when the tier, 272,000-token boundary, units and every overlapping price agree.
   Both representations are one official source. Estimated audio costs cannot replace a token charge.
+- On 2026-12-22 the [Anthropic pricing table](https://platform.claude.com/docs/en/about-claude/pricing.md)
+  lists Opus and Sonnet 5.6 alongside 5.5 in the 0.05× footnote. Check the per-model rows
+  against that list and cite the footnote with the base input, stacking rule and Batch discount.
 - [Gemini deprecations](https://ai.google.dev/gemini-api/docs/deprecations.md.txt) and the
   [model list](https://ai.google.dev/gemini-api/docs/models.md.txt) document the December 15
   route from Argon to Carbon for existing projects. The route can corroborate an unchanged
   price only. Availability, lifecycle and changed terms need review. The global
   [pricing notice](https://ai.google.dev/gemini-api/docs/pricing.md.txt) for January 12, 2027
-  introduces cache-write billing. Keep it separate from prices already scheduled for January 1.
+  introduces cache-write billing. The December 22 review keeps Argon's price history and
+  marks it deprecated. Google qualifies the listed shutdown dates as the earliest possible dates,
+  so the route date does not establish an endpoint retirement date. The current thinking table has
+  no Argon row, so its former effort options are no longer advertised.
+- The [Gemini 4 list](https://aistudio.google.com/docs/models#all-gemini-4-models) includes
+  Helium, Live 1 and Live Duplex 1. Where the pricing table gives a 95% read discount,
+  the [cache-write rule](https://aistudio.google.com/docs/caching#gemini-4-caching-pricing-changes)
+  gives a separate five-minute write rate of 1.25 times each base price. The model pages for
+  [Gemini 4 Live](https://aistudio.google.com/docs/models/gemini-4-live) and
+  [Live Translate](https://aistudio.google.com/docs/models/gemini-4-live-translate) exclude
+  caching. Never apply the multiplier to session time or to output.
+- The [Live thinking guide](https://aistudio.google.com/docs/live-api/thinking) documents
+  the minimal default on Live 1 and Gemini 4 Live. Duplex defaults to medium and rejects
+  minimal. These options appear separately from the general Gemini thinking table.
+- The [Duplex billing rules](https://aistudio.google.com/docs/pricing#duplex-billing) use
+  disjoint billable seconds plus thinking tokens. The reader checks the breakdown and
+  pins the whitespace-normalized billing notes following the table. Review any change
+  to the minimum, standby or rounding terms before accepting a new note digest.
+  The other Live tables give token prices alongside illustrative minute costs. Use
+  only the token prices and the [usage mapping](specification.md#google-gemini-google-gemini).
 - [ElevenLabs API pricing](https://elevenlabs.io/pricing/api) includes products outside the
   tracked offerings. Report separately identified products for discovery and retain the blocking
   checks on unrecognized or ambiguous identities.
