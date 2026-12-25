@@ -6,10 +6,17 @@ All notable changes to this package are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
 ### Added
 
 - Read schema 1.3.x and earlier 1.x catalogs. Price separate visual input, cached media,
   five-minute media writes and billable Live session durations. Basis version 1 is unchanged.
+
+### Compatibility
+
+- Upgrade the Composer constraint from `^0.3` to `^0.4` before loading a schema 1.3.x catalog.
+  The 0.3.x client rejects it with `unsupported-schema-version`.
 
 ## [0.3.0] - 2026-11-29
 
@@ -93,7 +100,8 @@ All notable changes to this package are recorded here. The format follows
 - Runtime: `brick/math` (exact rationals and big integers); the interfaces `psr/http-client`,
   `psr/http-factory` and `psr/clock`.
 
-[Unreleased]: https://github.com/openadviser/ai-catalog/compare/php-v0.3.0...HEAD
+[Unreleased]: https://github.com/openadviser/ai-catalog/compare/php-v0.4.0...HEAD
+[0.4.0]: https://github.com/openadviser/ai-catalog/compare/php-v0.3.0...php-v0.4.0
 [0.3.0]: https://github.com/openadviser/ai-catalog/compare/php-v0.2.0...php-v0.3.0
 [0.2.0]: https://github.com/openadviser/ai-catalog/compare/php-v0.1.0...php-v0.2.0
 [0.1.0]: https://github.com/openadviser/ai-catalog/releases/tag/php-v0.1.0
