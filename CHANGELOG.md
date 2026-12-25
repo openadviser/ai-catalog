@@ -227,6 +227,9 @@ separate sections. Schema changes follow [Semantic Versioning](https://semver.or
 
 ### Repository
 
+- Added `npm run verify`, one local gate for the TypeScript and PHP checks, and `AGENTS.md`. The PHP
+  workflow can be started by hand.
+
 - Verify Anthropic's revised cache footnote and cite it for Batch derivations. Read Live
   billing tables and check dated cache writes against the input rate and read discount.
   Test the new components and both sides of the write boundary in both clients.

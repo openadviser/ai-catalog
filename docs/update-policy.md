@@ -11,7 +11,8 @@ unless two independent sources confirmed it within the factor, or a person appro
 
 ## The update job
 
-A GitHub Action runs daily at 06:17 UTC and on demand (`workflow_dispatch`, with an optional `dry_run`).
+A GitHub Action runs daily and on demand (`workflow_dispatch`, with an optional `dry_run`). It is
+scheduled for 06:17 UTC, and GitHub often starts it hours later.
 Each run:
 
 1. **Reads every source live.** The four providers' pages and APIs are the sources of truth;
